@@ -1,0 +1,55 @@
+# CatKit
+
+A Claude Code kit: helpers (subagents), skills, safety hooks and project templates, kept in one place so every project starts
+with the same careful setup and can improve it later. For web, Unity, Android and Python projects.
+
+> **Status: skeleton (version 0.1.0, not released).** The structure, the checks and the safety basics below exist and are
+> tested. The helpers, skills and hooks are added step by step and are **not built yet**: nothing in this README claims
+> otherwise, and results are filled in only when they have been measured.
+
+## What exists today
+
+| Part | What it does | Where |
+| ---- | ------------ | ----- |
+| Plugin and marketplace | The files Claude Code reads to install the kit (validated with `claude plugin validate`) | [marketplace.json](.claude-plugin/marketplace.json), [plugin.json](plugins/catkit/.claude-plugin/plugin.json) |
+| Kit checks | Checks the manifests, every agent and skill file, hook files, links, and that nothing personal (machine paths, emails, your private words) is in a public repository | [check-kit.mjs](scripts/check-kit.mjs) |
+| Git rules | Branch names and commit messages: `type(scope): title`, a body for features and fixes, no attribution lines | [git-rules.mjs](scripts/git-rules.mjs) |
+| Git hooks | Scan commits, commit messages and pushes for secrets (gitleaks), refuse commits on `main` | [.githooks/](.githooks) |
+| CI | Tests and checks on macOS, Linux and Windows; secret scan of the whole history; one required check | [kit-ci.yml](.github/workflows/kit-ci.yml) |
+| Setup guides | Setting up a computer, step by step | [docs/guides/](docs/guides/00-START-HERE.md) |
+
+## Install
+
+Inside Claude Code:
+
+```
+/plugin marketplace add Rekt-Cat/CatKit
+/plugin install catkit@catkit
+```
+
+Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md),
+[Windows](docs/guides/02-NEW-COMPUTER-WINDOWS.md). Update after reading the [changelog](CHANGELOG.md).
+
+## Planned, not built yet
+
+Seven helpers (architect, reviewer, tester, debugger, refactorer, docs keeper, auditor) with a model chosen for each job, a
+`feature` command that plans, asks you to approve, builds, tests and reviews, skills that sharpen a vague request and close a
+session cleanly, more safety hooks, templates for CLAUDE.md, CI and the docs of a new project, and a set of command
+reference tables generated from the skills themselves.
+
+## Honest limits
+
+- A kit cannot add knowledge to a model. It makes the model follow a careful process and checks the result.
+- Git hooks can be skipped (GitHub Desktop's "Commit anyway", `--no-verify`), so CI and GitHub's push protection are the
+  backstop.
+- Not tested yet: the hooks on Windows with GitHub Desktop, the first run of CI on GitHub.
+
+## Results
+
+_Coming after the first projects use it. Planned measurements: tokens and cost per task with and without the kit, tests
+passing first time, problems caught by the gates, secrets blocked. Each result will list its method, date and raw data._
+
+## Contributing and licence
+
+[MIT](LICENSE). Ideas taken from other projects are credited in [docs/CREDITS.md](docs/CREDITS.md). Rules for working on the
+kit are in [CLAUDE.md](CLAUDE.md).

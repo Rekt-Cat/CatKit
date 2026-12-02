@@ -1,0 +1,13 @@
+{
+  "name": "catkit",
+  "version": "0.1.0",
+  "description": "Helpers (subagents), skills, hooks and templates for safer, more repeatable AI-assisted development.",
+  "author": {
+    "name": "Rekt-Cat",
+    "url": "https://github.com/Rekt-Cat"
+  },
+  "homepage": "https://github.com/Rekt-Cat/CatKit",
+  "repository": "https://github.com/Rekt-Cat/CatKit",
+  "license": "MIT",
+  "keywords": ["claude-code", "subagents", "skills", "hooks", "security", "workflow"]
+}

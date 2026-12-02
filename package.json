@@ -1,0 +1,14 @@
+{
+  "name": "catkit-dev",
+  "private": true,
+  "type": "module",
+  "description": "Checks for the CatKit repository itself. The kit has no dependencies.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "check": "node scripts/check-kit.mjs",
+    "setup-hooks": "node scripts/setup-hooks.mjs"
+  }
+}

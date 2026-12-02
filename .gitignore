@@ -1,0 +1,25 @@
+# Secrets and local settings (NEVER commit; this repository is public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+
+# Notes and word lists that stay on this computer (open findings, private words)
+*.local.md
+private-words.local.txt
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Run files the pipeline writes
+.catkit/
+
+# Tooling output and clutter
+node_modules/
+coverage/
+*.log
+.DS_Store
+.idea/
+*.swp

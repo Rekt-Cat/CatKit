@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+// Checks the kit's own files, so a mistake is caught before it reaches anyone who installs the kit.
+// No dependencies. Run it with `node scripts/check-kit.mjs` (CI runs it on macOS, Linux and Windows).
+//
+// What it checks: the manifests, every agent and skill file, the hook files, that nothing personal or machine-specific is in
+// the repository (paths with a user name, email addresses, and any word in the git-ignored private-words.local.txt), and
+// that every relative link in the Markdown files points at a file that exists.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const SKIP_DIRS = new Set([".git", "node_modules", ".catkit"]);
+const TEXT_FILE = /\.(md|json|mjs|js|sh|yml|yaml|toml|txt|ps1)$|(^|\/)(LICENSE|\.gitignore|\.gitattributes|pre-commit|commit-msg|pre-push)$/;
+const MODELS = new Set(["opus", "sonnet", "haiku", "fable", "inherit"]);
+// Names Claude Code reserves for itself, and the prefixes the kit avoids
+const RESERVED_MARKETPLACE_NAMES = ["claude-plugins-official", "anthropic-marketplace", "anthropic-plugins", "agent-skills", "inline", "builtin", "skills-dir", "synced"];
+const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+// Fields Claude Code ignores for agents that come from a plugin
+const IGNORED_AGENT_FIELDS = ["hooks", "mcpServers", "permissionMode"];
+const DESCRIPTION_MAX = 1000;
+const ASK_PHRASE = "Only when the owner asks";
+
+// What must not be in a public repository. The patterns are written so that this file does not match itself.
+const PERSONAL_PATTERNS = [
+  { name: "a machine path with a user name", pattern: /(?:\/Users\/|\/home\/)(?!(?:you|alice|bob|user|username|name|runner|example)\/)[A-Za-z][A-Za-z0-9._-]+\//, },
+  { name: "a path on a named volume", pattern: /\/Volumes\/[A-Za-z]/ },
+  { name: "a Windows machine path with a user name", pattern: /[A-Z]:\\Users\\(?!(?:you|alice|bob|user|username|name|runner|example)\\)[A-Za-z]/ },
+  { name: "an email address", pattern: /[A-Za-z0-9._%+-]+@(?!example\.(?:com|org|net)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/ },
+];
+
+/** Every file under the folder, as paths relative to it with forward slashes. */
+export function listFiles(root, dir = root) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) found.push(...listFiles(root, join(dir, entry.name)));
+    } else {
+      found.push(relative(root, join(dir, entry.name)).split("\\").join("/"));
+    }
+  }
+  return found;
+}
+
+/** The `key: value` lines between the first two `---` lines of a Markdown file; null when there is no front matter. */
+export function parseFrontmatter(text) {
+  const normalized = text.replace(/\r\n/g, "\n");
+  if (!normalized.startsWith("---\n")) return null;
+  const end = normalized.indexOf("\n---", 4);
+  if (end < 0) return null;
+  const data = {};
+  for (const line of normalized.slice(4, end).split("\n")) {
+    const match = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/.exec(line);
+    if (match) data[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
+  }
+  return data;
+}
+
+function readJson(root, path, problems) {
+  const full = join(root, path);
+  if (!existsSync(full)) {
+    problems.push(`${path}: the file is missing.`);
+    return null;
+  }
+  try {
+    return JSON.parse(readFileSync(full, "utf8"));
+  } catch (error) {
+    problems.push(`${path}: not valid JSON (${error.message}).`);
+    return null;
+  }
+}
+
+/** The marketplace and plugin manifests, and that the version is written in the changelog. */
+export function checkManifests(root) {
+  const problems = [];
+  const marketplace = readJson(root, ".claude-plugin/marketplace.json", problems);
+  if (!marketplace) return problems;
+
+  const name = marketplace.name;
+  if (typeof name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes("..")) {
+    problems.push("marketplace.json: name must use letters, digits, . _ - and start with a letter or digit.");
+  } else if (RESERVED_MARKETPLACE_NAMES.includes(name) || name.startsWith("claudeai-") || /^(claude|anthropic)-/.test(name)) {
+    problems.push(`marketplace.json: the name "${name}" is reserved or starts with claude- or anthropic-.`);
+  }
+  if (!marketplace.owner?.name) problems.push("marketplace.json: owner.name is missing.");
+  if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
+    problems.push("marketplace.json: plugins must be a list with at least one plugin.");
+    return problems;
+  }
+
+  const changelog = existsSync(join(root, "CHANGELOG.md")) ? readFileSync(join(root, "CHANGELOG.md"), "utf8") : "";
+  for (const entry of marketplace.plugins) {
+    if (!entry.name || typeof entry.source !== "string") {
+      problems.push("marketplace.json: every plugin needs a name and a source.");
+      continue;
+    }
+    if (!entry.source.startsWith("./")) continue; // an outside plugin: pinned by commit elsewhere
+    const manifestPath = `${entry.source.slice(2)}/.claude-plugin/plugin.json`;
+    const manifest = readJson(root, manifestPath, problems);
+    if (!manifest) continue;
+    if (manifest.name !== entry.name) problems.push(`${manifestPath}: name "${manifest.name}" differs from the marketplace entry "${entry.name}".`);
+    if (typeof manifest.version !== "string" || !SEMVER.test(manifest.version)) {
+      problems.push(`${manifestPath}: version must look like 1.2.3.`);
+    } else if (!new RegExp(`^## ${manifest.version.replace(/\./g, "\\.")}(?:\\s|$)`, "m").test(changelog)) {
+      problems.push(`CHANGELOG.md: no entry for version ${manifest.version} (add "## ${manifest.version}").`);
+    }
+  }
+  return problems;
+}
+
+function pluginFolders(root, subfolder) {
+  const base = join(root, "plugins");
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(base, e.name, subfolder)))
+    .map((e) => `plugins/${e.name}/${subfolder}`);
+}
+
+/** Every agent file: name, description, model, and the rules that keep helpers from costing more than they should. */
+export function checkAgents(root) {
+  const problems = [];
+  for (const folder of pluginFolders(root, "agents")) {
+    for (const file of readdirSync(join(root, folder)).filter((f) => f.endsWith(".md"))) {
+      const path = `${folder}/${file}`;
+      const data = parseFrontmatter(readFileSync(join(root, path), "utf8"));
+      if (!data) {
+        problems.push(`${path}: no front matter (the --- block at the top).`);
+        continue;
+      }
+      if (!data.name) problems.push(`${path}: name is missing.`);
+      else if (data.name !== file.replace(/\.md$/, "")) problems.push(`${path}: name "${data.name}" must match the file name.`);
+      if (!data.description) problems.push(`${path}: description is missing.`);
+      else {
+        if (!data.description.includes(ASK_PHRASE)) problems.push(`${path}: the description must contain "${ASK_PHRASE}" so Claude does not start helpers by itself.`);
+        if (data.description.length > DESCRIPTION_MAX) problems.push(`${path}: description is longer than ${DESCRIPTION_MAX} characters.`);
+      }
+      if (!data.model) problems.push(`${path}: model is missing (use opus, sonnet, haiku, fable or inherit).`);
+      else if (!MODELS.has(data.model) && !/^claude-/.test(data.model)) problems.push(`${path}: unknown model "${data.model}".`);
+      if (!(data.disallowedTools ?? "").split(",").map((s) => s.trim()).includes("Agent")) {
+        problems.push(`${path}: disallowedTools must include Agent, so a helper cannot start more helpers.`);
+      }
+      for (const field of IGNORED_AGENT_FIELDS) {
+        if (field in data) problems.push(`${path}: "${field}" is ignored for agents that come from a plugin; remove it.`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** Every skill: the folder name equals the skill name, and the description is there and not too long. */
+export function checkSkills(root) {
+  const problems = [];
+  for (const folder of pluginFolders(root, "skills")) {
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+      const path = `${folder}/${entry.name}/SKILL.md`;
+      if (!existsSync(join(root, path))) {
+        problems.push(`${path}: the file is missing.`);
+        continue;
+      }
+      const data = parseFrontmatter(readFileSync(join(root, path), "utf8"));
+      if (!data) problems.push(`${path}: no front matter.`);
+      else {
+        if (data.name !== entry.name) problems.push(`${path}: name "${data.name ?? ""}" must equal the folder name "${entry.name}".`);
+        if (!data.description) problems.push(`${path}: description is missing.`);
+        else if (data.description.length > DESCRIPTION_MAX) problems.push(`${path}: description is longer than ${DESCRIPTION_MAX} characters.`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** Hook files: wrapped in a "hooks" key, every command uses the plugin folder variable, every script exists. */
+export function checkHooks(root) {
+  const problems = [];
+  for (const folder of pluginFolders(root, "hooks")) {
+    const path = `${folder}/hooks.json`;
+    const config = readJson(root, path, problems);
+    if (!config) continue;
+    if (typeof config.hooks !== "object" || config.hooks === null) {
+      problems.push(`${path}: the events must be inside a top-level "hooks" key.`);
+      continue;
+    }
+    const pluginRoot = resolve(root, folder, "..");
+    for (const [event, groups] of Object.entries(config.hooks)) {
+      for (const group of groups) {
+        for (const hook of group.hooks ?? []) {
+          if (hook.type !== "command") continue;
+          const command = String(hook.command ?? "");
+          if (!command.includes("${CLAUDE_PLUGIN_ROOT}")) problems.push(`${path}: the ${event} command must use \${CLAUDE_PLUGIN_ROOT}.`);
+          const script = /\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/.exec(command)?.[1];
+          if (script && !existsSync(join(pluginRoot, script))) problems.push(`${path}: the script ${script} does not exist.`);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/** Nothing personal or machine-specific in the repository (this repository is public). */
+export function checkPrivacy(root, privateWords = []) {
+  const problems = [];
+  for (const file of listFiles(root).filter((f) => TEXT_FILE.test(f) && f !== "LICENSE")) {
+    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    lines.forEach((line, index) => {
+      for (const { name, pattern } of PERSONAL_PATTERNS) {
+        if (pattern.test(line)) problems.push(`${file}:${index + 1}: contains ${name}.`);
+      }
+      for (const word of privateWords) {
+        if (line.toLowerCase().includes(word.toLowerCase())) problems.push(`${file}:${index + 1}: contains a word from your private-words list.`);
+      }
+    });
+  }
+  return problems;
+}
+
+/** Relative links in the Markdown files must point at files that exist. */
+export function checkLinks(root) {
+  const problems = [];
+  for (const file of listFiles(root).filter((f) => f.endsWith(".md"))) {
+    const text = readFileSync(join(root, file), "utf8").replace(/```[\s\S]*?```/g, "");
+    for (const match of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const target = match[1];
+      if (/^(?:[a-z]+:|#)/i.test(target)) continue;
+      const path = decodeURIComponent(target.split("#")[0]);
+      if (path && !existsSync(resolve(root, dirname(file), path))) problems.push(`${file}: the link "${target}" points at a file that does not exist.`);
+    }
+  }
+  return problems;
+}
+
+function readPrivateWords(root) {
+  const path = join(root, "private-words.local.txt");
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+}
+
+/** Runs every check; returns the list of problems. */
+export function checkAll(root) {
+  return [
+    ...checkManifests(root),
+    ...checkAgents(root),
+    ...checkSkills(root),
+    ...checkHooks(root),
+    ...checkPrivacy(root, readPrivateWords(root)),
+    ...checkLinks(root),
+  ];
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const problems = checkAll(root);
+  if (problems.length === 0) {
+    console.log("check-kit: all checks passed.");
+  } else {
+    console.error(`check-kit: ${problems.length} problem(s):`);
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exit(1);
+  }
+}

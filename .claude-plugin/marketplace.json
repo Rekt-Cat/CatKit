@@ -1,0 +1,15 @@
+{
+  "name": "catkit",
+  "description": "A Claude Code kit: helpers, skills, safety hooks and project templates for safer, more repeatable AI-assisted development.",
+  "owner": {
+    "name": "Rekt-Cat",
+    "url": "https://github.com/Rekt-Cat"
+  },
+  "plugins": [
+    {
+      "name": "catkit",
+      "source": "./plugins/catkit",
+      "description": "Helpers (subagents), skills, hooks and templates. See the README for what each one does."
+    }
+  ]
+}

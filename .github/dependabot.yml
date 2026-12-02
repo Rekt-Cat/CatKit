@@ -1,0 +1,13 @@
+# Weekly update pull requests for the pinned GitHub Actions. The kit has no other dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci(deps):"
+    groups:
+      actions:
+        patterns: ["*"]
