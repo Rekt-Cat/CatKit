@@ -15,6 +15,7 @@ so they run on macOS, Linux and Windows (Git Bash).
   never update.
 - `plugins/catkit/templates/project/`: what `setup-project` copies into other projects; some are copies of files here
   (`check-kit` keeps them equal). Never name a template so that Git ignores it.
+- `plugins/catkit/references/`: text skills load on demand; `templates/user/`: what `install-user` adds to a computer.
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
   `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.

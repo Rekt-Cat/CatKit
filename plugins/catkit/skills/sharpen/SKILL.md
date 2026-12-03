@@ -36,6 +36,8 @@ After the second round, continue with the recommended answers and list them as a
 
 ## 4. Think before you write the brief
 
+Read the sections of `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` that apply to this request.
+
 Name the layers touched (interface, state, API, logic, data, sign-in and permissions, background work, hosting, monitoring),
 the existing code that can be reused, the main risks, the simplest design that works and how it will be tested. Say what would
 fail first in production.

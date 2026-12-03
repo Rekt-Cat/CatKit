@@ -1,0 +1,8 @@
+# Words that must never reach a repository: your name, employer, clients, personal email, internal hosts.
+# This file stays on this computer. Replace the example rule, and add one rule per word or pattern.
+title = "private words"
+
+[[rules]]
+id = "private-word-example"
+description = "Replace this with a real private word"
+regex = '''(?i)catkit-example-private-word'''
