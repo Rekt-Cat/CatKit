@@ -10,6 +10,9 @@ so they run on macOS, Linux and Windows (Git Bash).
   `hooks/hooks.json`, `scripts/`, `templates/`, `references/` are added step by step).
 - `plugins/catkit/hooks/hooks.json` connects the hook scripts in `plugins/catkit/scripts/` (explained in `docs/HOOKS.md`);
   `plugins/catkit/bin/` holds commands that are on Claude's PATH while the plugin is enabled. Tests: `tests/hooks/`.
+- `plugins/catkit/skills/<name>/SKILL.md`: the commands (explained in `docs/SKILLS.md`); they call programs with
+  `${CLAUDE_PLUGIN_ROOT}`. Raise `version` in `plugin.json` (and add a changelog entry) for every release, or installed copies
+  never update.
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
   `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.

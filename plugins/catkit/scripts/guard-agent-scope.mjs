@@ -4,53 +4,18 @@
 // "catkit:<name>" in agent_type. The main chat and other people's agents are not affected. A shell command can still
 // write, so the helpers' instructions say the same thing.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
+import { factList, isTestPath, matchesEntry, readFacts } from "./lib/facts.mjs";
 import { isMain, runGuard } from "./lib/hook-io.mjs";
 
 const PREFIX = "catkit:";
-const TEST_PATTERNS = [
-  /(^|\/)(tests?|__tests__|e2e|spec|androidTest|Tests)\//,
-  /\.(test|spec)\.[A-Za-z]+$/,
-  /(^|\/)test_[^/]+\.py$/,
-  /_test\.(py|go)$/,
-  /Tests?\.(kt|java|cs)$/,
-  /(^|\/)conftest\.py$/,
-];
 
-/** The `key: value` lines of the "Project facts" section in the project's CLAUDE.md. */
-export function readFacts(root) {
-  let text;
-  try {
-    text = readFileSync(join(root, "CLAUDE.md"), "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return {};
-    throw error;
-  }
-  const section = /^## Project facts[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text.replace(/\r\n/g, "\n"))?.[1] ?? "";
-  return Object.fromEntries([...section.matchAll(/^[-*]?[ \t]*([a-z0-9-]+):[ \t]*(.+)$/gm)].map((m) => [m[1], m[2].trim()]));
-}
-
-const list = (value) => (value ?? "").split(",").map((v) => v.trim().replace(/`/g, "")).filter(Boolean);
-
-/** True when the path matches an entry: `folder/`, `*.pattern`, or an exact file or folder. */
-export function matchesEntry(path, entry) {
-  if (entry.includes("*")) {
-    const pattern = new RegExp(`^${entry.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
-    return pattern.test(entry.includes("/") ? path : path.split("/").pop());
-  }
-  const folder = entry.replace(/\/$/, "");
-  return path === folder || path.startsWith(`${folder}/`);
-}
-
-export function isTestPath(path, facts = {}) {
-  return TEST_PATTERNS.some((p) => p.test(path)) || list(facts["test-paths"]).some((e) => matchesEntry(path, e));
-}
+export { readFacts, isTestPath };
 
 export function isDocumentPath(path, facts = {}) {
   if (path.startsWith(".claude/")) return false;
-  const folders = [...list(facts["docs-paths"] ?? "docs/"), ...list(facts["plans-folder"])];
+  const folders = [...factList(facts["docs-paths"] ?? "docs/"), ...factList(facts["plans-folder"])];
   return path.endsWith(".md") || folders.some((e) => matchesEntry(path, e));
 }
 

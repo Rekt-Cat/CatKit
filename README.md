@@ -3,8 +3,8 @@
 A Claude Code kit: helpers (subagents), skills, safety hooks and project templates, kept in one place so every project starts
 with the same careful setup and can improve it later. For web, Unity, Android and Python projects.
 
-> **Status: early (version 0.1.0, not released).** The structure, the checks, the safety hooks and the helpers below exist.
-> The skills are added step by step and are **not built yet**: nothing in this README claims
+> **Status: early (version 0.2.0).** The structure, the checks, the safety hooks, the helpers and the first two skills below
+> exist. The other skills and the project templates are **not built yet**: nothing in this README claims
 > otherwise, and results are filled in only when they have been measured.
 
 ## What exists today
@@ -15,6 +15,7 @@ with the same careful setup and can improve it later. For web, Unity, Android an
 | Kit checks | Checks the manifests, every agent and skill file, hook files, links, and that nothing personal (machine paths, emails, your private words) is in a public repository | [check-kit.mjs](scripts/check-kit.mjs) |
 | Git rules | Branch names and commit messages: `type(scope): title`, a body for features and fixes, no attribution lines | [git-rules.mjs](scripts/git-rules.mjs) |
 | Git hooks | Scan commits, commit messages and pushes for secrets (gitleaks), refuse commits on `main` | [.githooks/](.githooks) |
+| Skills | `/catkit:sharpen` (vague request to clear brief) and `/catkit:feature` (plan, your approval, build, test, review, quality gate; never commits) | [docs/SKILLS.md](docs/SKILLS.md) |
 | Seven helpers | architect, reviewer, tester, debugger, refactorer, docs-keeper, auditor: each with a model chosen for the job and limits on what it may write. They run only when you ask | [docs/MODELS.md](docs/MODELS.md) |
 | Safety hooks | Stop Claude reading secret files, pushing, force-deleting or deploying; ask for part of a very large file; warn at session start | [docs/HOOKS.md](docs/HOOKS.md) |
 | `run-quiet` | Short test and build output that never hides a failure, with the full log kept | [run-quiet.mjs](plugins/catkit/scripts/run-quiet.mjs) |
@@ -35,9 +36,8 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 
 ## Planned, not built yet
 
-A
-`feature` command that plans, asks you to approve, builds, tests and reviews, skills that sharpen a vague request and close a
-session cleanly, templates for CLAUDE.md, CI and the docs of a new project, and a set of command
+Skills that close a session cleanly, interview you about big designs, change helpers' models and add the kit to a project;
+templates for CLAUDE.md, CI and the docs of a new project, and a set of command
 reference tables generated from the skills themselves.
 
 ## Honest limits
