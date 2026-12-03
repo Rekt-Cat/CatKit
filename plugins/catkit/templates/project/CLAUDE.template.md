@@ -33,6 +33,15 @@ questions before changing anything. If it is clear, just do it. Before writing c
 main risks, the edge cases (empty, too large, repeated, interrupted, not allowed, service down) with what each should do, and
 how it will be tested.
 
+## Writing style
+
+For steps, guides and messages people read (inspired by Simplified Technical English; not full ASD-STE100):
+
+- One instruction per sentence, as a command, in about 20 words or fewer.
+- One term for one thing. Do not swap words for variety.
+- Put a warning before the step it applies to.
+- Never drop a fact, condition, reason or exception to make a sentence shorter. Plans, reviews and decisions may be longer.
+
 ## Secrets and confidential data
 
 Treat everything written here as published. Never put keys, tokens, passwords, private keys, connection strings with

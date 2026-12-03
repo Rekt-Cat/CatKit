@@ -11,6 +11,8 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
   state from Git.
 - Edge cases are written down with their expected behaviour before code is written, tested, and hunted for in review.
 - The quality standard now names understandable, testable and scalable code.
+- A short writing style for steps and messages in the project template, inspired by Simplified Technical English, which
+  never allows dropping a fact to shorten a sentence.
 
 ## 0.7.0
 
