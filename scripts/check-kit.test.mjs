@@ -7,6 +7,7 @@ import { test } from "node:test";
 import {
   checkAgents,
   checkAll,
+  checkCopies,
   checkHooks,
   checkIgnored,
   checkLinks,
@@ -153,4 +154,10 @@ test("finds a plugin file that Git would leave out of the published kit", () => 
     execFileSync("git", ["init", "-q"], { cwd: root });
     assert.deepEqual(checkIgnored(root), []);
   });
+});
+
+test("a template copy that drifted from its original is reported", () => {
+  const files = { "scripts/git-rules.mjs": "a\n", "plugins/catkit/templates/project/scripts/git-rules.mjs": "a\r\n" };
+  withKit(files, (root) => assert.deepEqual(checkCopies(root), []));
+  withKit({ ...files, "scripts/git-rules.mjs": "b\n" }, (root) => assert.match(checkCopies(root).join(" "), /differs from/));
 });

@@ -3,6 +3,13 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.4.0
+
+- `/catkit:setup-project`: adds CLAUDE.md, AGENTS.md, ignore files, the secret scan, Git hooks, the Git rules, Claude deny
+  rules, CI (web and Python; Unity and Android templates not yet tried on real projects), Dependabot, a pull request
+  template and documents to a new or existing project. It shows the plan first and never overwrites a file.
+- Guides for a new project, an existing project and the GitHub settings. `check-kit` reports template copies that drift.
+
 ## 0.3.0
 
 - `/catkit:close-session`: on a sign-off it looks (read-only), reports, and asks before writing a handoff note, record

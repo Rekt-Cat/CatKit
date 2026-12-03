@@ -1,0 +1,15 @@
+# Secrets and local settings (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+# Notes that stay on this computer
+*.local.md
+.claude/settings.local.json
+# CatKit run files
+.catkit/
+*.log
+.DS_Store

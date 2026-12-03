@@ -3,8 +3,7 @@
 CatKit is a Claude Code kit: helpers (subagents), skills, safety hooks and project templates, kept in one place so every
 project can use the same safe setup and improve it later.
 
-**Status: skeleton.** Today the repository holds the plugin and marketplace files, the checks that keep the kit healthy, the
-Git rules and hooks, and CI. The helpers, skills and hooks are added step by step; the [README](../../README.md) lists what exists.
+**Status: early.** The [README](../../README.md) lists what exists today.
 
 Three places matter, and the guides keep them apart:
 
@@ -17,4 +16,5 @@ Three places matter, and the guides keep them apart:
 Read next:
 
 1. Setting up a computer: [macOS or Linux](01-NEW-COMPUTER-MAC-LINUX.md) or [Windows](02-NEW-COMPUTER-WINDOWS.md).
-2. More guides (new project, existing project, GitHub settings, daily workflow) are added as those parts are built.
+2. [Start a new project](03-NEW-PROJECT.md) or [add the kit to an existing one](04-EXISTING-PROJECT.md).
+3. [GitHub settings](05-GITHUB-SETTINGS.md). Commands: [skills](../SKILLS.md), [safety hooks](../HOOKS.md), [helpers](../MODELS.md).
