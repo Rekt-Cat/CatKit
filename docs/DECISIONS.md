@@ -9,6 +9,9 @@
 | Guards judge the command, not the text | fewer false blocks | searching the whole line for words |
 | Safety guards fail closed; helpers never block | a broken guard must not silently allow | all hooks fail open |
 | `run-quiet` is a command | rewriting commands upsets permission prompts | a hook that edits commands |
+| Structure checks judge the change, not the whole project | old code does not block new work | whole-project limits |
+| Function limits run through the project's own ESLint or Ruff with extra rules on the command line | real parsers, no config edits, no packages added by the kit | writing our own parser; editing project configs |
+| Context health warns and re-supplies facts, never acts | only you know whether a break is a good one | blocking compaction; automatic new chats or notes |
 | Setup never overwrites | existing projects keep their files | forcing the templates |
 | Handoff is a checked file, read at start | a new chat does not begin blind | writing it automatically when a session ends (no time to do it well, no questions) |
 | Outside skills are optional and pinned to a commit | they run with your rights | installing them with the kit; community registries |

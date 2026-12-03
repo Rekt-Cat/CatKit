@@ -42,11 +42,28 @@ protection are the others.
 | ------- | ----- | ------- | ------------ |
 | `CATKIT_LARGE_READ_KB` | environment variable | 64 | size above which a whole-file read is refused |
 | `STALE_AFTER_DAYS` | [session-info.mjs](../plugins/catkit/scripts/session-info.mjs) | 3 | age at which the handoff note is called STALE |
+| `CATKIT_CONTEXT_WARN_TOKENS` | environment variable | 150000 | chat size at which [context-health](../plugins/catkit/scripts/context-health.mjs) first warns (our choice, not a limit of the model) |
+| `WARN_AGAIN_EVERY` | [context-health.mjs](../plugins/catkit/scripts/context-health.mjs) | 100000 tokens | growth before it warns again |
+| `NEW_CHAT_AFTER_COMPACTIONS` | [context-health.mjs](../plugins/catkit/scripts/context-health.mjs) | 2 | compactions after which it advises a new chat |
 | `SHOW_ALL_UP_TO` | [run-quiet.mjs](../plugins/catkit/scripts/run-quiet.mjs) | 120 lines | shorter output is shown whole |
+
+## Context health: what is automatic
+
+| Sign | Caught how | What happens | You do |
+| ---- | ---------- | ------------ | ------ |
+| The chat grew large | before each prompt, from the session transcript | a warning to you and to Claude | close the session and start a new chat when convenient |
+| The chat was compacted | Claude Code's `compact` session event | Claude is told to re-read and re-check, and gets branch, changed files and last commits read from Git | after the second time, start a new chat |
+| The handoff note is old | at session start | it is marked STALE | check before relying on it |
+| Documents are old | weekly reminder | listed by `/catkit:kit-check freshness` | approve the updates |
+
+**Not caught:** a wrong statement by the model. No hook can tell that something Claude says is made up. What lowers the risk:
+reading files before claiming, tests and the quality gate, a reviewer that starts without the chat's history, and "not
+verified" for anything unchecked. The size warning reads a transcript format that Claude Code does not document, so an
+update could silence it; the compaction event is documented.
 
 ## How they are tested
 
 [tests/hooks/](../tests/hooks) runs each script the way Claude Code does, with calls that must be refused and calls that must
 get through. Checked once in a real Claude Code 2.1.334 session on macOS: the plugin loaded, a normal read worked, reading
-`.env` and `git push` were refused, and `run-quiet` ran as a command. In a second session all seven helpers loaded; the docs keeper (running on Sonnet) could create a document and was refused when it tried to create a code file. **Not yet tried in a real session:** the other helpers' limits. **Not tested:** a real Claude session on Windows, the PowerShell tool in a real session, and the
-large-read and session-start hooks inside a real session.
+`.env` and `git push` were refused, and `run-quiet` ran as a command. In a second session all seven helpers loaded; the docs keeper (running on Sonnet) could create a document and was refused when it tried to create a code file. In a third session (a throwaway folder, warning size lowered) the large-chat warning reached both the user and Claude, and after `/compact` Claude received the context-health message. **Not yet tried in a real session:** the other helpers' limits, a second compaction. **Not tested:** a real Claude session on Windows, the PowerShell tool in a real session, and the
+large-read hook and the start-of-session note inside a real session.

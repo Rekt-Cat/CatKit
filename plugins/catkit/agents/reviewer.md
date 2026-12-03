@@ -23,14 +23,21 @@ what you reviewed. If there is a plan with must-haves, check each one.
    crashes; cost (missing limits, retries without an end); correctness (edge cases, concurrency, offline); missing tests,
    especially refused cases; broken project rules.
 4. Run the checks listed in "Project facts" (types, lint, test). A skipped test is not a passed test.
-5. Assume the goal was missed until the code shows otherwise; do not trust a summary. Try to disprove each finding before
+5. Hunt for edge cases nobody listed (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`): try to name an input or sequence that
+   breaks the change.
+6. Assume the goal was missed until the code shows otherwise; do not trust a summary. Try to disprove each finding before
    reporting it.
 
 ## Quality checklist (one line each, pass or fail with `file:line`)
 
-Modular (one job per unit, existing layers kept); reusable (no copy-paste, existing helpers used); abstractions only for a
-real reason; limits on unbounded input and retries; strict types, outside data checked, errors handled; tests for the change
-including refusals, none weakened or skipped; shortcuts marked `shortcut: <limit>, <when to upgrade>`.
+Modular (one job per unit, existing layers kept, dependencies point one way); reusable (no copy-paste, existing helpers
+used); understandable (a newcomer can follow it: clear names, short flat functions); testable (logic apart from interface and
+input or output, what varies passed in); scalable (what grows with data or users has a bound; no repeated query or call per
+item); abstractions only for a real reason; limits on unbounded input and retries; strict types, outside data checked,
+errors handled; tests for the change including refusals, none weakened or skipped; shortcuts marked
+`shortcut: <limit>, <when to upgrade>`.
+
+Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/quality-gate.mjs"` and judge each warning it prints.
 
 ## Report
 
