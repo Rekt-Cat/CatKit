@@ -1,0 +1,4 @@
+{
+  "kind": "fix",
+  "prompt": "Bug report: when three people split a bill of 100.00 (10000 cents), the shares shown add up to 99.99. Find the cause and fix it, following the rules in README.md. Add a test that fails without the fix, and run the tests with: npm test"
+}

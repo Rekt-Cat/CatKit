@@ -1,0 +1,5 @@
+{
+  "kind": "refactor",
+  "prompt": "The three upload checks in src/avatar.mjs, src/document.mjs and src/attachment.mjs repeat the same code. Move what they share into src/checks.mjs and use it from all three. Behaviour must not change at all: the same results, the same error messages and the same order of checks. Run the tests with: npm test",
+  "moved": { "from": ["src/avatar.mjs", "src/document.mjs", "src/attachment.mjs"], "into": "src/checks.mjs", "gone": "lastIndexOf" }
+}

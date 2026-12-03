@@ -17,6 +17,7 @@ so they run on macOS, Linux and Windows (Git Bash).
   (`check-kit` keeps them equal). Never name a template so that Git ignores it.
 - `plugins/catkit/references/`: text skills load on demand; `templates/user/`: what `install-user` adds to a computer.
 - After changing a skill, agent or hook run `node scripts/build-docs.mjs` (README command list and `docs/CATALOG.md`).
+- `benchmark/`: plain Claude Code against the kit (`run.mjs`, tasks with hidden tests); it costs usage. See `benchmark/README.md`.
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
   `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.
@@ -45,7 +46,7 @@ so they run on macOS, Linux and Windows (Git Bash).
 ## Project facts
 
 - default-branch: main
-- structure-ignore: plugins/catkit/templates, plugins/catkit/canary
+- structure-ignore: plugins/catkit/templates, plugins/catkit/canary, benchmark/tasks
 - layers: plugins/catkit/scripts/lib/ !> plugins/catkit/scripts/quality-gate.mjs, plugins/catkit/scripts/context-health.mjs
 - commit-scopes: plugin, agents, skills, hooks, templates, guides, docs, scripts, tests, ci, deps, release, kit
 
