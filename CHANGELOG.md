@@ -3,6 +3,13 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.3.0
+
+- `/catkit:close-session`: on a sign-off it looks (read-only), reports, and asks before writing a handoff note, record
+  updates, deltas, the method log and a session row. Two programs back it: `session-state.mjs` and `check-handoff.mjs`;
+  templates in `templates/session/`. The start-up hook now also reports open deltas.
+- `check-kit` fails when Git would leave a plugin file out of the published kit.
+
 ## 0.2.0
 
 - First skills: `/catkit:sharpen` and `/catkit:feature` (with `quick`, `fix` and `refactor`), and the two programs the

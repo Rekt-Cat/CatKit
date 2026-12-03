@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -7,6 +8,7 @@ import {
   checkAgents,
   checkAll,
   checkHooks,
+  checkIgnored,
   checkLinks,
   checkManifests,
   checkModels,
@@ -140,4 +142,15 @@ test("the model table must match the helper files", () => {
   withKit({ "docs/MODELS.md": "| reviewer | sonnet | high | 60 |\n" }, (root) => assert.match(checkModels(root).join(" "), /model is "sonnet"/));
   withKit({ "docs/MODELS.md": "| someone | opus | high | 60 |\n" }, (root) => assert.match(checkModels(root).join(" "), /no row for the helper/));
   withKit({ "docs/MODELS.md": null }, (root) => assert.match(checkModels(root).join(" "), /missing/));
+});
+
+test("finds a plugin file that Git would leave out of the published kit", () => {
+  withKit({ ".gitignore": "*.local.md\n", "plugins/demo/templates/LOG.local.md": "x\n" }, (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    assert.match(checkIgnored(root).join(" "), /LOG\.local\.md: Git ignores/);
+  });
+  withKit({ ".gitignore": "*.local.md\n" }, (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    assert.deepEqual(checkIgnored(root), []);
+  });
 });

@@ -5,6 +5,7 @@
 // What it checks: the manifests, every agent and skill file, the hook files, that nothing personal or machine-specific is in
 // the repository (paths with a user name, email addresses, and any word in the git-ignored private-words.local.txt), and
 // that every relative link in the Markdown files points at a file that exists.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -245,6 +246,16 @@ export function checkPrivacy(root, privateWords = []) {
   return problems;
 }
 
+/** A file inside the plugin that Git ignores would never be published: the installed kit would be missing it. */
+export function checkIgnored(root) {
+  if (!existsSync(join(root, ".git")) || !existsSync(join(root, "plugins"))) return [];
+  const ignored = execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", "plugins"], { cwd: root, encoding: "utf8" });
+  return ignored
+    .split("\0")
+    .filter((f) => f && !/(^|\/)(\.DS_Store|node_modules\/)/.test(f))
+    .map((f) => `${f}: Git ignores this file, so it would be missing from the installed kit. Rename it or change .gitignore.`);
+}
+
 /** Relative links in the Markdown files must point at files that exist. */
 export function checkLinks(root) {
   const problems = [];
@@ -275,6 +286,7 @@ export function checkAll(root) {
     ...checkSkills(root),
     ...checkHooks(root),
     ...checkPrivacy(root, readPrivateWords(root)),
+    ...checkIgnored(root),
     ...checkLinks(root),
   ];
 }
