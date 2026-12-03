@@ -3,7 +3,13 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
-## 0.1.0 (unreleased)
+## 0.2.0
+
+- First skills: `/catkit:sharpen` and `/catkit:feature` (with `quick`, `fix` and `refactor`), and the two programs the
+  pipeline uses: `quality-gate.mjs` and `pick-fix-branch.mjs` (see docs/SKILLS.md).
+- The version number changes so that an installed 0.1.0 picks up the helpers and skills when updated.
+
+## 0.1.0
 
 - First skeleton: marketplace and plugin manifests, repository checks (`scripts/check-kit.mjs`), the Git rules check,
   Git hooks with a secret scan, and CI on macOS, Linux and Windows.
