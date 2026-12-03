@@ -8,6 +8,8 @@ so they run on macOS, Linux and Windows (Git Bash).
 
 - `.claude-plugin/marketplace.json`: the catalog (name `catkit`); `plugins/catkit/`: the one plugin (`agents/`, `skills/`,
   `hooks/hooks.json`, `scripts/`, `templates/`, `references/` are added step by step).
+- `plugins/catkit/hooks/hooks.json` connects the hook scripts in `plugins/catkit/scripts/` (explained in `docs/HOOKS.md`);
+  `plugins/catkit/bin/` holds commands that are on Claude's PATH while the plugin is enabled. Tests: `tests/hooks/`.
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
   `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.
@@ -27,6 +29,8 @@ so they run on macOS, Linux and Windows (Git Bash).
 - Every agent description contains "Only when the owner asks" and every agent blocks the `Agent` tool (a helper must not start
   more helpers); a skill's folder name equals its `name`. `check-kit` enforces both.
 - Plain words in documents; a Unity comparison only when asked. Say what is verified and what is not, and link the source.
+- A guard needs a test for what it refuses **and** for what it must let through. Handle its own failure on purpose: safety
+  guards fail closed, helpers do not block.
 - Write a test with every script. Handle errors explicitly. No `any`-style shortcuts: small, named, reusable functions.
 - Do not copy code from a project whose licence forbids it; credit ideas taken from others in `docs/CREDITS.md`.
 - Commit only when the owner asks. No `Co-Authored-By` or "Generated with" lines. Claude never pushes.

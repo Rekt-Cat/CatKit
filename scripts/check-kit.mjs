@@ -184,9 +184,10 @@ export function checkHooks(root) {
       for (const group of groups) {
         for (const hook of group.hooks ?? []) {
           if (hook.type !== "command") continue;
-          const command = String(hook.command ?? "");
+          // The script may be inside the command (shell form) or in the argument list (exec form)
+          const command = [hook.command ?? "", ...(hook.args ?? [])].join(" ");
           if (!command.includes("${CLAUDE_PLUGIN_ROOT}")) problems.push(`${path}: the ${event} command must use \${CLAUDE_PLUGIN_ROOT}.`);
-          const script = /\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/.exec(command)?.[1];
+          const script = /\$\{CLAUDE_PLUGIN_ROOT\}"?\/([\w./-]+)/.exec(command)?.[1];
           if (script && !existsSync(join(pluginRoot, script))) problems.push(`${path}: the script ${script} does not exist.`);
         }
       }
