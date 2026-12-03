@@ -13,6 +13,7 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 - The quality standard now names understandable, testable and scalable code.
 - A short writing style for steps and messages in the project template, inspired by Simplified Technical English, which
   never allows dropping a fact to shorten a sentence.
+- CI proves the project templates: Git hooks used for real, generated CI commands run, workflow files checked.
 
 ## 0.7.0
 

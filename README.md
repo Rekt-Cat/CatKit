@@ -94,7 +94,7 @@ Restart, then in a project: `/catkit:setup-project`. Full steps, including the s
 | Quality slipping | a [quality standard](plugins/catkit/templates/project/CLAUDE.template.md) that outranks any skill, the reviewer, and the [quality gate](plugins/catkit/scripts/quality-gate.mjs) with [structure checks](plugins/catkit/scripts/lib/structure) |
 | Forgotten edge cases | a [checklist](plugins/catkit/references/edge-cases.md) filled in before code, tested, and hunted for in review |
 | A surprise bill | helpers run only when asked, turn limits, [spending checklist](docs/guides/07-SPENDING-CAPS.md) |
-| The kit itself breaking | [tests](tests) on three systems and a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list |
+| The kit itself breaking | [tests](tests) on three systems, a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list, and a [trial of the project templates](scripts/try-templates.mjs) |
 | Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md) |
 
 ## How it was designed
