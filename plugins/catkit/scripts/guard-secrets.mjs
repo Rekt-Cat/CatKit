@@ -3,7 +3,7 @@
 // like a real key into a file.
 import { homedir } from "node:os";
 import { isMain, runGuard } from "./lib/hook-io.mjs";
-import { parseCommands } from "./lib/shell.mjs";
+import { commandText, parseCommands } from "./lib/shell.mjs";
 
 const TEMPLATE_ENV = /\.(example|sample|template|dist)$/;
 const SECRET_EXTENSION = /\.(pem|key|p12|pfx|jks|keystore|ulf)$/;
@@ -88,7 +88,7 @@ function checkCommand(command) {
 
 /** The reason to refuse this tool call, or null. */
 export function decide({ tool_name: tool, tool_input: input = {} }) {
-  if (tool === "Bash" || tool === "PowerShell") return checkCommand(String(input.command ?? ""));
+  if (tool === "Bash" || tool === "PowerShell") return checkCommand(commandText(tool, input.command));
   const path = input.file_path ?? input.notebook_path ?? input.path;
   if (isSecretPath(path)) return `"${path}" is a secret file. Do not read, search or write it; ask the owner. The template (.env.example) is fine.`;
   if (tool === "Grep" && isSecretPath(input.glob)) return "this search targets secret files.";

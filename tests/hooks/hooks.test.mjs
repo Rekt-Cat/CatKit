@@ -12,7 +12,7 @@ import { BRANCH_PATTERN } from "../../plugins/catkit/scripts/guard-commands.mjs"
 import { isSecretPath } from "../../plugins/catkit/scripts/guard-secrets.mjs";
 import { parseCommands } from "../../plugins/catkit/scripts/lib/shell.mjs";
 import { handoffSection, setupWarnings, staleReasons } from "../../plugins/catkit/scripts/session-info.mjs";
-import { summarize } from "../../plugins/catkit/scripts/run-quiet.mjs";
+import { summarize, windowsCommand } from "../../plugins/catkit/scripts/run-quiet.mjs";
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "plugins", "catkit", "scripts");
 
@@ -113,6 +113,16 @@ test("guard-secrets lets normal work through", () => {
     const result = runHook("guard-secrets.mjs", input);
     assert.equal(result.refused, false, `${JSON.stringify(input.tool_input)} -> ${result.reason}`);
   }
+});
+
+test("guard-secrets and guard-commands read Windows paths in PowerShell", () => {
+  const path = (...parts) => ["C:", "work", ...parts].join("\\");
+  const powershell = (command) => ({ tool_name: "PowerShell", tool_input: { command }, cwd: onBranch });
+  for (const command of [`Get-Content ${path("home", ".ssh", "id_rsa_backup")}`, `type ${path("home", ".aws", "credentials")}`, `Get-Content ${path("app", ".env")}`]) {
+    assert.equal(runHook("guard-secrets.mjs", powershell(command)).refused, true, command);
+  }
+  assert.equal(runHook("guard-secrets.mjs", powershell(`Get-Content ${path("app", "src", "env.ts")}`)).refused, false);
+  assert.equal(runHook("guard-commands.mjs", powershell(`& ${path("git", "bin", "git.exe")} push`)).refused, true);
 });
 
 test("guard-secrets refuses writing something that looks like a real key", () => {
@@ -239,6 +249,38 @@ test("run-quiet keeps the exit code, shows the first error and keeps the full lo
   const passed = run(0);
   assert.equal(passed.status, 0);
   assert.ok(passed.stdout.split("\n").length < 15);
+});
+
+test("run-quiet starts Windows programs directly and quotes the arguments of batch files", () => {
+  const env = { PATH: "C:\\tools;C:\\Program Files\\nodejs", PATHEXT: ".EXE;.CMD", ComSpec: "cmd.exe" };
+  const exists = (p) => p === "C:\\Program Files\\nodejs\\node.exe" || p === "C:\\tools\\pnpm.cmd";
+  const direct = windowsCommand(["node", "-e", "a b & c"], { env, exists });
+  assert.equal(direct.file, "C:\\Program Files\\nodejs\\node.exe");
+  assert.deepEqual(direct.args, ["-e", "a b & c"]);
+  assert.deepEqual(direct.options, {});
+  const batch = windowsCommand(["pnpm", "test", "a b & del x"], { env, exists });
+  assert.equal(batch.file, "cmd.exe");
+  assert.equal(batch.options.windowsVerbatimArguments, true);
+  assert.ok(batch.args[3].includes('^"a^ b^ ^&^ del^ x^"'), batch.args[3]);
+  assert.equal(windowsCommand(["missing"], { env, exists }).file, "missing");
+});
+
+test("run-quiet passes arguments with spaces, quotes and symbols through unchanged", () => {
+  const tricky = ["two words", 'a "quoted" one', "a & b | c > d", "100% (sure)", "back\\slash\\"];
+  const result = spawnSync(process.execPath, [join(SCRIPTS, "run-quiet.mjs"), process.execPath, "-e", "console.log(JSON.stringify(process.argv.slice(1)))", ...tricky], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout.split("\n")[0]), tricky);
+});
+
+test("run-quiet runs a real Windows batch file with its arguments intact", { skip: process.platform !== "win32" && "Windows only" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "catkit batch "));
+  repos.push(dir);
+  writeFileSync(join(dir, "print-args.mjs"), "console.log(JSON.stringify(process.argv.slice(2)))\n");
+  writeFileSync(join(dir, "print-args.cmd"), '@node "%~dp0print-args.mjs" %*\r\n');
+  const args = ["two words", "a & b | c > d", "(brackets)", "plain"];
+  const result = spawnSync(process.execPath, [join(SCRIPTS, "run-quiet.mjs"), join(dir, "print-args.cmd"), ...args], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout.split(/\r?\n/)[0]), args);
 });
 
 test("run-quiet shows short output whole and reports a program that cannot start", () => {

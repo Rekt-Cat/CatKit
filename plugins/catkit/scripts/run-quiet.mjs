@@ -3,9 +3,9 @@
 // hiding a failure: the exit code is kept, a failing run shows its first error and its end, and the full log is saved with
 // its path printed, so nothing is cut without a way back.
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { isMain } from "./lib/hook-io.mjs";
 
 export const SHOW_ALL_UP_TO = 120;
@@ -36,6 +36,43 @@ export function summarize(output, code, logPath) {
   return shown.join("\n");
 }
 
+// cmd.exe reads these characters as instructions, so each is escaped with ^
+const CMD_SPECIAL = /([()\][%!^"`<>&|;, *?])/g;
+
+/** One argument for a batch file: quoted the way Windows programs read it, then escaped for cmd.exe. */
+function quoteForCmd(arg, twice) {
+  const quoted = `"${String(arg).replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, "$1$1")}"`;
+  const escaped = quoted.replace(CMD_SPECIAL, "^$1");
+  return twice ? escaped.replace(CMD_SPECIAL, "^$1") : escaped;
+}
+
+/** Finds a program the way Windows does: along PATH, trying the PATHEXT endings. Null when it is not there. */
+function findOnWindows(program, env, exists) {
+  const endings = (env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean);
+  const hasPath = /[\\/]/.test(program);
+  const folders = hasPath ? [""] : (env.Path ?? env.PATH ?? "").split(";").filter(Boolean);
+  const names = win32.extname(program) ? [program] : endings.map((e) => program + e.toLowerCase());
+  for (const folder of folders) {
+    for (const name of names) {
+      const path = folder ? win32.join(folder, name) : name;
+      if (exists(path)) return path;
+    }
+  }
+  return null;
+}
+
+/**
+ * How to start `argv` on Windows without losing or reinterpreting its arguments. Programs (.exe) are started directly.
+ * Batch files (such as pnpm.cmd) can only run through cmd.exe, so there every argument is quoted and escaped.
+ */
+export function windowsCommand([program, ...args], { env = process.env, exists = existsSync } = {}) {
+  const found = findOnWindows(program, env, exists);
+  if (!found || !/\.(cmd|bat)$/i.test(found)) return { file: found ?? program, args, options: {} };
+  const twice = /node_modules[\\/]\.bin[\\/]/i.test(found);
+  const line = [found.replace(CMD_SPECIAL, "^$1"), ...args.map((a) => quoteForCmd(a, twice))].join(" ");
+  return { file: env.ComSpec ?? "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], options: { windowsVerbatimArguments: true } };
+}
+
 export function runQuiet(argv, { write = (t) => process.stdout.write(t) } = {}) {
   return new Promise((done) => {
     if (argv.length === 0) {
@@ -43,8 +80,8 @@ export function runQuiet(argv, { write = (t) => process.stdout.write(t) } = {}) 
       done(2);
       return;
     }
-    // Windows needs a shell to find commands such as pnpm.cmd
-    const child = spawn(argv[0], argv.slice(1), { shell: process.platform === "win32", stdio: ["inherit", "pipe", "pipe"] });
+    const start = process.platform === "win32" ? windowsCommand(argv) : { file: argv[0], args: argv.slice(1), options: {} };
+    const child = spawn(start.file, start.args, { ...start.options, stdio: ["inherit", "pipe", "pipe"] });
     const chunks = [];
     child.stdout.on("data", (c) => chunks.push(c));
     child.stderr.on("data", (c) => chunks.push(c));

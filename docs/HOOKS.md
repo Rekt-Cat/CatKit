@@ -45,5 +45,5 @@ protection are the others.
 
 [tests/hooks/](../tests/hooks) runs each script the way Claude Code does, with calls that must be refused and calls that must
 get through. Checked once in a real Claude Code 2.1.334 session on macOS: the plugin loaded, a normal read worked, reading
-`.env` and `git push` were refused, and `run-quiet` ran as a command. **Not tested:** Windows, the PowerShell tool, and the
+`.env` and `git push` were refused, and `run-quiet` ran as a command. **Not tested:** a real Claude session on Windows, the PowerShell tool in a real session, and the
 large-read and session-start hooks inside a real session.

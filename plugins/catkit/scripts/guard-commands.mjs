@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isMain, runGuard } from "./lib/hook-io.mjs";
-import { parseCommands } from "./lib/shell.mjs";
+import { commandText, parseCommands } from "./lib/shell.mjs";
 
 // Kept equal to scripts/git-rules.mjs by a test
 export const BRANCH_PATTERN = /^(?:feat|fix|docs|refactor|chore)\/(?:[0-9]+-)?[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -115,8 +115,8 @@ function checkProgram({ name, args }) {
 }
 
 /** The reason to refuse this command, or null. */
-export function decide({ tool_input: input = {}, cwd = process.cwd() }) {
-  const command = String(input.command ?? "");
+export function decide({ tool_name: tool, tool_input: input = {}, cwd = process.cwd() }) {
+  const command = commandText(tool, input.command);
   const context = { cwd, command, branch: null };
   const parts = parseCommands(command);
   for (let i = 0; i < parts.length; i += 1) {

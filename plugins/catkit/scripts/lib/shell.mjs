@@ -101,6 +101,12 @@ export function programName(word) {
   return (word.split(/[\\/]/).pop() ?? "").replace(/\.(exe|cmd|bat)$/i, "").toLowerCase();
 }
 
+/** A PowerShell line with its path separators made forward slashes: there a backslash is not an escape character. */
+export function commandText(toolName, command) {
+  const text = String(command ?? "");
+  return toolName === "PowerShell" ? text.replace(/\\/g, "/") : text;
+}
+
 /**
  * The commands a command line would run: { name, args, redirects, operator, wrappers }. Looks through `FOO=1`, wrappers
  * such as env, sudo, npx, `pnpm exec`, and the text given to `bash -c` or `eval`.
