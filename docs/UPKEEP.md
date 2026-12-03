@@ -1,0 +1,42 @@
+# Keeping a project's documents useful
+
+## Docs index (saves tokens)
+
+`node scripts/docs-index.mjs` writes `docs/INDEX.md`: every document with its headings and line numbers, so Claude reads one
+section instead of a whole long file. Once the index exists, the commit hook fails when it is out of date.
+`setup-project` copies the script into a project.
+
+## Which documents can go stale
+
+| Kind | Examples | How it stays right |
+| ---- | -------- | ------------------ |
+| Made by a script | the docs index | cannot be wrong while the commit hook checks it |
+| Kept by hand | plan, setup notes | a first-lines header, listed when overdue or when a linked file changed |
+| Prompted | decisions, tools list, deltas | `feature` and `close-session` ask; they depend on your yes |
+| Only you can see | hosting settings, spending caps | a reminder in the monthly review |
+
+Header for a hand-kept document:
+
+```
+Verified: 2026-05-01 · commit abc1234 · mode: manual · review every: 30 days
+```
+
+A date shows that a document is old, not that it is wrong.
+
+## Two rhythms
+
+- **Weekly, nearly free:** `/catkit:kit-check freshness` runs a script (no model needed for the check itself). After the
+  first run, a session start reminds you when a week passed and the project moved on.
+- **Monthly:** the same command, then go through the list and open deltas one at a time, approving each edit.
+
+## Documents that must change with code
+
+In "Project facts":
+
+```
+- docs-map: src/auth/ => docs/DECISIONS.md; package.json => docs/TOOLS.md
+- risk-paths: src/auth/
+```
+
+The quality gate warns when a mapped area changes and its document does not, and fails when the area is a risk path. It
+checks that the document changed, not that the change is good.

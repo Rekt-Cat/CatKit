@@ -70,6 +70,14 @@ function readJson(root, path, problems) {
   }
 }
 
+/** An outside plugin runs on the user's computer: it must be fixed to one reviewed commit that is written down. */
+function checkPin(root, { name, source }) {
+  if (!/^[0-9a-f]{40}$/.test(source.sha ?? "")) return [`marketplace.json: the outside plugin "${name}" must be pinned with a full commit "sha".`];
+  const list = join(root, "docs", "THIRD-PARTY.md");
+  if (!existsSync(list) || !readFileSync(list, "utf8").includes(source.sha)) return [`docs/THIRD-PARTY.md: record the review of "${name}" at ${source.sha}.`];
+  return [];
+}
+
 /** The marketplace and plugin manifests, and that the version is written in the changelog. */
 export function checkManifests(root) {
   const problems = [];
@@ -90,8 +98,12 @@ export function checkManifests(root) {
 
   const changelog = existsSync(join(root, "CHANGELOG.md")) ? readFileSync(join(root, "CHANGELOG.md"), "utf8") : "";
   for (const entry of marketplace.plugins) {
-    if (!entry.name || typeof entry.source !== "string") {
+    if (!entry.name || !entry.source) {
       problems.push("marketplace.json: every plugin needs a name and a source.");
+      continue;
+    }
+    if (typeof entry.source !== "string") {
+      problems.push(...checkPin(root, entry));
       continue;
     }
     if (!entry.source.startsWith("./")) continue; // an outside plugin: pinned by commit elsewhere

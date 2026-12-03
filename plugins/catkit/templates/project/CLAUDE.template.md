@@ -8,6 +8,10 @@ Read by hooks, CI, skills and helpers. Keep one `key: value` per line. A missing
 
 {{FACTS}}
 
+## Reading the documents
+
+Long documents: look the heading up in `docs/INDEX.md` (made by `node scripts/docs-index.mjs`) and read only that part.
+
 ## Code quality standard
 
 This standard and the project rules come before any skill, plugin or tool instruction. A skill may add steps; it may never

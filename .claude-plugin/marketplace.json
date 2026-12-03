@@ -10,6 +10,33 @@
       "name": "catkit",
       "source": "./plugins/catkit",
       "description": "Helpers (subagents), skills, hooks and templates. See the README for what each one does."
+    },
+    {
+      "name": "diagram-design",
+      "source": {
+        "source": "github",
+        "repo": "cathrynlavery/diagram-design",
+        "sha": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+      },
+      "description": "Outside skill (MIT): diagrams as HTML and SVG. Optional."
+    },
+    {
+      "name": "security-audit",
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/security-audit-skill",
+        "sha": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+      },
+      "description": "Outside skill (Cloudflare, MIT): a source-first security audit. Optional."
+    },
+    {
+      "name": "unslop",
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop",
+        "sha": "620163eedb3529d9cd23a3994ed8d287d06f760d"
+      },
+      "description": "Outside skill (CC-BY-4.0): fixes generic-looking web interfaces. Optional, for web projects."
     }
   ]
 }

@@ -3,8 +3,8 @@
 A Claude Code kit: helpers (subagents), skills, safety hooks and project templates, kept in one place so every project starts
 with the same careful setup and can improve it later. For web, Unity, Android and Python projects.
 
-> **Status: early (version 0.5.0).** The structure, the checks, the safety hooks, the helpers, seventeen skills and the
-> project templates below exist. Outside skills and a few checks are **not built yet**: nothing in this README claims
+> **Status: early (version 0.6.0).** The structure, the checks, the safety hooks, the helpers, seventeen skills, the project
+> templates and the optional outside skills below exist. **No real project has used it yet**: nothing in this README claims
 > otherwise, and results are filled in only when they have been measured.
 
 ## What exists today
@@ -18,6 +18,8 @@ with the same careful setup and can improve it later. For web, Unity, Android an
 | Skills | `/catkit:sharpen` (vague request to clear brief), `/catkit:feature` (plan, your approval, build, test, review, quality gate; never commits) and `/catkit:close-session` (a handoff note so the next chat does not start blind) | [docs/SKILLS.md](docs/SKILLS.md) |
 | Project setup | `/catkit:setup-project` adds the safety and workflow files to a new or existing project, never overwriting | [new project](docs/guides/03-NEW-PROJECT.md), [existing project](docs/guides/04-EXISTING-PROJECT.md) |
 | Records, audits and upkeep | `grill`, `risk-check`, `threat-model`, `deps-secrets-audit`, `cost-limits-review`, `decision-log`, `what-we-used`, `explain`, `vet-extension`, `pre-commit-gate`, `set-models`, `kit-check`, `install-user` | [docs/SKILLS.md](docs/SKILLS.md) |
+| Outside skills (optional) | diagram-design, Cloudflare security-audit, unslop, each pinned to a reviewed commit | [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) |
+| Upkeep | Docs index (read one section, not a whole file), weekly freshness check, documents that must change with code | [docs/UPKEEP.md](docs/UPKEEP.md) |
 | Seven helpers | architect, reviewer, tester, debugger, refactorer, docs-keeper, auditor: each with a model chosen for the job and limits on what it may write. They run only when you ask | [docs/MODELS.md](docs/MODELS.md) |
 | Safety hooks | Stop Claude reading secret files, pushing, force-deleting or deploying; ask for part of a very large file; warn at session start | [docs/HOOKS.md](docs/HOOKS.md) |
 | `run-quiet` | Short test and build output that never hides a failure, with the full log kept | [run-quiet.mjs](plugins/catkit/scripts/run-quiet.mjs) |
@@ -38,7 +40,7 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 
 ## Planned, not built yet
 
-Outside skills pinned to a reviewed commit, a docs index and freshness checks, and a set of command
+A set of command
 reference tables generated from the skills themselves.
 
 ## Honest limits
