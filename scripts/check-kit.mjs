@@ -8,7 +8,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMain } from "../plugins/catkit/scripts/lib/hook-io.mjs";
 import { catalog, readmeBlock, withBlock } from "./build-docs.mjs";
 import { parseFrontmatter } from "./lib/frontmatter.mjs";
 
@@ -322,7 +323,7 @@ export function checkAll(root) {
   ];
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const problems = checkAll(root);
   const current = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n") : "");

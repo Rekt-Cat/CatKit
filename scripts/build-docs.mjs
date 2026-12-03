@@ -5,7 +5,8 @@
 //   node scripts/build-docs.mjs
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMain } from "../plugins/catkit/scripts/lib/hook-io.mjs";
 import { parseFrontmatter } from "./lib/frontmatter.mjs";
 
 export const START = "<!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->";
@@ -120,7 +121,7 @@ export function build(root) {
   writeFileSync(join(root, "docs", "CATALOG.md"), catalog(root));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   build(resolve(dirname(fileURLToPath(import.meta.url)), ".."));
   console.log("Wrote the README command list and docs/CATALOG.md.");
 }

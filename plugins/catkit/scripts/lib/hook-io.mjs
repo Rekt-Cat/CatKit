@@ -1,6 +1,7 @@
 // What every hook shares: read the JSON Claude Code sends on stdin, and answer in the documented form
 // (https://code.claude.com/docs/en/hooks: "PreToolUse decision control" and "Exit code output").
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export async function readInput(stream = process.stdin) {
   let text = "";
@@ -33,7 +34,18 @@ export async function runGuard(decide) {
   }
 }
 
-/** True when the module was started directly (not imported by a test). */
+/**
+ * True when the module was started directly (not imported by a test). Both sides are turned into real paths: Node gives the
+ * module its real one, while the typed one may go through a link, and a difference would silently skip the script.
+ */
 export function isMain(moduleUrl) {
-  return Boolean(process.argv[1]) && moduleUrl === pathToFileURL(process.argv[1]).href;
+  const started = process.argv[1];
+  if (!started) return false;
+  try {
+    return realpathSync(started) === realpathSync(fileURLToPath(moduleUrl));
+  } catch (error) {
+    // the first argument is not a file (as with `node -e`); any other error must be seen, so a guard still blocks
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+    throw error;
+  }
 }
