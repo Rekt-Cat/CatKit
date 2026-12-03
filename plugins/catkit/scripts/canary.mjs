@@ -3,7 +3,9 @@
 // plugin, then judged by tests Claude never saw and by the quality gate. Use it after vet-extension, before adopting.
 // It costs usage, and a candidate plugin's hooks run on this computer: read its files first.
 //
-//   node canary.mjs [--with <plugin folder>] [--runs 1] [--model sonnet] [--budget 0.5] [--task feature]
+//   node canary.mjs [--with <plugin folder>] [--runs n] [--model sonnet] [--budget 0.5] [--task feature]
+//
+// --runs is per task: 3 when comparing (--with), otherwise 1.
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +15,8 @@ import { isMain } from "./lib/hook-io.mjs";
 import { duplicates } from "./lib/structure/duplicates.mjs";
 import { collectChanges, inspect } from "./quality-gate.mjs";
 
+// Claude does not answer the same way twice, so fewer runs than this cannot tell a worse plugin from bad luck
+export const MIN_RUNS = 3;
 const TASKS = join(dirname(fileURLToPath(import.meta.url)), "..", "canary");
 export const taskNames = () => readdirSync(TASKS, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 export const readTask = (name) => JSON.parse(readFileSync(join(TASKS, name, "task.json"), "utf8"));
@@ -99,11 +103,19 @@ export function worse(rows) {
   return rows.filter((r) => r.variant === "candidate" && r.passed < base.get(r.task)).map((r) => r.task);
 }
 
+/** What a finished comparison may claim, and the exit code: 0 not worse, 1 worse, 3 too few runs to say. */
+export function verdict(rows, runs) {
+  if (runs < MIN_RUNS) return { text: `Not enough runs to judge: ${runs} per task, at least ${MIN_RUNS} are needed.`, code: 3 };
+  const bad = worse(rows);
+  if (bad.length > 0) return { text: `WORSE with the candidate: ${bad.join(", ")}. Do not adopt it as it is.`, code: 1 };
+  return { text: "No task got worse with the candidate. With three small tasks this is weak evidence.", code: 0 };
+}
+
 export function options(argv) {
   const flag = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback);
-  const runs = Number(flag("--runs", "1"));
-  const budget = Number(flag("--budget", "0.5"));
   const candidate = flag("--with", null);
+  const runs = Number(flag("--runs", candidate === null ? "1" : String(MIN_RUNS)));
+  const budget = Number(flag("--budget", "0.5"));
   const task = flag("--task", null);
   if (!Number.isInteger(runs) || runs < 1 || runs > 10) throw new Error("--runs must be a whole number from 1 to 10.");
   if (!(budget > 0)) throw new Error("--budget must be a positive number of dollars per run.");
@@ -119,9 +131,11 @@ if (isMain(import.meta.url)) {
     const chosen = options(process.argv.slice(2));
     console.log(`Quality canary: ${chosen.tasks.length * chosen.variants.length * chosen.runs} Claude run(s), at most $${chosen.variants[0].budget} each.\n`);
     const rows = runCanary({ ...chosen, run: claudeRun, log: console.log });
-    const bad = worse(rows);
-    if (chosen.variants.length > 1) console.log(bad.length === 0 ? "\nNo task got worse with the candidate. With few runs this is weak evidence." : `\nWORSE with the candidate: ${bad.join(", ")}. Do not adopt it as it is.`);
-    process.exitCode = bad.length === 0 ? 0 : 1;
+    if (chosen.variants.length > 1) {
+      const result = verdict(rows, chosen.runs);
+      console.log(`\n${result.text}`);
+      process.exitCode = result.code;
+    }
   } catch (error) {
     process.stderr.write(`canary failed: ${error.message}\n`);
     process.exitCode = 2;

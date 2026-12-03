@@ -16,6 +16,6 @@ Vet: $ARGUMENTS (a repository address or a folder).
 4. Recommend adopt, adopt selectively, ideas only or skip, with the pinned commit. Delete the download after the owner decides.
 
 For a plugin that changes how code gets written, offer the quality canary before adopting, and say that it costs usage and
-runs the candidate's hooks on this computer: `node "${CLAUDE_PLUGIN_ROOT}/scripts/canary.mjs" --with <folder> --runs 3`.
+runs the candidate's hooks on this computer: `node "${CLAUDE_PLUGIN_ROOT}/scripts/canary.mjs" --with <folder>` (3 runs per task and side).
 
 Popularity is not safety. The owner decides; install nothing without a yes.

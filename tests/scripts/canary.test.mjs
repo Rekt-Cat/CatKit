@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
-import { judge, options, prepare, runCanary, taskNames, worse } from "../../plugins/catkit/scripts/canary.mjs";
+import { fileURLToPath } from "node:url";
+import { judge, options, prepare, runCanary, taskNames, verdict, worse } from "../../plugins/catkit/scripts/canary.mjs";
 
 const dirs = [];
 after(() => dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -68,6 +69,18 @@ test("a candidate that passes less often is called worse", () => {
   const rows = runCanary({ tasks: ["bug"], variants: [{ name: "baseline" }, { name: "candidate" }], runs: 1, run, log: () => {} });
   assert.deepEqual(rows.map((r) => r.passed), [1, 0]);
   assert.deepEqual(worse(rows), ["bug"]);
+});
+
+test("a comparison runs three times by default and fewer runs give no verdict", () => {
+  const compare = ["--with", dirname(fileURLToPath(import.meta.url))];
+  assert.equal(options(compare).runs, 3);
+  assert.equal(options([...compare, "--runs", "1"]).runs, 1);
+  assert.equal(options([]).runs, 1);
+  const rows = (candidate) => [{ task: "bug", variant: "baseline", passed: 3 }, { task: "bug", variant: "candidate", passed: candidate }];
+  assert.equal(verdict(rows(0), 1).code, 3);
+  assert.match(verdict(rows(0), 2).text, /Not enough runs/);
+  assert.equal(verdict(rows(2), 3).code, 1);
+  assert.equal(verdict(rows(3), 3).code, 0);
 });
 
 test("wrong options are refused", () => {
