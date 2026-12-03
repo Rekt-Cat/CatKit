@@ -46,9 +46,10 @@ checks that the document changed, not that the change is good.
 Read it first (`/catkit:vet-extension`). Then, if it changes how code gets written, run the canary:
 
 ```bash
-node plugins/catkit/scripts/canary.mjs --with <plugin folder> --runs 3
+node plugins/catkit/scripts/canary.mjs --with <plugin folder>
 ```
 
 It runs three small tasks without and with the plugin, judges them with tests Claude never saw and with the quality gate, and
-shows cost and output tokens. It costs usage, a candidate's hooks run on your computer, and three small tasks are weak
+shows cost and output tokens. Each task runs 3 times per side (18 Claude runs); with fewer (`--runs 1`) it gives no verdict,
+because one run each cannot tell a worse plugin from bad luck. Even 3 runs only catches obvious damage. It costs usage, a candidate's hooks run on your computer, and three small tasks are weak
 evidence: a "worse" result is a reason to stop, an equal one is not a proof of safety.
