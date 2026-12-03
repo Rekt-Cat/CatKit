@@ -1,3 +1,6 @@
-# Git hooks and shell scripts keep Unix line endings. On Windows, Git can turn them into CRLF and the hooks stop working.
+# Git hooks, shell scripts and the commands the plugin ships keep Unix line endings. On Windows, Git can turn them into
+# CRLF and they stop working. The .cmd file is for Windows and keeps CRLF.
 .githooks/* text eol=lf
 *.sh text eol=lf
+plugins/*/bin/* text eol=lf
+plugins/*/bin/*.cmd text eol=crlf

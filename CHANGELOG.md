@@ -6,4 +6,6 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 ## 0.1.0 (unreleased)
 
 - First skeleton: marketplace and plugin manifests, repository checks (`scripts/check-kit.mjs`), the Git rules check,
-  Git hooks with a secret scan, and CI on macOS, Linux and Windows. No helpers, skills or hooks yet.
+  Git hooks with a secret scan, and CI on macOS, Linux and Windows.
+- Claude Code safety hooks: `guard-secrets`, `guard-commands`, `guard-large-read`, `session-info`, and the `run-quiet`
+  command (see docs/HOOKS.md). No helpers or skills yet.

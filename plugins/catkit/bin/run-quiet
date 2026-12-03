@@ -1,0 +1,3 @@
+#!/bin/sh
+# On the PATH of Claude's shell while the plugin is enabled: run-quiet <command> [arguments]
+exec node "$(dirname "$0")/../scripts/run-quiet.mjs" "$@"

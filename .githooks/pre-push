@@ -31,4 +31,4 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 
 # Push at your own risk: `git push --no-verify` skips this hook from the command line.
-node --test "scripts/*.test.mjs" && node scripts/check-kit.mjs
+node --test "scripts/*.test.mjs" "tests/**/*.test.mjs" && node scripts/check-kit.mjs
