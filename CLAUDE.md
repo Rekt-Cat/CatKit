@@ -16,6 +16,7 @@ so they run on macOS, Linux and Windows (Git Bash).
 - `plugins/catkit/templates/project/`: what `setup-project` copies into other projects; some are copies of files here
   (`check-kit` keeps them equal). Never name a template so that Git ignores it.
 - `plugins/catkit/references/`: text skills load on demand; `templates/user/`: what `install-user` adds to a computer.
+- After changing a skill, agent or hook run `node scripts/build-docs.mjs` (README command list and `docs/CATALOG.md`).
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
   `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.

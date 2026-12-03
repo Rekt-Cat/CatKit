@@ -3,6 +3,12 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.7.0
+
+- A full README with the command and helper list generated from the files, `docs/CATALOG.md`, the remaining guides (daily
+  work, spending caps, leaked secret, going public, updating, troubleshooting) and `docs/DECISIONS.md`.
+- `check-kit` fails when the generated parts are out of date or a document names a command that does not exist.
+
 ## 0.6.0
 
 - Optional outside skills in the marketplace, each pinned to the reviewed commit: diagram-design, security-audit

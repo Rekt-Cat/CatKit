@@ -9,6 +9,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { catalog, readmeBlock, withBlock } from "./build-docs.mjs";
+import { parseFrontmatter } from "./lib/frontmatter.mjs";
+
+export { parseFrontmatter };
 
 const SKIP_DIRS = new Set([".git", "node_modules", ".catkit"]);
 const TEXT_FILE = /\.(md|json|mjs|js|sh|yml|yaml|toml|txt|ps1)$|(^|\/)(LICENSE|\.gitignore|\.gitattributes|pre-commit|commit-msg|pre-push)$/;
@@ -40,20 +44,6 @@ export function listFiles(root, dir = root) {
     }
   }
   return found;
-}
-
-/** The `key: value` lines between the first two `---` lines of a Markdown file; null when there is no front matter. */
-export function parseFrontmatter(text) {
-  const normalized = text.replace(/\r\n/g, "\n");
-  if (!normalized.startsWith("---\n")) return null;
-  const end = normalized.indexOf("\n---", 4);
-  if (end < 0) return null;
-  const data = {};
-  for (const line of normalized.slice(4, end).split("\n")) {
-    const match = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/.exec(line);
-    if (match) data[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
-  }
-  return data;
 }
 
 function readJson(root, path, problems) {
@@ -282,6 +272,19 @@ export function checkIgnored(root) {
     .map((f) => `${f}: Git ignores this file, so it would be missing from the installed kit. Rename it or change .gitignore.`);
 }
 
+/** Every /catkit:<name> written in a document must be a command that exists. */
+export function checkCommandNames(root) {
+  const names = new Set(pluginFolders(root, "skills").flatMap((folder) => readdirSync(join(root, folder))));
+  if (names.size === 0) return [];
+  const problems = [];
+  for (const file of listFiles(root).filter((f) => f.endsWith(".md"))) {
+    for (const match of readFileSync(join(root, file), "utf8").matchAll(/\/catkit:([a-z][a-z-]*)/g)) {
+      if (!names.has(match[1])) problems.push(`${file}: "/catkit:${match[1]}" is not a command of the kit.`);
+    }
+  }
+  return [...new Set(problems)];
+}
+
 /** Relative links in the Markdown files must point at files that exist. */
 export function checkLinks(root) {
   const problems = [];
@@ -314,6 +317,7 @@ export function checkAll(root) {
     ...checkPrivacy(root, readPrivateWords(root)),
     ...checkCopies(root),
     ...checkIgnored(root),
+    ...checkCommandNames(root),
     ...checkLinks(root),
   ];
 }
@@ -321,6 +325,10 @@ export function checkAll(root) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const problems = checkAll(root);
+  const current = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n") : "");
+  const readme = current("README.md");
+  if (withBlock(readme, readmeBlock(root)) !== readme) problems.push("README.md: the command list is missing or out of date (node scripts/build-docs.mjs).");
+  if (current("docs/CATALOG.md") !== catalog(root)) problems.push("docs/CATALOG.md is out of date (node scripts/build-docs.mjs).");
   if (problems.length === 0) {
     console.log("check-kit: all checks passed.");
   } else {

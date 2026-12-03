@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test \"scripts/*.test.mjs\" \"tests/**/*.test.mjs\"",
     "check": "node scripts/check-kit.mjs",
-    "setup-hooks": "node scripts/setup-hooks.mjs"
+    "setup-hooks": "node scripts/setup-hooks.mjs",
+    "docs": "node scripts/build-docs.mjs"
   }
 }
