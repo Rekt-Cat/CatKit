@@ -3,6 +3,11 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.8.1
+
+- Scripts now run correctly when their path goes through a linked folder. Update an installed copy. A project set up earlier
+  should copy `scripts/git-rules.mjs` and `scripts/docs-index.mjs` again.
+
 ## 0.8.0
 
 - Structure checks in the quality gate, judged on the change only: file length, import cycles, layer rules, repeated blocks,

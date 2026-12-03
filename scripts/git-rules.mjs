@@ -7,9 +7,9 @@
 //   node scripts/git-rules.mjs --branch <name>                   a branch name
 //   node scripts/git-rules.mjs --range <base>..<head> [--exclude <sha>]   every new commit message in a range
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export const COMMIT_TYPES = [
   "feat",
@@ -220,9 +220,18 @@ export function main(argv) {
   return 1;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+/** True when this file is the program Node was started with. Both sides are real paths: the typed one may go through a link. */
+function startedDirectly() {
+  const started = process.argv[1];
+  if (!started) return false;
+  try {
+    return realpathSync(started) === realpathSync(fileURLToPath(import.meta.url));
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+    throw error;
+  }
+}
+
+if (startedDirectly()) {
   process.exit(main(process.argv.slice(2)));
 }

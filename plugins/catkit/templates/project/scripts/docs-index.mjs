@@ -4,9 +4,9 @@
 //
 //   node scripts/docs-index.mjs            write docs/INDEX.md
 //   node scripts/docs-index.mjs --check    fail when it is out of date
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const FOLDER = "docs";
 const INDEX = "docs/INDEX.md";
@@ -52,7 +52,19 @@ export function isCurrent(root) {
   return existsSync(path) && readFileSync(path, "utf8").replace(/\r\n/g, "\n") === buildIndex(root);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** True when this file is the program Node was started with. Both sides are real paths: the typed one may go through a link. */
+function startedDirectly() {
+  const started = process.argv[1];
+  if (!started) return false;
+  try {
+    return realpathSync(started) === realpathSync(fileURLToPath(import.meta.url));
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+    throw error;
+  }
+}
+
+if (startedDirectly()) {
   const root = process.cwd();
   if (process.argv.includes("--check")) {
     if (!isCurrent(root)) {
