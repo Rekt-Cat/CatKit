@@ -9,7 +9,9 @@ A hook is a small program Claude Code runs at a fixed moment, for example just b
 | `guard-commands` | before Bash, PowerShell | refuses `git push`, `reset --hard`, `clean -f`, `branch -D`, `rebase`, `stash drop`, history rewrites, `commit --no-verify`, attribution lines; `sudo`, deleting the project or home folder, piping a download into a shell, publishing, deploying, remote database migrations |
 | `guard-large-read` | before Read | asks for a part of a text file over 64 KB instead of the whole file. Reading in parts is always allowed |
 | `guard-agent-scope` | before Edit, Write, NotebookEdit | limits what CatKit's own helpers may change (see [MODELS.md](MODELS.md)); the main chat and other agents are not affected |
-| `session-info` | when a session starts or after `/clear` | warns about tracked `.env` files, Git hooks that are off and a missing secret scanner; prints `docs/dev/HANDOFF.md` and says when it is STALE |
+| `format-file` | after Write, Edit | formats the file with the project's own Prettier (or `ruff` for Python); never blocks |
+| `warn-large-write` | after Write | tells Claude when it wrote a very large file or into a built or downloaded folder |
+| `session-info` | when a session starts or after `/clear` | warns about tracked `.env` files, Git hooks that are off and a missing secret scanner; prints `docs/dev/HANDOFF.md` and says when it is STALE; open deltas; a reminder when the weekly freshness check is overdue |
 
 And one command, on Claude's PATH while the plugin is on: **`run-quiet <command>`**. It runs a test or build and keeps the
 output short **without hiding failures**: the exit code is kept, a failing run shows its first error and its last lines, and

@@ -72,6 +72,19 @@ export function openDeltas(root) {
   return count;
 }
 
+export const FRESHNESS_EVERY_DAYS = 7;
+
+/** A reminder once the weekly check is overdue and the project moved on. Silent until the check has been run once. */
+export function freshnessNudge(root, now = new Date()) {
+  const path = join(root, ".catkit", "last-freshness");
+  if (!existsSync(path)) return null;
+  const last = new Date(readFileSync(path, "utf8").trim());
+  const days = Math.floor((now - last) / 86_400_000);
+  if (Number.isNaN(days) || days <= FRESHNESS_EVERY_DAYS) return null;
+  const commits = run(root, "git", "rev-list", "--count", `--since=${last.toISOString()}`, "HEAD");
+  return Number(commits) > 0 ? `Freshness check overdue: ${days} days. Run /catkit:kit-check freshness.` : null;
+}
+
 export function report(cwd, now = new Date()) {
   const root = run(cwd, "git", "rev-parse", "--show-toplevel");
   if (!root) return "";
@@ -82,6 +95,8 @@ export function report(cwd, now = new Date()) {
   if (handoff) parts.push(handoff);
   const deltas = openDeltas(root);
   if (deltas.open > 0) parts.push(`Open deltas in docs/dev/DELTAS*.md: ${deltas.open} (${deltas.immediate} immediate). Read them before relying on the documents.`);
+  const nudge = freshnessNudge(root, now);
+  if (nudge) parts.push(nudge);
   return parts.join("\n\n");
 }
 

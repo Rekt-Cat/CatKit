@@ -85,4 +85,4 @@ start it. **Not tried yet:** the saving half of `close-session`, the full pipeli
 
 ## Not built yet
 
-Outside skills pinned in the marketplace, a docs index, and document freshness checks.
+Nothing planned is missing; a command list generated from the skills comes with the full README.

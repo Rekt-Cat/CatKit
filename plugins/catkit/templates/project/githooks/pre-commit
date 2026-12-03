@@ -22,3 +22,8 @@ words="$HOME/.config/catkit/private-words.toml"
 if [ -f "$words" ]; then
   gitleaks git --pre-commit --staged --no-banner --redact=100 --config "$words" || exit 1
 fi
+
+# A docs index, once you have made one, must match the documents
+if [ -f docs/INDEX.md ] && [ -f scripts/docs-index.mjs ] && command -v node >/dev/null 2>&1; then
+  node scripts/docs-index.mjs --check || exit 1
+fi

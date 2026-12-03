@@ -3,6 +3,17 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.6.0
+
+- Optional outside skills in the marketplace, each pinned to the reviewed commit: diagram-design, security-audit
+  (Cloudflare), unslop (docs/THIRD-PARTY.md). `check-kit` fails on an unpinned or unrecorded outside plugin.
+- `docs-index.mjs`: an index of document headings with line numbers; `setup-project` copies it, and the commit hook checks
+  it once an index exists.
+- `kit-check --freshness`: stale hand-kept documents ("Verified" line), an old index or handoff note, open deltas; a weekly
+  reminder at session start.
+- Quality gate: `docs-map` and `risk-paths` facts, so code cannot change without its documents unnoticed.
+- Hooks: `format-file` (the project's own formatter) and `warn-large-write`.
+
 ## 0.5.0
 
 - Thirteen more skills: `grill`, `set-models`, `install-user`, `kit-check`, `pre-commit-gate`, `risk-check`, `threat-model`,

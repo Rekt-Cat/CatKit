@@ -125,6 +125,7 @@ export function projectFiles(stack, info, { name, purpose }) {
     ...hooks,
     file("scripts/git-rules.mjs", template("scripts", "git-rules.mjs")),
     file("scripts/setup-hooks.mjs", template("scripts", "setup-hooks.mjs"), { huskySkip: true }),
+    file("scripts/docs-index.mjs", template("scripts", "docs-index.mjs")),
     file(".github/workflows/ci.yml", workflow(stack, info)),
     file(".github/dependabot.yml", dependabot(stack)),
     file(".github/pull_request_template.md", template("github", "pull_request_template.md")),

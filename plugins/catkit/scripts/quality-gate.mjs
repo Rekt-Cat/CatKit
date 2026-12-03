@@ -6,7 +6,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { factValue, isTestPath, readFacts } from "./lib/facts.mjs";
+import { factList, factValue, isTestPath, matchesEntry, readFacts } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
 
 export const LARGE_FILE_BYTES = 1024 * 1024;
@@ -21,6 +21,26 @@ const ADDED_LINE_RULES = [
   ["a skipped or focused test", CODE_FILE, /^\s*((it|test|describe)\.(skip|only)\b|(xit|xdescribe|fit|fdescribe)\(|@Ignore\b|@Disabled\b|\[Ignore\b|@pytest\.mark\.skip|t\.Skip\()/],
   ["a secret-sounding value the browser can read", /./, /NEXT_PUBLIC_[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PRIVATE)/],
 ];
+
+/**
+ * Documents that must move with code, from the `docs-map` fact: "src/auth/ => docs/DECISIONS.md; package.json => docs/TOOLS.md".
+ * A missing document change warns; in a `risk-paths` area it fails. It checks that a change exists, not that it is good.
+ */
+export function docsImpact(files, facts) {
+  const result = { problems: [], warnings: [] };
+  const changed = new Set(files.map((f) => f.path));
+  const risky = factList(facts["risk-paths"]);
+  for (const entry of (facts["docs-map"] ?? "").split(";")) {
+    const [area, document] = entry.split("=>").map((s) => s?.trim().replace(/`/g, ""));
+    if (!area || !document || changed.has(document)) continue;
+    const hits = files.filter((f) => matchesEntry(f.path, area));
+    if (hits.length === 0) continue;
+    const isRisk = hits.some((f) => risky.some((r) => matchesEntry(f.path, r)));
+    const message = `${area} changed (${hits[0].path}) but ${document} did not${isRisk ? " (a risk area)" : ""}.`;
+    (isRisk ? result.problems : result.warnings).push(message);
+  }
+  return result;
+}
 
 /** Problems and warnings for a change: `files` = [{ path, status: "A" | "M" | "D", added: string[], size }]. */
 export function inspect(files, { facts = {}, requireTests = false } = {}) {
@@ -44,7 +64,8 @@ export function inspect(files, { facts = {}, requireTests = false } = {}) {
   if (source.length > 0 && !changed.some((f) => isTestPath(f.path, facts))) {
     (requireTests ? problems : warnings).push("Code changed but no test was added or changed.");
   }
-  return { problems, warnings };
+  const impact = docsImpact(files, facts);
+  return { problems: [...problems, ...impact.problems], warnings: [...warnings, ...impact.warnings] };
 }
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
