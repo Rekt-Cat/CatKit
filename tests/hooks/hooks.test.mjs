@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { checkBranch } from "../../scripts/git-rules.mjs";
 import { BRANCH_PATTERN } from "../../plugins/catkit/scripts/guard-commands.mjs";
 import { isSecretPath } from "../../plugins/catkit/scripts/guard-secrets.mjs";
+import { readFacts } from "../../plugins/catkit/scripts/guard-agent-scope.mjs";
 import { parseCommands } from "../../plugins/catkit/scripts/lib/shell.mjs";
 import { handoffSection, setupWarnings, staleReasons } from "../../plugins/catkit/scripts/session-info.mjs";
 import { summarize, windowsCommand } from "../../plugins/catkit/scripts/run-quiet.mjs";
@@ -311,3 +312,28 @@ test("session-info prints the handoff note and setup warnings, and nothing for a
   assert.match(warnings, /tracked by Git: \.env/);
   assert.match(warnings, /hooks are not switched on/);
 });
+
+test("each CatKit helper may only write where its job is", () => {
+  const { dir } = makeRepo({ branch: "feat/s" });
+  writeFileSync(join(dir, "CLAUDE.md"), "# x\n\n## Project facts\n\n- default-branch: main\n- test-paths: checks/, *.check.ts\n- docs-paths: handbook/\n- plans-folder: plans/\n\n## Other\n\n- test-paths: src/\n");
+  assert.equal(readFacts(dir)["test-paths"], "checks/, *.check.ts");
+  const edit = (agent, file) => runHook("guard-agent-scope.mjs", { tool_name: "Write", agent_type: agent, cwd: dir, tool_input: { file_path: join(dir, file), content: "x" } });
+  const expect = {
+    "catkit:tester": { yes: ["tests/a.ts", "src/a.test.ts", "checks/a.ts", "src/a.check.ts", "app/src/test/java/XTest.kt", "tests/test_x.py"], no: ["src/a.ts", "README.md", "src/contest.ts"] },
+    "catkit:architect": { yes: ["plans/a.txt", "handbook/a.html", "docs.md"], no: ["src/a.ts", ".claude/agents/a.md"] },
+    "catkit:docs-keeper": { yes: ["handbook/a.svg", "CHANGELOG.md"], no: ["src/a.ts", "package.json"] },
+    "catkit:refactorer": { yes: ["src/a.ts"], no: ["src/a.test.ts", "checks/a.ts"] },
+    "catkit:debugger": { yes: ["src/a.ts", "tests/a.ts"], no: [] },
+    "catkit:reviewer": { yes: [], no: ["src/a.ts", "README.md"] },
+    "catkit:auditor": { yes: [], no: ["README.md"] },
+  };
+  for (const [agent, { yes, no }] of Object.entries(expect)) {
+    for (const file of yes) assert.equal(edit(agent, file).refused, false, `${agent} should write ${file}`);
+    for (const file of no) assert.equal(edit(agent, file).refused, true, `${agent} should not write ${file}`);
+  }
+  // The main chat and other people's helpers are not limited
+  for (const agent of [undefined, "reviewer", "general-purpose", "other:tester"]) assert.equal(edit(agent, "src/a.ts").refused, false, String(agent));
+  const outside = runHook("guard-agent-scope.mjs", { tool_name: "Edit", agent_type: "catkit:tester", cwd: dir, tool_input: { file_path: join(dir, "..", "..", "..", "elsewhere", "tests", "a.ts") } });
+  assert.equal(outside.refused, true);
+});
+

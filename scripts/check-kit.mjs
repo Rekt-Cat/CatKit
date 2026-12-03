@@ -196,6 +196,38 @@ export function checkHooks(root) {
   return problems;
 }
 
+/** docs/MODELS.md, the one table people read, must say what the agent files really use. */
+export function checkModels(root) {
+  const agents = pluginFolders(root, "agents").flatMap((folder) =>
+    readdirSync(join(root, folder))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => parseFrontmatter(readFileSync(join(root, folder, f), "utf8")))
+      .filter(Boolean),
+  );
+  if (agents.length === 0) return [];
+  const path = "docs/MODELS.md";
+  if (!existsSync(join(root, path))) return [`${path}: the file is missing (it lists each helper's model).`];
+  const rows = new Map(
+    readFileSync(join(root, path), "utf8")
+      .split("\n")
+      .filter((l) => l.startsWith("|"))
+      .map((l) => l.split("|").slice(1, -1).map((c) => c.trim()))
+      .filter((cells) => cells.length >= 4)
+      .map(([name, model, effort, turns]) => [name, { model, effort, maxTurns: turns }]),
+  );
+  const problems = [];
+  for (const agent of agents) {
+    const row = rows.get(agent.name);
+    if (!row) problems.push(`${path}: no row for the helper "${agent.name}".`);
+    else {
+      for (const key of ["model", "effort", "maxTurns"]) {
+        if ((agent[key] ?? "") !== row[key]) problems.push(`${path}: ${agent.name} ${key} is "${row[key]}" in the table and "${agent[key] ?? ""}" in the agent file.`);
+      }
+    }
+  }
+  return problems;
+}
+
 /** Nothing personal or machine-specific in the repository (this repository is public). */
 export function checkPrivacy(root, privateWords = []) {
   const problems = [];
@@ -239,6 +271,7 @@ export function checkAll(root) {
   return [
     ...checkManifests(root),
     ...checkAgents(root),
+    ...checkModels(root),
     ...checkSkills(root),
     ...checkHooks(root),
     ...checkPrivacy(root, readPrivateWords(root)),

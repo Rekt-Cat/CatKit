@@ -9,6 +9,7 @@ import {
   checkHooks,
   checkLinks,
   checkManifests,
+  checkModels,
   checkPrivacy,
   checkSkills,
   parseFrontmatter,
@@ -25,7 +26,8 @@ const FILES = {
   "CHANGELOG.md": "# Changelog\n\n## 1.2.3\n\n- first\n",
   "README.md": "# Demo\n\nSee [the changelog](CHANGELOG.md#top).\n",
   "plugins/demo/agents/reviewer.md":
-    "---\nname: reviewer\ndescription: Reviews changes. Only when the owner asks.\nmodel: opus\ndisallowedTools: Agent, Edit\n---\nBody\n",
+    "---\nname: reviewer\ndescription: Reviews changes. Only when the owner asks.\nmodel: opus\neffort: high\nmaxTurns: 60\ndisallowedTools: Agent, Edit\n---\nBody\n",
+  "docs/MODELS.md": "| Helper | Model | Effort | Turns |\n| --- | --- | --- | --- |\n| reviewer | opus | high | 60 |\n",
   "plugins/demo/skills/hello/SKILL.md": "---\nname: hello\ndescription: Says hello.\n---\nBody\n",
   "plugins/demo/hooks/hooks.json": JSON.stringify({
     hooks: {
@@ -132,4 +134,10 @@ test("finds a link to a file that does not exist, and ignores links in code bloc
     assert.equal(problems.length, 1);
     assert.match(problems[0], /missing\.md/);
   });
+});
+
+test("the model table must match the helper files", () => {
+  withKit({ "docs/MODELS.md": "| reviewer | sonnet | high | 60 |\n" }, (root) => assert.match(checkModels(root).join(" "), /model is "sonnet"/));
+  withKit({ "docs/MODELS.md": "| someone | opus | high | 60 |\n" }, (root) => assert.match(checkModels(root).join(" "), /no row for the helper/));
+  withKit({ "docs/MODELS.md": null }, (root) => assert.match(checkModels(root).join(" "), /missing/));
 });
