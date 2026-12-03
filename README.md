@@ -95,7 +95,7 @@ Restart, then in a project: `/catkit:setup-project`. Full steps, including the s
 | Forgotten edge cases | a [checklist](plugins/catkit/references/edge-cases.md) filled in before code, tested, and hunted for in review |
 | A surprise bill | helpers run only when asked, turn limits, [spending checklist](docs/guides/07-SPENDING-CAPS.md) |
 | The kit itself breaking | [tests](tests) on three systems, a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list, and a [trial of the project templates](scripts/try-templates.mjs) |
-| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md) |
+| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md), with a [quality canary](docs/UPKEEP.md#before-adopting-an-outside-plugin) to compare results with and without it |
 
 ## How it was designed
 

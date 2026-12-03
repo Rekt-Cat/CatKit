@@ -13,6 +13,7 @@
 | Function limits run through the project's own ESLint or Ruff with extra rules on the command line | real parsers, no config edits, no packages added by the kit | writing our own parser; editing project configs |
 | Context health warns and re-supplies facts, never acts | only you know whether a break is a good one | blocking compaction; automatic new chats or notes |
 | Templates are proven by building throwaway projects in CI | what is copied into projects is what gets tested | committed example projects that drift from the templates |
+| The canary judges with hidden tests | Claude cannot write to a test it has not seen | trusting the run's own report |
 | A few writing rules of our own | clearer steps without losing facts | full ASD-STE100; installing an outside writing plugin |
 | Setup never overwrites | existing projects keep their files | forcing the templates |
 | Handoff is a checked file, read at start | a new chat does not begin blind | writing it automatically when a session ends (no time to do it well, no questions) |

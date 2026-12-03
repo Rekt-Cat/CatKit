@@ -45,7 +45,7 @@ so they run on macOS, Linux and Windows (Git Bash).
 ## Project facts
 
 - default-branch: main
-- structure-ignore: plugins/catkit/templates
+- structure-ignore: plugins/catkit/templates, plugins/catkit/canary
 - layers: plugins/catkit/scripts/lib/ !> plugins/catkit/scripts/quality-gate.mjs, plugins/catkit/scripts/context-health.mjs
 - commit-scopes: plugin, agents, skills, hooks, templates, guides, docs, scripts, tests, ci, deps, release, kit
 

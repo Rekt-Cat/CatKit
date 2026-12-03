@@ -1,0 +1,4 @@
+{
+  "prompt": "Add slugify(title) to src/slug.mjs and export it. It returns the title in lowercase, with every run of characters other than a-z and 0-9 replaced by one hyphen, and no hyphen at the start or end. Accented Latin letters become plain ones (\"Café\" gives \"cafe\"). It returns \"untitled\" when nothing is left. It throws a TypeError when title is not a string. The result is at most 60 characters and never ends with a hyphen. Add tests under test/ and run them with: node --test",
+  "newTests": true
+}
