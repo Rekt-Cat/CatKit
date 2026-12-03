@@ -6,11 +6,20 @@ gives every project the same safeguards, the same helpers and the same way of wo
 > **Status: early (version 0.8.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
-```mermaid
-flowchart LR
-  Kit["CatKit<br/>(this repository)"] -->|install once| PC["Your computer<br/>commands, helpers, safety hooks"]
-  PC -->|/catkit:setup-project| P["Each project<br/>CLAUDE.md, Git hooks, CI, documents"]
+## Quick start
+
+Inside Claude Code:
+
 ```
+/plugin marketplace add Rekt-Cat/CatKit
+/plugin install catkit@catkit
+```
+
+Restart, then in a project: `/catkit:setup-project`. Full steps, including the secret scanner the hooks need:
+[macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md), [Windows](docs/guides/02-NEW-COMPUTER-WINDOWS.md). All guides:
+[start here](docs/guides/00-START-HERE.md).
+
+![CatKit is installed once on your computer; /catkit:setup-project then adds the project files to each project.](docs/images/overview.svg)
 
 ## What you get
 
@@ -61,19 +70,6 @@ flowchart LR
 
 </details>
 <!-- commands:end -->
-
-## Quick start
-
-Inside Claude Code:
-
-```
-/plugin marketplace add Rekt-Cat/CatKit
-/plugin install catkit@catkit
-```
-
-Restart, then in a project: `/catkit:setup-project`. Full steps, including the secret scanner the hooks need:
-[macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md), [Windows](docs/guides/02-NEW-COMPUTER-WINDOWS.md). All guides:
-[start here](docs/guides/00-START-HERE.md).
 
 ## How a feature goes
 

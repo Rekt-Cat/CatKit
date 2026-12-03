@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="150" viewBox="0 0 880 150" role="img" aria-labelledby="title">
+  <title id="title">CatKit is installed once on your computer; /catkit:setup-project then adds the project files to each project.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+  <rect width="880" height="150" rx="10" fill="#0d1117"/>
+  <g fill="#161b22" stroke="#8b949e" stroke-width="1.5">
+    <rect x="20" y="30" width="170" height="90" rx="8"/>
+    <rect x="330" y="30" width="170" height="90" rx="8"/>
+    <rect x="690" y="30" width="170" height="90" rx="8"/>
+  </g>
+  <g stroke="#8b949e" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="190" y1="75" x2="328" y2="75"/>
+    <line x1="500" y1="75" x2="688" y2="75"/>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#e6edf3">
+    <g font-size="16" font-weight="600">
+      <text x="105" y="71">CatKit</text>
+      <text x="415" y="61">Your computer</text>
+      <text x="775" y="61">Each project</text>
+    </g>
+    <g font-size="13" fill="#9da7b3">
+      <text x="105" y="92">this repository</text>
+      <text x="415" y="82">commands, helpers,</text>
+      <text x="415" y="100">safety hooks</text>
+      <text x="775" y="82">CLAUDE.md, Git hooks,</text>
+      <text x="775" y="100">CI, documents</text>
+      <text x="260" y="65">install once</text>
+    </g>
+    <text x="595" y="65" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/catkit:setup-project</text>
+  </g>
+</svg>
