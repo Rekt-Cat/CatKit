@@ -56,6 +56,22 @@ export function handoffSection(root, now = new Date()) {
   return `Handoff note from the last session (docs/dev/HANDOFF.md). ${flag}\nTreat it as a claim: check git status and run the project's checks before acting on it.\n\n${body}`;
 }
 
+/** Rows of docs/dev/DELTAS.md (and DELTAS.local.md) that are not applied yet. */
+export function openDeltas(root) {
+  const count = { open: 0, immediate: 0 };
+  for (const name of ["DELTAS.md", "DELTAS.local.md"]) {
+    const path = join(root, "docs", "dev", name);
+    if (!existsSync(path)) continue;
+    for (const line of readFileSync(path, "utf8").split("\n")) {
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim().toLowerCase());
+      if (cells.length < 7 || cells[6] !== "no") continue;
+      count.open += 1;
+      if (cells[4] === "immediate") count.immediate += 1;
+    }
+  }
+  return count;
+}
+
 export function report(cwd, now = new Date()) {
   const root = run(cwd, "git", "rev-parse", "--show-toplevel");
   if (!root) return "";
@@ -64,6 +80,8 @@ export function report(cwd, now = new Date()) {
   if (warnings.length > 0) parts.push(`CatKit setup warnings:\n${warnings.map((w) => `- ${w}`).join("\n")}`);
   const handoff = handoffSection(root, now);
   if (handoff) parts.push(handoff);
+  const deltas = openDeltas(root);
+  if (deltas.open > 0) parts.push(`Open deltas in docs/dev/DELTAS*.md: ${deltas.open} (${deltas.immediate} immediate). Read them before relying on the documents.`);
   return parts.join("\n\n");
 }
 
