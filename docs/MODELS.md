@@ -17,7 +17,7 @@ Call one by name ("use the catkit:reviewer agent") or pick it with `@` in the ch
 them can start more helpers. Each run starts with no memory of your chat and uses extra usage.
 
 The strongest model, `fable`, is not a default: it may need paid usage credits. To use another model for one run, say so when
-you ask. Changing the defaults per project is planned with the `set-models` skill.
+you ask. `/catkit:set-models` changes a helper's model for one project.
 
 The turn limits are first guesses. "May write" is enforced for file edits by `guard-agent-scope`; a shell command can still
 write, so the helpers' instructions say the same.

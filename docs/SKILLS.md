@@ -1,6 +1,7 @@
 # Skills (commands)
 
-A skill is a saved set of instructions you start by typing its name. CatKit's skills start only when you type them, except `close-session`, which may also start when you sign off.
+A skill is a saved set of instructions you start by typing its name. CatKit's skills start only when you type them, except four that Claude may also load by itself: `close-session` (when you sign
+off), `risk-check`, `decision-log` and `what-we-used`.
 
 | Command | What it does |
 | ------- | ------------ |
@@ -13,6 +14,24 @@ A skill is a saved set of instructions you start by typing its name. CatKit's sk
 | `/catkit:feature refactor <target>` | Restructures code only when tests cover it, and proves behaviour is unchanged |
 
 For a tiny change, plain chat is cheaper than any pipeline.
+
+## More commands
+
+| Command | What it does |
+| ------- | ------------ |
+| `/catkit:grill <design>` | A deeper interview for big or risky designs: decisions in order, each with a recommended answer; at most 3 rounds of 7 |
+| `/catkit:pre-commit-gate` | Checks, quality gate and secret scan on the current change, then a drafted message. Never commits |
+| `/catkit:risk-check` | Answers the project's risk checklist (Claude may load it when a risky area changes) |
+| `/catkit:threat-model <thing>` | A plain-words threat model |
+| `/catkit:deps-secrets-audit` | Vulnerable dependencies and leaked secrets; report only |
+| `/catkit:cost-limits-review` | Free amounts, caps and missing limits per service, and Claude usage |
+| `/catkit:decision-log <decision>` | A dated decision entry (Claude may load it) |
+| `/catkit:what-we-used` | Updates the tools list with real versions (Claude may load it) |
+| `/catkit:explain <topic>` | A full explanation in plain words, with a comparison and an example |
+| `/catkit:vet-extension <repo or folder>` | Reads every file of an outside skill or plugin before anything runs |
+| `/catkit:set-models [helper model]` | Shows or changes a helper's model in this project |
+| `/catkit:kit-check` | What this project lacks or changed compared with the kit |
+| `/catkit:install-user` | Adds the personal baseline to this computer's user settings, with a backup. Applies to every project |
 
 ## Ending a session
 
@@ -66,4 +85,4 @@ start it. **Not tried yet:** the saving half of `close-session`, the full pipeli
 
 ## Not built yet
 
-`grill`, `set-models` and the audit skills.
+Outside skills pinned in the marketplace, a docs index, and document freshness checks.

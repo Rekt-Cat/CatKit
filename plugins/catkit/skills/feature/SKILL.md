@@ -33,7 +33,8 @@ go on anyway.
 ## Full feature
 
 1. **Brief.** Follow the intake of the `sharpen` skill: look first, ask only what is missing, then confirm. Save `brief.md`.
-2. **Plan.** Call `catkit:architect` with the brief. It writes a plan document with must-haves, risks, steps, tests and a
+2. **Plan.** Call `catkit:architect` with the brief and the paths of the sections that apply in
+   `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` (for a big, risky or vague design, offer `/catkit:grill` first). It writes a plan document with must-haves, risks, steps, tests and a
    `Branch:` line. Summarise it in a few lines and **STOP 1: ask the owner to approve, change or stop.** At most 2 rounds of
    changes. If rejected, mark the plan rejected and end.
 3. **Branch.** The tree must be clean apart from the plan; if not, ask (never stash, reset or clean on your own). Then

@@ -3,6 +3,14 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.5.0
+
+- Thirteen more skills: `grill`, `set-models`, `install-user`, `kit-check`, `pre-commit-gate`, `risk-check`, `threat-model`,
+  `deps-secrets-audit`, `cost-limits-review`, `decision-log`, `what-we-used`, `explain`, `vet-extension`.
+- Programs behind them: `install-user.mjs` (only adds to user settings, with a backup), `set-models.mjs`, `kit-check.mjs`,
+  `vet-scan.mjs`. Engineering lenses (`references/lenses.md`) used by `sharpen`, `grill` and `feature`.
+- Deleting old chat transcripts is opt-in, not part of the baseline.
+
 ## 0.4.0
 
 - `/catkit:setup-project`: adds CLAUDE.md, AGENTS.md, ignore files, the secret scan, Git hooks, the Git rules, Claude deny
