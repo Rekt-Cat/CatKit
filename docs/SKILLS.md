@@ -85,4 +85,4 @@ start it. **Not tried yet:** the saving half of `close-session`, the full pipeli
 
 ## Not built yet
 
-Nothing planned is missing; a command list generated from the skills comes with the full README.
+Nothing from the plan is missing among the commands. See the [catalog](CATALOG.md) for the generated list.
