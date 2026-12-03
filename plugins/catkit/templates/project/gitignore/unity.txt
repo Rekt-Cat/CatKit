@@ -1,0 +1,12 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild*/
+[Ll]ogs/
+[Uu]serSettings/
+MemoryCaptures/
+*.ulf
+*.alf
+*.keystore
+*.jks
+Assets/Config/Local/

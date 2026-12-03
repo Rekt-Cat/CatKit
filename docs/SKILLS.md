@@ -8,6 +8,7 @@ A skill is a saved set of instructions you start by typing its name. CatKit's sk
 | `/catkit:feature <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, review, documents, quality gate, and a ready commit message. Never commits |
 | `/catkit:feature quick <task>` | A lighter run without the architect, for small safe changes. Switches to the full run if data, permissions, money or deployment are involved |
 | `/catkit:feature fix <bug>` | Root cause first with a failing test, then the fix on the right `fix/` branch. The debugger moves to Opus after two failed attempts |
+| `/catkit:setup-project` | Adds the kit's project files (see the [new](guides/03-NEW-PROJECT.md) and [existing project](guides/04-EXISTING-PROJECT.md) guides). Shows the plan first, never overwrites |
 | `/catkit:close-session` | Looks at the session (read-only), says what is unverified, tells you whether to resume or hand off, and asks before writing anything. Also starts when you sign off ("thanks, see you tomorrow"). `full` skips straight to saving, still asking before each write |
 | `/catkit:feature refactor <target>` | Restructures code only when tests cover it, and proves behaviour is unchanged |
 
@@ -65,4 +66,4 @@ start it. **Not tried yet:** the saving half of `close-session`, the full pipeli
 
 ## Not built yet
 
-`grill`, `set-models`, `setup-project` and the other planned skills.
+`grill`, `set-models` and the audit skills.

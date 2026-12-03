@@ -1,0 +1,3 @@
+# Git hooks and shell scripts keep Unix line endings (Windows would otherwise break them)
+.githooks/* text eol=lf
+*.sh text eol=lf

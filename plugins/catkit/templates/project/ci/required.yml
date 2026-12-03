@@ -1,0 +1,16 @@
+
+  # The one check the branch rule requires. Skipped jobs count as fine; failed or cancelled ones do not.
+  ci-required:
+    if: always()
+    needs: [secrets, pr-checks, dependency-review, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail when any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: ${RESULTS}"
+          case "$RESULTS" in
+            *failure*|*cancelled*) exit 1 ;;
+          esac

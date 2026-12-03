@@ -246,6 +246,20 @@ export function checkPrivacy(root, privateWords = []) {
   return problems;
 }
 
+// Templates that are copies of files this repository uses and tests: they must not drift apart
+const COPIES = [
+  ["scripts/git-rules.mjs", "plugins/catkit/templates/project/scripts/git-rules.mjs"],
+  [".githooks/env.sh", "plugins/catkit/templates/project/githooks/env.sh"],
+  [".githooks/commit-msg", "plugins/catkit/templates/project/githooks/commit-msg"],
+];
+
+export function checkCopies(root) {
+  const read = (path) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
+  return COPIES.filter(([from, to]) => existsSync(join(root, from)) && existsSync(join(root, to)) && read(from) !== read(to)).map(
+    ([from, to]) => `${to}: differs from ${from}. Copy the file again.`,
+  );
+}
+
 /** A file inside the plugin that Git ignores would never be published: the installed kit would be missing it. */
 export function checkIgnored(root) {
   if (!existsSync(join(root, ".git")) || !existsSync(join(root, "plugins"))) return [];
@@ -286,6 +300,7 @@ export function checkAll(root) {
     ...checkSkills(root),
     ...checkHooks(root),
     ...checkPrivacy(root, readPrivateWords(root)),
+    ...checkCopies(root),
     ...checkIgnored(root),
     ...checkLinks(root),
   ];

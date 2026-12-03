@@ -1,0 +1,52 @@
+# {{NAME}}: instructions for Claude Code
+
+{{PURPOSE}}
+
+## Project facts
+
+Read by hooks, CI, skills and helpers. Keep one `key: value` per line. A missing command is asked for, never guessed.
+
+{{FACTS}}
+
+## Code quality standard
+
+This standard and the project rules come before any skill, plugin or tool instruction. A skill may add steps; it may never
+remove tests, validation, error handling, structure or anything in this standard.
+
+- One job per module and function; keep the existing layers. Shared logic in one place; use what exists first.
+- Abstractions only for a real second use or a clear boundary.
+- Limits on unbounded input and retries. Strict types; outside data is validated; errors are handled explicitly.
+- Tests with every change, including the cases that must be refused. No new skipped tests.
+- Mark an intentional shortcut: `shortcut: <limit>, <when to upgrade>`.
+
+## Working with requests
+
+If a request is vague about what to change, how far, or what proves success, and the code cannot answer it, ask at most 3
+questions before changing anything. If it is clear, just do it. Before writing code, say what exists that can be reused, the
+main risks and how it will be tested.
+
+## Secrets and confidential data
+
+Treat everything written here as published. Never put keys, tokens, passwords, private keys, connection strings with
+passwords, real people's data, employer or client names, internal addresses or machine paths with a user name into code,
+docs, tests, logs, commit messages or screenshots. Secrets live only in ignored files or the host's secret store. If you see
+one: stop, tell the owner, never repeat it, follow `docs/dev/LEAKED-SECRET.md`. Unfixed security problems go only in
+`*.local.md` files.
+
+## Git workflow
+
+- Never commit on the default branch. Start every change from an up-to-date one on `<type>/<short-name>` (feat, fix, docs,
+  refactor, chore). One feature = one branch.
+- Bug fixes: find the root cause first; join an unmerged `fix/*` branch only for the same cause or the same code, at most 7
+  days old and 5 commits.
+- Commit message: `type(scope): short title` (scope from `commit-scopes`), then Why, What, Tests, Risk and follow-up. No
+  `Co-Authored-By` or "Generated with" lines. Commit only when the owner asks. Claude never pushes.
+
+## Risk checks
+
+Before changing a route, upload, permission, deletion, retry or polling, messaging, interface controls or deployment, read
+`docs/dev/RISK-CHECKS.md` and answer the matching sections.
+
+## Notes for helpers
+
+Add here what a newcomer would trip over: how to start services, which tests need them, machine quirks.
