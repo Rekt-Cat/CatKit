@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The final gate of a change. It looks only at what the change adds (committed on this branch, uncommitted and new files)
-// for shortcuts that lower quality, and can run the project's own checks listed in "Project facts".
+// for shortcuts that lower quality and for structure problems (lib/structure), and can run the project's own checks listed
+// in "Project facts".
 //
 //   node quality-gate.mjs [--base <ref>] [--run] [--require-tests]
 import { execFileSync, spawnSync } from "node:child_process";
@@ -8,6 +9,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { factList, factValue, isTestPath, matchesEntry, readFacts } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
+import { structureChecks } from "./lib/structure/index.mjs";
 
 export const LARGE_FILE_BYTES = 1024 * 1024;
 const CODE_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|py|java|kt|cs|go|rs|swift)$/;
@@ -88,7 +90,21 @@ export function findBase(root, facts) {
   return "HEAD";
 }
 
-const addedLines = (diff) => diff.split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++")).map((l) => l.slice(1));
+/** The lines a diff made with -U0 adds, their line numbers in the new file, and how many lines it removes. */
+export function readDiff(diff) {
+  const change = { added: [], addedAt: [], removed: 0 };
+  let next = null;
+  for (const line of diff.split("\n")) {
+    const hunk = /^@@ -\S+ \+(\d+)/.exec(line);
+    if (hunk) next = Number(hunk[1]);
+    else if (next === null) continue;
+    else if (line.startsWith("+")) {
+      change.added.push(line.slice(1));
+      change.addedAt.push(next++);
+    } else if (line.startsWith("-")) change.removed += 1;
+  }
+  return change;
+}
 
 function sizeOf(path) {
   try {
@@ -104,13 +120,13 @@ export function collectChanges(root, base) {
   const changes = [];
   for (let i = 0; i < files.length; i += 2) {
     const [status, path] = [files[i][0], files[i + 1]];
-    const added = status === "D" ? [] : addedLines(git(root, "diff", "--no-renames", "-U0", base, "--", path));
-    changes.push({ path, status, added, size: sizeOf(join(root, path)) });
+    const diff = status === "D" ? "" : git(root, "diff", "--no-renames", "-U0", base, "--", path);
+    changes.push({ path, status, ...readDiff(diff), size: sizeOf(join(root, path)) });
   }
   for (const path of git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0").filter(Boolean)) {
     const size = sizeOf(join(root, path));
     const added = size > LARGE_FILE_BYTES ? [] : readFileSync(join(root, path), "utf8").split("\n");
-    changes.push({ path, status: "A", added, size });
+    changes.push({ path, status: "A", added, addedAt: added.map((_, i) => i + 1), removed: 0, size });
   }
   return changes;
 }
@@ -148,6 +164,11 @@ export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.wr
     result.problems.push(...checks.problems);
     result.warnings.push(...checks.warnings);
   }
+  const projectPaths = git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").split("\0").filter(Boolean);
+  // after the checks, so that a coverage report written by the test command is the one that is read
+  const structure = structureChecks(root, changes, { facts, projectPaths, runTools: argv.includes("--run") });
+  result.problems.push(...structure.problems);
+  result.warnings.push(...structure.warnings);
   write(`\nquality-gate: ${changes.length} changed file(s) since ${base.slice(0, 8)}.\n`);
   for (const warning of result.warnings) write(`  warning: ${warning}\n`);
   for (const problem of result.problems) write(`  FAIL: ${problem}\n`);

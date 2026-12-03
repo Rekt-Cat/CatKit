@@ -3,7 +3,7 @@
 **Careful, repeatable AI-assisted development with Claude Code**, for web, Python, Unity and Android projects: one kit that
 gives every project the same safeguards, the same helpers and the same way of working, and gets better in one place.
 
-> **Status: early (version 0.7.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.8.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ```mermaid
@@ -20,7 +20,7 @@ flowchart LR
 | Seven helpers | planning and review on stronger models, routine work on cheaper ones, each limited in what it may write | [models](docs/MODELS.md) |
 | Safety hooks | Claude cannot read secret files, push, force-delete or deploy | [hooks](docs/HOOKS.md) |
 | Project setup | CLAUDE.md, secret scan, Git hooks, CI and documents added without overwriting anything | [new](docs/guides/03-NEW-PROJECT.md), [existing](docs/guides/04-EXISTING-PROJECT.md) |
-| No lost context | a checked handoff note at the end of a session, shown at the start of the next | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
+| No lost context | warnings when a chat grows large or is compacted, and a checked handoff note shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
 | Upkeep and cost | docs index, freshness check, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
 
 <!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->
@@ -91,10 +91,11 @@ Restart, then in a project: `/catkit:setup-project`. Full steps, including the s
 | A leaked secret | rules in CLAUDE.md, ignore files, [a guard](plugins/catkit/scripts/guard-secrets.mjs), a secret scan on commit, message and push, CI over the whole history, GitHub push protection (you switch it on) |
 | A broken `main` | branches only, pull requests, [one required check](.github/workflows/kit-ci.yml), message and branch rules |
 | Destroyed work or a surprise deploy | [a command guard](plugins/catkit/scripts/guard-commands.mjs): no pushes, force operations, deploys or remote migrations |
-| Quality slipping | a [quality standard](plugins/catkit/templates/project/CLAUDE.template.md) that outranks any skill, the reviewer, and the [quality gate](plugins/catkit/scripts/quality-gate.mjs) |
+| Quality slipping | a [quality standard](plugins/catkit/templates/project/CLAUDE.template.md) that outranks any skill, the reviewer, and the [quality gate](plugins/catkit/scripts/quality-gate.mjs) with [structure checks](plugins/catkit/scripts/lib/structure) |
+| Forgotten edge cases | a [checklist](plugins/catkit/references/edge-cases.md) filled in before code, tested, and hunted for in review |
 | A surprise bill | helpers run only when asked, turn limits, [spending checklist](docs/guides/07-SPENDING-CAPS.md) |
-| The kit itself breaking | [tests](tests) on three systems and a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list |
-| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md) |
+| The kit itself breaking | [tests](tests) on three systems, a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list, and a [trial of the project templates](scripts/try-templates.mjs) |
+| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md), with a [quality canary](docs/UPKEEP.md#before-adopting-an-outside-plugin) to compare results with and without it |
 
 ## How it was designed
 
@@ -111,6 +112,7 @@ deciding what to adopt, what to learn from and what to leave out ([THIRD-PARTY.m
 - Not yet tried in real use: most skill conversations, the generated CI on a real project, the Unity and Android templates,
   and a Claude session on Windows.
 - Helper write limits cover file edits, not shell commands.
+- Edge cases and good design rest on the model's judgement and yours; the checks catch only what can be measured.
 
 ## Results
 

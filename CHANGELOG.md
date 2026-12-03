@@ -3,6 +3,19 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.8.0
+
+- Structure checks in the quality gate, judged on the change only: file length, import cycles, layer rules, repeated blocks,
+  function complexity and length (through the project's ESLint or Ruff) and coverage of new lines (from an `lcov` report).
+- Context health: a warning when the chat grows large, and after a compaction Claude is told to re-check and gets the current
+  state from Git.
+- Edge cases are written down with their expected behaviour before code is written, tested, and hunted for in review.
+- The quality standard now names understandable, testable and scalable code.
+- A short writing style for steps and messages in the project template, inspired by Simplified Technical English, which
+  never allows dropping a fact to shorten a sentence.
+- CI proves the project templates: Git hooks used for real, generated CI commands run, workflow files checked.
+- A quality canary: three small tasks run without and with an outside plugin, judged by hidden tests and the quality gate.
+
 ## 0.7.0
 
 - A full README with the command and helper list generated from the files, `docs/CATALOG.md`, the remaining guides (daily

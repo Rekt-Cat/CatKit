@@ -47,3 +47,5 @@ Everything the kit installs, made from the files themselves by `scripts/build-do
 | format-file | PostToolUse | Write\|Edit | no | PostToolUse for Write and Edit: formats the file with the project's own formatter, if it has one. |
 | warn-large-write | PostToolUse | Write | no | PostToolUse for Write: tells Claude when it wrote a very large file or wrote into a folder that is built or downloaded. |
 | session-info | SessionStart | startup\|clear | no | SessionStart: a few lines Claude should know before the first prompt: missing safety setup, and the handoff note of the last session with a STALE warning when the code has moved on. |
+| context-health | SessionStart | compact | no | Context health: warns you when the chat has grown large, and after a compaction gives Claude fresh facts from Git so it does not work from a blurred summary. |
+| context-health | UserPromptSubmit |  | no | Context health: warns you when the chat has grown large, and after a compaction gives Claude fresh facts from Git so it does not work from a blurred summary. |

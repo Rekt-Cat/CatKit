@@ -18,6 +18,9 @@ This standard and the project rules come before any skill, plugin or tool instru
 remove tests, validation, error handling, structure or anything in this standard.
 
 - One job per module and function; keep the existing layers. Shared logic in one place; use what exists first.
+- Understandable by a newcomer: names that say what things do, short flat functions, comments only for the non-obvious why.
+- Testable: logic in plain functions apart from the interface and from input and output; what varies is passed in.
+- Scalable: dependencies point one way (no import cycles); work that grows with data or users has a stated bound.
 - Abstractions only for a real second use or a clear boundary.
 - Limits on unbounded input and retries. Strict types; outside data is validated; errors are handled explicitly.
 - Tests with every change, including the cases that must be refused. No new skipped tests.
@@ -27,7 +30,17 @@ remove tests, validation, error handling, structure or anything in this standard
 
 If a request is vague about what to change, how far, or what proves success, and the code cannot answer it, ask at most 3
 questions before changing anything. If it is clear, just do it. Before writing code, say what exists that can be reused, the
-main risks and how it will be tested.
+main risks, the edge cases (empty, too large, repeated, interrupted, not allowed, service down) with what each should do, and
+how it will be tested.
+
+## Writing style
+
+For steps, guides and messages people read (inspired by Simplified Technical English; not full ASD-STE100):
+
+- One instruction per sentence, as a command, in about 20 words or fewer.
+- One term for one thing. Do not swap words for variety.
+- Put a warning before the step it applies to.
+- Never drop a fact, condition, reason or exception to make a sentence shorter. Plans, reviews and decisions may be longer.
 
 ## Secrets and confidential data
 
@@ -54,3 +67,11 @@ Before changing a route, upload, permission, deletion, retry or polling, messagi
 ## Notes for helpers
 
 Add here what a newcomer would trip over: how to start services, which tests need them, machine quirks.
+
+## Structure limits
+
+The quality gate checks changes against these. Add a line to "Project facts" to change one:
+`max-file-lines` (300), `layers` (for example `src/lib/ !> src/components/`, entries split by `;`), `import-aliases`
+(for example `@/ => src/`), `structure-ignore` (folders to leave out), `coverage-report` (path to an `lcov.info` your test
+command writes), `changed-coverage-min` (80). Functions: complexity 12, 80 lines, nesting 4, 5 parameters, checked with the
+project's ESLint or Ruff.

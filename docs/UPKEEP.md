@@ -40,3 +40,15 @@ In "Project facts":
 
 The quality gate warns when a mapped area changes and its document does not, and fails when the area is a risk path. It
 checks that the document changed, not that the change is good.
+
+## Before adopting an outside plugin
+
+Read it first (`/catkit:vet-extension`). Then, if it changes how code gets written, run the canary:
+
+```bash
+node plugins/catkit/scripts/canary.mjs --with <plugin folder> --runs 3
+```
+
+It runs three small tasks without and with the plugin, judges them with tests Claude never saw and with the quality gate, and
+shows cost and output tokens. It costs usage, a candidate's hooks run on your computer, and three small tasks are weak
+evidence: a "worse" result is a reason to stop, an equal one is not a proof of safety.

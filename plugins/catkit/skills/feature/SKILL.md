@@ -36,13 +36,14 @@ go on anyway.
 2. **Plan.** Call `catkit:architect` with the brief and the paths of the sections that apply in
    `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` (for a big, risky or vague design, offer `/catkit:grill` first). It writes a plan document with must-haves, risks, steps, tests and a
    `Branch:` line. Summarise it in a few lines and **STOP 1: ask the owner to approve, change or stop.** At most 2 rounds of
-   changes. If rejected, mark the plan rejected and end.
+   changes. If rejected, mark the plan rejected and end. The summary at STOP 1 includes the edge cases and what each should
+   do, so the owner can correct the expected behaviour.
 3. **Branch.** The tree must be clean apart from the plan; if not, ask (never stash, reset or clean on your own). Then
    `git fetch origin --prune` and `git switch --no-track -c <branch> origin/<default-branch>` (without a remote, branch from
    the local default branch).
 4. **Build** in the plan's small steps, running `types` and `lint` after each. If the plan turns out wrong, stop and go back to
    step 2; never change the design quietly. Fix problems your own change causes; after 3 failed fixes of the same problem, stop
-   and report. Save `impl-notes.md`.
+   and report. Save `impl-notes.md`, noting any edge case found while building (ask when its behaviour is a decision).
 5. **Test.** `catkit:tester` with the plan and notes. Save `test-report.md`. If a needed service is down, stop and say what to
    start.
 6. **Review.** `catkit:reviewer` with the plan, notes and test report: it checks each must-have and the quality checklist.
@@ -58,7 +59,8 @@ go on anyway.
 
 ## quick
 
-No architect. Write a plan of about 10 lines into `brief.md` and continue without STOP 1, **unless** the change touches data,
+No architect. Write a plan of about 10 lines into `brief.md`, plus the edge cases that apply
+(`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`) with the expected behaviour of each, and continue without STOP 1, **unless** the change touches data,
 permissions, uploads, retries, money or deployment: then say so and switch to the full pipeline. Run build, tester, reviewer
 (at `medium` effort if you can; never a cheaper model), one fix round, the gate and STOP 2. Documents only if affected.
 

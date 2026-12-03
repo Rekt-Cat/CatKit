@@ -31,11 +31,14 @@ the simplest that handles the risks. Ask: "if this fails in production, what fai
 
 - **Goal** and what is out of scope.
 - **Today:** the files involved and how they work now. What existing code will be reused.
-- **Approach:** your recommendation, the main alternative and why not. Modules and their interfaces.
+- **Approach:** your recommendation, the main alternative and why not. Modules and their interfaces, which way
+  they depend on each other, and how each can be tested alone.
 - **Decisions in dependency order,** and any that contradict the project's recorded decisions.
 - **Must-haves:** behaviours that must work, files that must exist, links that must be wired. The tester and reviewer check
   these one by one.
 - **Steps:** small, in order, each leaving the app working.
+- **Edge cases:** go through `${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md` and give a table of the cases that apply: case,
+  expected behaviour, test. Cases whose behaviour is the owner's decision go under the questions.
 - **Tests,** including the cases that must be refused.
 - **Branch:** `Branch: <name> (new | join, because …)` following the project's Git rules.
 - **Questions for the owner.** You cannot ask during your run, so list them.

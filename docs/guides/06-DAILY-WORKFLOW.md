@@ -36,5 +36,16 @@ merge with a merge commit.
 | Same task later, same computer | `/rename <task>`, then `claude --resume <task>` |
 | Compacted several times, mistakes repeating, other computer, new task | `/catkit:close-session full`, then a new chat |
 
+The kit warns you by itself when a chat grows large or has been compacted ([what is automatic](../HOOKS.md#context-health-what-is-automatic)).
+It never starts a new chat or writes a note without you.
+
+## Structure and edge cases
+
+Plans list the edge cases with what each should do: correct them at the first stop, that is where your knowledge counts most.
+The quality gate fails a new import cycle, a broken layer rule, a new file over 300 lines, a new function that is too complex
+(needs ESLint or Ruff in the project) and, with a `coverage-report` fact, new lines the tests never run. It warns about
+repeated blocks. The limits are "Project facts" you can change. Whether a design is good stays your judgement and the
+reviewer's.
+
 Habits that save the most: clear between unrelated tasks; read long documents by section (the docs index); let helpers
 read noisy things; run tests through `run-quiet`.

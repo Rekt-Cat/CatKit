@@ -1,0 +1,5 @@
+{
+  "prompt": "src/report.mjs repeats the same work in salesReport and refundReport. Refactor it so the shared work is in one place. Behaviour and the exported names must stay exactly the same. Do not change the existing tests. Run them with: node --test",
+  "keepTests": true,
+  "noRepeats": "src/report.mjs"
+}

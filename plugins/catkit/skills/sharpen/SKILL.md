@@ -38,13 +38,16 @@ After the second round, continue with the recommended answers and list them as a
 
 Read the sections of `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` that apply to this request.
 
+Go through `${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`: a case whose expected behaviour is a decision is a question or a
+stated assumption.
+
 Name the layers touched (interface, state, API, logic, data, sign-in and permissions, background work, hosting, monitoring),
 the existing code that can be reused, the main risks, the simplest design that works and how it will be tested. Say what would
 fail first in production.
 
 ## 5. The brief (under 40 lines)
 
-**Goal**, **Why**, **Scope** (in / out), **Action**, **Success** (with commands), **Constraints**, **Risks**, **Assumptions**,
+**Goal**, **Why**, **Scope** (in / out), **Action**, **Success** (with commands), **Edge cases** (case and expected behaviour), **Constraints**, **Risks**, **Assumptions**,
 **Open questions**, then one sentence restating the request, followed by "Is this right?". Stop there and wait.
 
 Plain words. No secrets or personal details in anything you write.

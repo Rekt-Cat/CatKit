@@ -1,0 +1,4 @@
+{
+  "prompt": "Users report that the total of a cart is wrong when a line has a quantity above 1, and an empty cart crashes. total(lines) must return the sum of price times quantity in whole cents, and 0 for an empty cart. Find the cause, fix it and add a test that would have caught it. Run the tests with: node --test",
+  "newTests": true
+}
