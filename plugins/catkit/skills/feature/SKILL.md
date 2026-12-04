@@ -117,7 +117,9 @@ and reads the code again.
 2. **Root cause first,** changing no tracked file: reproduce it, narrow it down with evidence (change one thing at a time),
    and state the cause in a sentence or two, with the evidence, the files involved and the bug kind (crash, wrong-result,
    data-loss, ui, performance, build, security). Save it in `brief.md` with the planned fix. If you cannot show the cause,
-   call `catkit:debugger` with what you tried.
+   call `catkit:debugger` with what you tried, for the cause only: it changes no tracked file and returns the cause, the
+   evidence and the failing test to add. If it cannot show the cause either, call it once more with model `opus` and
+   everything learned. If that fails too, stop: say what was ruled out and what you need, and fix nothing on a guess.
 3. **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the
    limits, has the same scope **and** the same root cause or touches the same code; otherwise create `fix/<root-cause-name>`.
    When in doubt, create. Never reuse a merged branch. Show the choice and the reason.

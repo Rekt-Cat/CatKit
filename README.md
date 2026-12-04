@@ -3,7 +3,7 @@
 **Careful, repeatable AI-assisted development with Claude Code**, for web, Python, Unity and Android projects: one kit that
 gives every project the same safeguards, the same helpers and the same way of working, and gets better in one place.
 
-> **Status: early (version 0.10.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.10.1).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## Quick start
