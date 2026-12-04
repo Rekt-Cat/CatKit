@@ -7,6 +7,7 @@ Everything the kit installs, made from the files themselves by `scripts/build-do
 | Command | What it does | Starts when |
 | --- | --- | --- |
 | `/catkit:close-session [full]` | Closes a work session so the next one does not start blind. Use when the owner signs off ("done for today", "thanks, see you tomorrow", "let's wrap up") or asks for a handoff. Not when the message also asks for more work. It first only looks, and writes nothing without the owner's yes. | you, or Claude when it fits |
+| `/catkit:commit [a note about the change]` | Commits the current change after your yes. Checks it, picks its files, writes the title and body, shows both and asks. Never pushes. | you type it |
 | `/catkit:cost-limits-review` | Walks the spending checklist for each outside service and for Claude usage: what is free, what happens beyond it, and whether a cap exists. | you type it |
 | `/catkit:decision-log [decision]` | Adds a dated entry to the project's decision log: what was chosen, what was rejected and why. Use when a non-obvious choice has just been made. | you, or Claude when it fits |
 | `/catkit:deps-secrets-audit` | Checks dependencies for known problems and the history for leaked secrets, and reports without changing anything. | you type it |
@@ -15,6 +16,7 @@ Everything the kit installs, made from the files themselves by `scripts/build-do
 | `/catkit:grill <design or idea>` | A deeper interview for a big, risky or vague design, as a tree of decisions asked in the right order. Changes no code. | you type it |
 | `/catkit:install-user` | Adds the kit's personal baseline (deny and ask rules, working style, private-words file) to this computer's user settings, after showing the plan. | you type it |
 | `/catkit:kit-check` | Compares a project with the kit's templates, or with "freshness" lists documents that may be out of date. | you type it |
+| `/catkit:pr [who will read it, or what to stress]` | Writes the title and description of a pull request for this branch from what it really adds to the default branch, ready to paste. Never pushes or opens it. | you type it |
 | `/catkit:pre-commit-gate` | Runs the project's checks and the quality gate on the current change, scans it for secrets, and drafts the commit message. Never commits. | you type it |
 | `/catkit:risk-check [files or change]` | Answers the project's risk checklist for a change: cost and limits, stored data, permissions, accessibility, messages, secrets and supply chain. Use before or after changing routes, uploads, permissions, deletion, retries, messaging, interface controls, dependencies or deployment. | you, or Claude when it fits |
 | `/catkit:set-models [helper model]` | Shows or changes which model each CatKit helper uses in this project. | you type it |
