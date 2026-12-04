@@ -7,11 +7,16 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 
 - **Changed:** `/catkit:feature fix` is lighter. The main chat finds the root cause, writes the failing test and fixes the bug;
   no tester, and the debugger only when the cause cannot be shown or after 2 failed attempts.
-- Fixes stay small: every place with the same cause is fixed; other problems are listed, not built around.
-- One review. A small fix of a critical or high finding that is shown by a new failing test and then passes is not reviewed
-  again; a rewrite, or a change of behaviour beyond the finding, is. The last message says what no reviewer has seen.
-- Why: in one trial run the old `fix` took 9 minutes and 15 times the cost of plain chat. One run of the new one took 4
-  minutes at about half the old cost; the rule for reviewing again was tightened after it and has not been run.
+- Fixes stay small: every place with the same cause is fixed; nothing new is built around the bug.
+- It also fixes what is broken in the functions it changes (a written rule not kept, a crash, a meaningless result), asking
+  where the right behaviour is unclear. Problems elsewhere are listed, each with an example.
+- After fixing a critical or high finding the reviewer checks again. The last message says what no reviewer has seen.
+- Calculations get a test over many generated inputs, in `fix` and in quick runs (see `references/edge-cases.md`).
+- Why: in one trial run the old `fix` took 9 minutes and 15 times the cost of plain chat. A first version of the new one
+  was faster but left edge cases unfixed, which the three rules above answer.
+- Trial runs of this version: three on a money-rounding bug missed none of its hidden or later cases (about 3 minutes, a
+  little over a third of the old cost); two on a caching bug also passed everything, as plain chat did. Few runs on small
+  tasks; the second review, the debugger takeover and the new rule in quick runs have not happened in a run yet.
 
 ## 0.9.0
 

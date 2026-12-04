@@ -210,7 +210,7 @@ going full.
 **"Something is broken."**
 `/catkit:feature fix uploads over 5 MB fail silently; expected an error message`<br>
 Say what you saw, what you expected and how to reproduce it. It finds the cause and writes a failing test before fixing.
-Other problems it notices are listed for you, not fixed.
+It also fixes anything broken in the functions it changes; problems elsewhere are listed for you, not fixed.
 
 **"This code is a mess."**
 `/catkit:feature refactor the order pricing module`<br>
