@@ -132,8 +132,9 @@ and reads the code again.
    stop and report.
 7. **Review,** one run: `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save
    `review-report.md`. Fix critical and high findings, once. For each, first add a test that fails, then make it pass and run
-   the whole suite: that is enough, without a second review. Call the reviewer again, for those changes only, when a finding
-   cannot be shown by a test. If something critical remains, stop.
+   the whole suite: for a small, local change that is enough, without a second review. Call the reviewer again, for those
+   changes only, when a finding cannot be shown by a test, when fixing it replaces the approach or rewrites the core of the
+   fix, or when it changes behaviour beyond that finding. If something critical remains, stop.
 8. **Gate** with `--run --require-tests`, then STOP 2 with a `Bug-kind:` footer. Say which changes made after the review no
    reviewer has seen.
 

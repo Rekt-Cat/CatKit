@@ -8,9 +8,10 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 - **Changed:** `/catkit:feature fix` is lighter. The main chat finds the root cause, writes the failing test and fixes the bug;
   no tester, and the debugger only when the cause cannot be shown or after 2 failed attempts.
 - Fixes stay small: every place with the same cause is fixed; other problems are listed, not built around.
-- One review. A critical or high finding that is shown by a new failing test and then passes is not reviewed again; the last
-  message says so.
-- Why: in one trial run the old `fix` took 9 minutes and 15 times the cost of plain chat. The new one has not been measured.
+- One review. A small fix of a critical or high finding that is shown by a new failing test and then passes is not reviewed
+  again; a rewrite, or a change of behaviour beyond the finding, is. The last message says what no reviewer has seen.
+- Why: in one trial run the old `fix` took 9 minutes and 15 times the cost of plain chat. One run of the new one took 4
+  minutes at about half the old cost; the rule for reviewing again was tightened after it and has not been run.
 
 ## 0.9.0
 

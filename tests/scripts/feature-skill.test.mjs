@@ -63,6 +63,7 @@ test("fix is done by the main chat: cause, failing test, small fix, one review",
   assert.doesNotMatch(fix, /catkit:tester/);
   assert.match(fix, /every place that has the same cause/);
   assert.match(fix, /Never hide the symptom/);
-  assert.match(fix, /without a second review.*when a finding cannot be shown by a test/);
+  assert.match(fix, /small, local change.*without a second review.*when a finding cannot be shown by a test/);
+  assert.match(fix, /rewrites the core of the fix, or when it changes behaviour beyond that finding/);
   assert.match(fix, /no reviewer has seen/);
 });
