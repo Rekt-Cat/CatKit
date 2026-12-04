@@ -1,36 +1,116 @@
+<div align="center">
+
 # CatKit
 
-**Careful, repeatable AI-assisted development with Claude Code**, for web, Python, Unity and Android projects: one kit that
-gives every project the same safeguards, the same helpers and the same way of working, and gets better in one place.
+**Careful, repeatable AI-assisted development with Claude Code**<br>
+The same safeguards, helpers and way of working in every web, Python, Unity and Android project.
 
+[![kit CI](https://github.com/Rekt-Cat/CatKit/actions/workflows/kit-ci.yml/badge.svg?branch=main)](https://github.com/Rekt-Cat/CatKit/actions/workflows/kit-ci.yml)
+
+[Quick start](#quick-start) · [Commands](#pick-a-command) · [Developer guide](docs/DEVELOPER-GUIDE.md) · [Guides](docs/guides/00-START-HERE.md) · [Changelog](CHANGELOG.md)
+
+</div>
+
+> [!NOTE]
 > **Status: early (version 0.10.1).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
+## What it does for you
+
+- 🧭 **Plans before it codes.** Every feature starts with a written plan and its edge cases.
+- 🔍 **Checks its own work.** Tests, a reviewer that starts without the chat's history, and a quality gate.
+- 🛡️ **Guards the risky parts.** Hooks refuse reading secret files, pushing, force-deleting and deploying.
+- ✋ **Leaves the decisions to you.** It asks before spending more, commits only after your yes and never pushes.
+
 ## Quick start
 
-Inside Claude Code:
+**1. Install the plugin.** Inside Claude Code:
 
 ```
 /plugin marketplace add Rekt-Cat/CatKit
 /plugin install catkit@catkit
 ```
 
-Restart, then in a project: `/catkit:setup-project`. Full steps, including the secret scanner the hooks need:
-[macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md), [Windows](docs/guides/02-NEW-COMPUTER-WINDOWS.md). All guides:
-[start here](docs/guides/00-START-HERE.md).
+**2. Restart Claude Code,** then set up a project. It shows the plan first and never overwrites a file:
+
+```
+/catkit:setup-project
+```
+
+**3. Ask for something:**
+
+```
+/catkit:feature add a CSV export button to the reports page
+```
+
+Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md) ·
+[Windows](docs/guides/02-NEW-COMPUTER-WINDOWS.md).
 
 ![CatKit is installed once on your computer; /catkit:setup-project then adds the project files to each project.](docs/images/overview.svg)
+
+## Pick a command
+
+| You want to... | Type |
+| :------------- | :--- |
+| Turn a vague idea into a clear task | `/catkit:sharpen <idea>` |
+| Build a normal feature | `/catkit:feature <task>` |
+| Build something risky or big | `/catkit:feature full <task>` |
+| Fix a bug | `/catkit:feature fix <bug>` |
+| Clean up code | `/catkit:feature refactor <target>` |
+| Commit | `/catkit:commit` |
+| Write a pull request | `/catkit:pr` |
+| Stop for the day | `/catkit:close-session` |
+
+For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:commit`.
+More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
+
+## How a feature goes
+
+![A feature: you describe it, CatKit plans and checks the risk, builds on a branch, tests and reviews, runs the quality gate, and you commit.](docs/images/feature-flow.svg)
+
+| Variant | What is different | Reviewer |
+| :------ | :---------------- | :------- |
+| **Quick** (the default) | The main chat plans and builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
+| **Full** | An architect plans and **you approve** before any code | Opus |
+| **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it | Sonnet, Opus if risky |
+| **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
+
+_Risky_ means [stored data, permissions, sign-in, secrets, uploads, money, deployment and the like](docs/SKILLS.md#which-runs-count-as-risky).
+Which helper runs on which model, and how to change it: [developer guide](docs/DEVELOPER-GUIDE.md#who-does-what-and-on-which-model).
+
+## From change to pull request
+
+```
+/catkit:commit     checks the change, shows the files and message, commits after your yes
+git push           yours to do
+/catkit:pr         writes the title and description to paste into GitHub
+```
+
+Wait for the checks, then merge.
+
+## Built to prevent mistakes
+
+| Risk | What stands in the way |
+| :--- | :--------------------- |
+| A leaked secret | rules in CLAUDE.md, ignore files, [a guard](plugins/catkit/scripts/guard-secrets.mjs), a secret scan on commit, message and push, CI over the whole history, GitHub push protection (you switch it on) |
+| A broken `main` | branches only, pull requests, [one required check](.github/workflows/kit-ci.yml), message and branch rules |
+| Destroyed work or a surprise deploy | [a command guard](plugins/catkit/scripts/guard-commands.mjs): no pushes, force operations, deploys or remote migrations |
+| Quality slipping | a [quality standard](plugins/catkit/templates/project/CLAUDE.template.md) that outranks any skill, the reviewer, and the [quality gate](plugins/catkit/scripts/quality-gate.mjs) with [structure checks](plugins/catkit/scripts/lib/structure) |
+| Forgotten edge cases | a [checklist](plugins/catkit/references/edge-cases.md) filled in before code, tested, and hunted for in review |
+| A surprise bill | helpers run only when asked, turn limits, [spending checklist](docs/guides/07-SPENDING-CAPS.md) |
+| The kit itself breaking | [tests](tests) on three systems, a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list, and a [trial of the project templates](scripts/try-templates.mjs) |
+| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md), with a [quality canary](docs/UPKEEP.md#before-adopting-an-outside-plugin) to compare results with and without it |
 
 ## What you get
 
 | Area | In short | Details |
-| ---- | -------- | ------- |
-| A pipeline with stops | `/catkit:feature` plans, builds, tests, reviews, checks and writes the commit message. It **asks before** using the full run, where **you approve the plan** first. It never commits | [skills](docs/SKILLS.md) |
-| Seven helpers | stronger models for full and risky runs, cheaper ones for routine work, each limited in what it may write | [models](docs/MODELS.md) |
-| Safety hooks | Claude cannot read secret files, push, force-delete or deploy | [hooks](docs/HOOKS.md) |
-| Project setup | CLAUDE.md, secret scan, Git hooks, CI and documents added without overwriting anything | [new](docs/guides/03-NEW-PROJECT.md), [existing](docs/guides/04-EXISTING-PROJECT.md) |
-| No lost context | warnings when a chat grows large or is compacted, and a checked handoff note shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
-| Upkeep and cost | docs index, freshness check, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
+| :--- | :------- | :------ |
+| **Commands** | a pipeline with stops, plus commands for committing, pull requests, risks, audits and records | [skills](docs/SKILLS.md) |
+| **Seven helpers** | stronger models for full and risky runs, cheaper ones for routine work, each limited in what it may write | [models](docs/MODELS.md) |
+| **Safety hooks** | small programs that refuse dangerous actions before they happen | [hooks](docs/HOOKS.md) |
+| **Project setup** | CLAUDE.md, secret scan, Git hooks, CI and documents, added without overwriting | [new](docs/guides/03-NEW-PROJECT.md) · [existing](docs/guides/04-EXISTING-PROJECT.md) |
+| **No lost context** | warnings when a chat grows large or is compacted, and a handoff note shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
+| **Upkeep and cost** | docs index, freshness check, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
 
 <!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->
 <details>
@@ -73,215 +153,6 @@ Restart, then in a project: `/catkit:setup-project`. Full steps, including the s
 </details>
 <!-- commands:end -->
 
-## How a feature goes
-
-`/catkit:feature <task>` is **quick** by default:
-
-1. You describe it. The kit reads the code and writes a detailed plan: the changes file by file, edge cases and tests.
-2. It checks the risk. For something risky or big (data, permissions, sign-in, secrets, uploads, money, deployment and the
-   like) it **asks you** whether to go full.
-3. The change is built; a tester adds tests including the cases that must be refused.
-4. A reviewer on Sonnet checks it with a code quality list; a quality gate refuses silenced checkers and skipped tests.
-5. **You get the commit message and try it.** You commit, push, and merge when CI is green.
-
-`/catkit:feature full <task>` adds the architect, which plans the layers touched, risks, tests, must-haves and a branch name.
-**You approve, change or stop** before any code, and the reviewer runs on Opus and checks each must-have.
-
-## Developer guide
-
-Find your situation, then type the command. `<...>` is your own wording.
-
-### Pick a command in 10 seconds
-
-| You want to... | Use |
-| -------------- | --- |
-| Change a few lines, no risk | plain chat, then `/catkit:commit` |
-| Build a normal feature | `/catkit:feature <task>` |
-| Build something risky or big | `/catkit:feature full <task>` |
-| Fix a bug | `/catkit:feature fix <bug>` |
-| Clean up code | `/catkit:feature refactor <target>` |
-| Turn a vague idea into a clear task | `/catkit:sharpen <idea>` |
-| Stop for the day | `/catkit:close-session` |
-
-### Who does what, and on which model
-
-Your **main chat** runs every pipeline. It calls **helpers** (subagents) for particular jobs. The main chat uses whatever
-model and effort your session is set to.
-
-| Run | Writes the code | Helpers it calls (model, effort) |
-| --- | --------------- | -------------------------------- |
-| **Quick** (`/catkit:feature`) | main chat | tester (Sonnet, medium), reviewer (**Sonnet**, high), docs-keeper if needed (Sonnet, medium) |
-| **Full** (`/catkit:feature full`) | main chat | architect (**Opus**, high), tester (Sonnet, medium), reviewer (**Opus**, high), docs-keeper if needed (Sonnet, medium) |
-| **Fix** (`/catkit:feature fix`) | main chat | reviewer (Sonnet, high; **Opus** if risky); debugger only if the cause stays unclear or 2 attempts fail (Sonnet, high; then **Opus**) |
-| **Refactor** (`/catkit:feature refactor`) | refactorer | refactorer (Sonnet, high), reviewer (Sonnet, high; **Opus** if risky); a tester first, if you agree to add missing tests |
-| **Review on request** (`use the catkit:reviewer agent`) | nobody | reviewer (**Opus**, high) |
-| **Project audit** (`use the catkit:auditor agent`) | nobody | auditor (**Opus**, high) |
-
-**Risky** means [one of these areas](docs/SKILLS.md#which-runs-count-as-risky): stored data, permissions, sign-in, secrets,
-uploads, retries, money, deployment, a new package, a design change, or a folder in your `risk-paths`.
-
-### How the helpers are built
-
-```
-You
- └── Main chat (your model): plans quick runs, writes features and fixes, saves reports
-      ├── architect     plans big or risky changes
-      ├── tester        writes and runs tests
-      ├── reviewer      finds problems, never fixes them
-      ├── debugger      takes over a bug the main chat cannot solve
-      ├── refactorer    restructures code, keeps behaviour
-      ├── docs-keeper   updates documents
-      └── auditor       checks the whole project (only when you ask)
-```
-
-| Helper | Default model | Effort | Turn limit | May change |
-| ------ | ------------- | ------ | ---------- | ---------- |
-| architect | Opus | high | 80 | documents |
-| reviewer | Opus (Sonnet in most pipeline runs, see above) | high | 60 | nothing |
-| auditor | Opus | high | 100 | nothing |
-| tester | Sonnet | medium | 80 | tests |
-| debugger | Sonnet | high | 60 | code and tests |
-| refactorer | Sonnet | high | 80 | code, not tests |
-| docs-keeper | Sonnet | medium | 40 | documents |
-
-- A helper starts with **no memory of your chat**. The main chat gives it the files to read and says what to return.
-- Helpers **cannot start other helpers**.
-- A pipeline **asks before its 8th helper run**.
-- Each run's brief and reports are kept in `.catkit/runs/<name>/`.
-- The "may change" limits cover file edits. Shell commands are limited only by instructions and the general safety hooks.
-
-### Change models and effort
-
-**Main chat:** `/model` changes the model, `/effort` changes how hard it thinks. `/effort` does **not** change CatKit's
-helpers, because each has its own effort setting.
-
-**A helper's model:**
-
-| You want | Do this |
-| -------- | ------- |
-| See the current choices | `/catkit:set-models` |
-| Change one for this project | `/catkit:set-models reviewer opus` |
-| Go back to CatKit's choice | `/catkit:set-models reviewer default` |
-| Change it for one run | say it with the task: "use Opus for the reviewer in this run" |
-
-The choices are `opus`, `sonnet`, `haiku`, `fable` and `default`. `fable` may need paid usage credits. A project choice
-wins in **every** run, so `reviewer opus` also puts quick runs on Opus.
-
-**A helper's effort:** levels are `low`, `medium`, `high`, `xhigh` and `max`; which ones work depends on the model. CatKit
-has **no per-project effort setting**.
-
-| You want | Do this |
-| -------- | ------- |
-| Change it for one run | ask: "run the reviewer at medium effort" (Claude Code 2.1.292 or newer) |
-| Force one level everywhere | set the `CLAUDE_CODE_EFFORT_LEVEL` environment variable; it affects the main chat and every helper |
-
-Stronger models and higher effort use more of your plan. Changing a model or effort in the middle of a CatKit pipeline has
-not been tried yet. More: Claude Code's documentation on [subagents](https://code.claude.com/docs/en/sub-agents) and
-[model settings](https://code.claude.com/docs/en/model-config).
-
-### Set up (once)
-
-**A new computer:** install the plugin ([Quick start](#quick-start)), then run `/catkit:install-user`. It shows the personal
-safety settings first and applies them only after your yes. They affect every project on that computer.
-
-**A project, new or existing:** `/catkit:setup-project`. It shows the plan and never overwrites your files. Then check the
-"Project facts" in `CLAUDE.md`, above all your type check, lint and test commands: the other commands rely on them. For
-existing code, follow [this guide](docs/guides/04-EXISTING-PROJECT.md).
-
-**Tip:** list your sensitive folders so they always count as risky: `- risk-paths: src/auth/, src/billing/`
-
-### Scenarios
-
-**"I have an idea but can't describe it well."**
-`/catkit:sharpen make the dashboard feel faster`<br>
-It reads the project, asks only what it can't find out, and writes a short brief. Use the brief as your task for
-`/catkit:feature`.
-
-**"I'm adding a normal feature."**
-`/catkit:feature add a CSV export button to the reports page`<br>
-You get a detailed plan, a branch, code, tests, a review and a commit message. If it turns out risky, it asks before
-going full.
-
-**"I'm changing sign-in, payments, uploads or stored data."**
-
-1. `/catkit:grill <your design>` to settle the decisions.
-2. `/catkit:threat-model <feature>` to see who could misuse it.
-3. `/catkit:feature full <task>`: read the plan and its edge cases carefully before you approve.
-4. `/catkit:risk-check` on the finished change.
-
-**"Something is broken."**
-`/catkit:feature fix uploads over 5 MB fail silently; expected an error message`<br>
-Say what you saw, what you expected and how to reproduce it. It finds the cause and writes a failing test before fixing.
-It also fixes anything broken in the functions it changes; problems elsewhere are listed for you, not fixed.
-
-**"This code is a mess."**
-`/catkit:feature refactor the order pricing module`<br>
-It needs tests that cover the code. Without them it offers to add tests of today's behaviour first.
-
-**"I edited by hand or in plain chat and want to commit."**
-`/catkit:commit` checks the change, shows the files and the message, and commits after your yes. To only check and draft,
-use `/catkit:pre-commit-gate`.
-
-**"My branch is ready for a pull request."**
-`/catkit:pr` writes the title and description to paste into GitHub. You push and open it.
-
-**"I'm adding a library or outside service."**
-
-- `/catkit:vet-extension <repository>` before installing an outside Claude skill, plugin or hook.
-- `/catkit:deps-secrets-audit` for known problems in dependencies and leaked secrets.
-- `/catkit:cost-limits-review` for what it can cost and whether a cap exists.
-- `/catkit:what-we-used` and `/catkit:decision-log` to record what you chose and why.
-
-**"I'm about to deploy."**
-Ask `use the catkit:auditor agent to audit this project`, then run `/catkit:cost-limits-review`. CatKit never deploys for
-you.
-
-**"I don't understand this part."**
-`/catkit:explain how our session handling works`
-
-**"I'm done for today."**
-`/catkit:close-session`, or just say goodbye. It reports what is unfinished or unproven and asks before saving a handoff
-note. The next session shows that note at the start.
-
-**"It's been a while."**
-`/catkit:kit-check freshness` lists stale documents. After updating the plugin, `/catkit:kit-check` shows where your
-project's copied files differ from the new templates ([updating](docs/guides/10-UPDATING-THE-KIT.md)).
-
-### Get the most out of it
-
-- **Say what "done" looks like.** "Rejects files over 5 MB with a message" beats "improve uploads".
-- **Keep one task per chat and per branch.**
-- **Spend where mistakes are expensive.** Quick for everyday work, full for risky work.
-- **Check the risk yourself.** Quick's risk check is the model's judgement. If you know a change is sensitive, start with
-  `full`.
-- **Read the last message.** It lists what is not verified and what to try by hand.
-- **Mind long chats.** Use `/compact` at a natural break and `/rewind` after a wrong turn. When mistakes start repeating, run
-  `/catkit:close-session full` and start a new chat.
-
-### What stays yours
-
-CatKit never commits unasked and never pushes. You push, open the pull request, wait for CI and merge.
-
-## Built to prevent mistakes
-
-| Risk | What stands in the way |
-| ---- | ---------------------- |
-| A leaked secret | rules in CLAUDE.md, ignore files, [a guard](plugins/catkit/scripts/guard-secrets.mjs), a secret scan on commit, message and push, CI over the whole history, GitHub push protection (you switch it on) |
-| A broken `main` | branches only, pull requests, [one required check](.github/workflows/kit-ci.yml), message and branch rules |
-| Destroyed work or a surprise deploy | [a command guard](plugins/catkit/scripts/guard-commands.mjs): no pushes, force operations, deploys or remote migrations |
-| Quality slipping | a [quality standard](plugins/catkit/templates/project/CLAUDE.template.md) that outranks any skill, the reviewer, and the [quality gate](plugins/catkit/scripts/quality-gate.mjs) with [structure checks](plugins/catkit/scripts/lib/structure) |
-| Forgotten edge cases | a [checklist](plugins/catkit/references/edge-cases.md) filled in before code, tested, and hunted for in review |
-| A surprise bill | helpers run only when asked, turn limits, [spending checklist](docs/guides/07-SPENDING-CAPS.md) |
-| The kit itself breaking | [tests](tests) on three systems, a [self-check](scripts/check-kit.mjs) of every file, link, command name and generated list, and a [trial of the project templates](scripts/try-templates.mjs) |
-| Outside code | optional, [pinned to a reviewed commit](docs/THIRD-PARTY.md), with a [quality canary](docs/UPKEEP.md#before-adopting-an-outside-plugin) to compare results with and without it |
-
-## How it was designed
-
-Each choice and its rejected alternative is in [docs/DECISIONS.md](docs/DECISIONS.md). Hook, skill, plugin and settings
-formats were taken from the official Claude Code documentation. A set of popular outside skills and tools was read before
-deciding what to adopt, what to learn from and what to leave out ([THIRD-PARTY.md](docs/THIRD-PARTY.md),
-[CREDITS.md](docs/CREDITS.md)). The complete list of what is installed is generated into [docs/CATALOG.md](docs/CATALOG.md).
-
 ## Honest limits
 
 - A kit cannot add knowledge to a model. It makes the model follow a careful process and checks the result.
@@ -299,7 +170,19 @@ _Empty on purpose until real projects exist._ Planned measurements, each to be l
 tokens and cost per task with and without the kit; tests passing the first time; problems caught by the gates; secrets
 blocked; time to set up a new project.
 
-## Licence and credits
+## Read more
 
-[MIT](LICENSE). Ideas taken from other projects are credited in [docs/CREDITS.md](docs/CREDITS.md). Rules for working on the
-kit: [CLAUDE.md](CLAUDE.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+| | |
+| :-- | :-- |
+| [Developer guide](docs/DEVELOPER-GUIDE.md) | scenarios, helpers, models and effort |
+| [Setup guides](docs/guides/00-START-HERE.md) | new computer, new or existing project, GitHub settings, troubleshooting |
+| [Catalog](docs/CATALOG.md) | everything that is installed, generated from the files |
+| [Decisions](docs/DECISIONS.md) | each choice and the rejected alternative |
+| [Credits](docs/CREDITS.md) · [Outside plugins](docs/THIRD-PARTY.md) | ideas taken from others, and what was read before adopting |
+| [Rules for working on the kit](CLAUDE.md) · [Changelog](CHANGELOG.md) | for contributors |
+
+Hook, skill, plugin and settings formats were taken from the official Claude Code documentation.
+
+## Licence
+
+[MIT](LICENSE)
