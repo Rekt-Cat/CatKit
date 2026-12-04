@@ -24,7 +24,8 @@ The table shows each helper's own file, used when you call it yourself. `/catkit
 | full | opus (the architect too) |
 | fix and refactor | sonnet; opus when the bug or code is risky |
 
-A model you set with `/catkit:set-models` wins in every run. The debugger moves to Opus after two failed attempts.
+A model you set with `/catkit:set-models` wins in every run. In `fix` the debugger is called only when the main chat cannot show
+the cause or has failed twice, and it moves to Opus after two failed attempts of its own.
 
 The strongest model, `fable`, is not a default: it may need paid usage credits. To use another model for one run, say so when
 you ask. `/catkit:set-models` changes a helper's model for one project.
