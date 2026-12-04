@@ -1,16 +1,25 @@
 
-  # The one check the branch rule requires. Skipped jobs count as fine; failed or cancelled ones do not.
+  # The one check the branch rule requires. It passes only when every job it needs succeeded. A job listed in prOnly
+  # may also be skipped outside pull requests. Add a job to needs, and to prOnly only if it has that condition.
   ci-required:
     if: always()
     needs: [secrets, pr-checks, dependency-review, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Fail when any job failed or was cancelled
+      - name: Pass only when every needed job succeeded
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        shell: node {0}
         run: |
-          echo "Results: ${RESULTS}"
-          case "$RESULTS" in
-            *failure*|*cancelled*) exit 1 ;;
-          esac
+          const prOnly = ["pr-checks", "dependency-review"];
+          const jobs = Object.entries(JSON.parse(process.env.NEEDS));
+          const passes = (name, result) =>
+            result === "success" || (result === "skipped" && process.env.EVENT !== "pull_request" && prOnly.includes(name));
+          for (const [name, job] of jobs) console.log(`${name}: ${job.result || "no result"}`);
+          const bad = jobs.filter(([name, job]) => !passes(name, job.result)).map(([name]) => name);
+          if (jobs.length === 0 || bad.length > 0) {
+            console.error(`Not passed: ${bad.join(", ") || "no jobs were listed"}`);
+            process.exit(1);
+          }

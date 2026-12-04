@@ -3,6 +3,12 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.8.2
+
+- `ci-required` now passes only when every job it needs succeeded; before, it failed only on the words `failure` or
+  `cancelled`. The two pull-request jobs may still be skipped on a push. A project set up earlier should copy the
+  `ci-required` job from `templates/project/ci/required.yml` into its workflow, keeping its own `needs` list.
+
 ## 0.8.1
 
 - Scripts now run correctly when their path goes through a linked folder. Update an installed copy. A project set up earlier
