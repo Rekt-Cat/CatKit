@@ -87,3 +87,13 @@ test("calculations get a generated-input test in quick and in fix", () => {
   assert.match(section("fix"), /generated-input test described there under "Calculations"/);
   assert.match(section("quick (the default)"), /for a calculation the generated-input test/);
 });
+
+test("a debugger called for the cause changes nothing, and an unfound cause ends the run", () => {
+  const fix = section("fix");
+  const cause = fix.slice(fix.indexOf("**Root cause first,**"), fix.indexOf("**Branch:**"));
+  assert.match(cause, /call `catkit:debugger` with what you tried, for the cause only: it changes no tracked file/);
+  assert.match(cause, /call it once more with model `opus` and everything learned/);
+  assert.match(cause, /stop: say what was ruled out and what you need, and fix nothing on a guess/);
+  const agent = read("agents/debugger.md").replace(/\s+/g, " ");
+  assert.match(agent, /asks for the cause only, stop after step 3: change no tracked file/);
+});

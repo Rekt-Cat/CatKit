@@ -8,6 +8,7 @@
 | `/catkit:feature` is quick by default; full is asked for (0.9.0) | the full pipeline cost about 10 times plain chat in a small trial of our own | full by default; switching to full without asking; moving to a stronger reviewer when full is declined |
 | `fix` is done by the main chat with one reviewer (0.10.0) | in a trial run the helpers' fresh starts made it slow: 9 minutes, much of it handing work over and reviewing | debugger and tester on every bug; dropping the Opus review of risky bugs, which caught a real problem |
 | `fix` repairs broken edge cases in the functions it changes, tests calculations on generated inputs and rechecks every serious finding (0.10.0) | trial runs noticed a crash case and a precision bug but only listed them; speed must not cost correctness | listing everything outside the reported bug; no second review for small fixes; fixing problems anywhere in the project |
+| Committing is its own command that asks first; the pipeline still never commits (0.10.1) | the owner asked to stop copying messages by hand, and a commit should still be a choice about shown files and text | the pipeline committing by itself; a command that pushes or opens the pull request (the guard blocks pushes) |
 | One command runs the pipeline, with stops | you decide when to spend | helpers started automatically |
 | Guards judge the command, not the text | fewer false blocks | searching the whole line for words |
 | Safety guards fail closed; helpers never block | a broken guard must not silently allow | all hooks fail open |

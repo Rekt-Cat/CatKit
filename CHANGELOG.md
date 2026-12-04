@@ -3,6 +3,19 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.10.1
+
+- Added: `/catkit:commit` commits the current change after you agree to the files and the message it shows. It refuses the
+  default branch and never pushes. The other commands still never commit.
+- Added: `/catkit:pr` writes a pull request title and description from what the branch adds to the default branch, so work
+  merged earlier is not repeated (with merge commits). It never pushes or opens the pull request.
+- Both read the branch with `scripts/branch-state.mjs` (tested on real repositories). Neither has been tried in a session.
+- Fixed: in `/catkit:feature fix`, a debugger called to find the cause was not told to stop there, so it could change code
+  before the `fix/` branch and the approval. It now returns the cause and the failing test and changes no tracked file.
+- If it cannot show the cause it is tried once more on Opus; then the run stops and says what it needs. Before, nothing
+  said what to do.
+- The debugger rules are checked by text tests; it has not been called in a trial run.
+
 ## 0.10.0
 
 - **Changed:** `/catkit:feature fix` is lighter. The main chat finds the root cause, writes the failing test and fixes the bug;

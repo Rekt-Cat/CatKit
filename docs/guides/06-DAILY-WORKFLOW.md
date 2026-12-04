@@ -17,15 +17,17 @@ Treat it as a claim and check.
 | A bug | `/catkit:feature fix` | what you saw and expected; whether the chosen `fix/` branch is right |
 | Cleaning code | `/catkit:feature refactor` | whether to add tests first if the code has none |
 | A question | plain chat | nothing; advice, no edits |
-| Before a commit | `/catkit:pre-commit-gate` | nothing |
+| Committing | `/catkit:commit` | **yes or no** to the files and message |
+| Checking without committing | `/catkit:pre-commit-gate` | nothing |
+| A pull request | `/catkit:pr`, then paste its text into GitHub | nothing |
 | The end of a session | `/catkit:close-session`, or just say goodbye | what to save |
 | Weekly | `/catkit:kit-check freshness` | nothing |
 
 ## Committing
 
-Claude never commits unasked and never pushes. The pipeline leaves a message in `.catkit/runs/<name>/COMMIT_MSG`: paste it
-into GitHub Desktop, or say "commit" and confirm the prompt. Work on a branch, open a pull request, **wait for every check**,
-merge with a merge commit.
+Claude never commits unasked and never pushes. Type `/catkit:commit`: it shows the files and the message and commits after
+your yes. You can also paste the pipeline's message (`.catkit/runs/<name>/COMMIT_MSG`) into GitHub Desktop. Push, run
+`/catkit:pr` for the pull request's title and description, **wait for every check**, merge with a merge commit.
 
 ## Keeping chats healthy and cheap
 
