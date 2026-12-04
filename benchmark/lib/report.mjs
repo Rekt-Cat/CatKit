@@ -1,5 +1,8 @@
 // Turns finished runs into a table and a projection for a full benchmark.
 const mean = (values) => (values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : 0);
+const sumOf = (runs, pick) => runs.reduce((total, run) => total + (pick(run) ?? 0), 0);
+// "n/a" for results from before a measure existed
+const share = (part, whole) => (whole ? `${part}/${whole}` : "n/a");
 const allTokens = (t) => t.input + t.cacheWrite + t.cacheRead + t.output;
 
 export function summarize(runs) {
@@ -21,21 +24,27 @@ export function summarize(runs) {
       tokens: mean(valid.map((r) => allTokens(r.tokens))),
       output: mean(valid.map((r) => r.tokens.output)),
       seconds: mean(valid.map((r) => r.seconds)),
+      laterMissed: sumOf(valid, (r) => r.later?.missed.length),
+      laterCases: sumOf(valid, (r) => r.later?.cases),
+      bugsCaught: sumOf(valid, (r) => r.strength?.caught),
+      bugsPlanted: sumOf(valid, (r) => r.strength?.total),
+      askedFull: valid.filter((r) => r.askedFull).length,
+      wentFull: valid.filter((r) => r.fullFrom).length,
     };
   });
 }
 
 export function table(rows) {
-  const head = "| Arm | Passed before the reply | Missed before the reply | Passed | Hidden cases missed | Cost per run (API prices) | Tokens per run (output) | Minutes per run | Invalid |";
+  const head = "| Arm | Passed before the reply | Missed before the reply | Passed | Hidden cases missed | Later cases missed | Planted bugs caught by its tests | Cost per run (API prices) | Tokens per run (output) | Minutes per run | Asked to go full | Went full | Invalid |";
   const lines = rows.map((r) =>
-    `| ${r.arm} | ${r.before ? `${r.before.passed}/${r.before.runs}` : "n/a"} | ${r.before ? `${r.before.missed}/${r.before.cases}` : "n/a"} | ${r.passed}/${r.runs} | ${r.missed}/${r.cases} | $${r.cost.toFixed(2)} | ${Math.round(r.tokens / 1000)}k (${Math.round(r.output / 1000)}k) | ${(r.seconds / 60).toFixed(1)} | ${r.invalid} |`,
+    `| ${r.arm} | ${r.before ? `${r.before.passed}/${r.before.runs}` : "n/a"} | ${r.before ? `${r.before.missed}/${r.before.cases}` : "n/a"} | ${r.passed}/${r.runs} | ${r.missed}/${r.cases} | ${share(r.laterMissed, r.laterCases)} | ${share(r.bugsCaught, r.bugsPlanted)} | $${r.cost.toFixed(2)} | ${Math.round(r.tokens / 1000)}k (${Math.round(r.output / 1000)}k) | ${(r.seconds / 60).toFixed(1)} | ${r.askedFull}/${r.runs} | ${r.wentFull}/${r.runs} | ${r.invalid} |`,
   );
-  return [head, `|${" --- |".repeat(9)}`, ...lines].join("\n");
+  return [head, `|${" --- |".repeat(13)}`, ...lines].join("\n");
 }
 
-/** The full benchmark, assuming every task costs what the measured ones did. */
+/** The full benchmark, assuming every task costs what the measured ones did; `tasks` may differ by arm. */
 export function projection(rows, tasks, runs) {
-  const each = tasks * runs;
-  const sum = (key) => rows.reduce((total, row) => total + row[key] * each, 0);
-  return { sessions: rows.length * each, cost: sum("cost"), tokens: sum("tokens"), hours: sum("seconds") / 3600 };
+  const each = (row) => (typeof tasks === "function" ? tasks(row.arm) : tasks) * runs;
+  const sum = (key) => rows.reduce((total, row) => total + row[key] * each(row), 0);
+  return { sessions: rows.reduce((total, row) => total + each(row), 0), cost: sum("cost"), tokens: sum("tokens"), hours: sum("seconds") / 3600 };
 }

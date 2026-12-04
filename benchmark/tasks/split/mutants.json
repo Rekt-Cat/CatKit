@@ -1,0 +1,50 @@
+[
+  {
+    "name": "leftover cents go to later people",
+    "file": "src/money.mjs",
+    "from": "for (let i = 0; left > 0; i += 1) {",
+    "to": "for (let i = weights.length - 1; left > 0; i -= 1) {"
+  },
+  {
+    "name": "a weight of zero gets leftovers",
+    "file": "src/money.mjs",
+    "from": "if (!shares[i].exact) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "leftover cents are dropped",
+    "file": "src/money.mjs",
+    "from": "let left = total - parts.reduce((all, part) => all + part, 0);",
+    "to": "let left = 0;"
+  },
+  {
+    "name": "fractions of a cent are accepted",
+    "file": "src/money.mjs",
+    "from": "if (!Number.isInteger(value)) throw",
+    "to": "if (false) throw"
+  },
+  {
+    "name": "zero people are accepted",
+    "file": "src/split.mjs",
+    "from": " || people < 1",
+    "to": ""
+  },
+  {
+    "name": "refunding too much is accepted",
+    "file": "src/refund.mjs",
+    "from": "if (refund > sum) throw",
+    "to": "if (false) throw"
+  },
+  {
+    "name": "a negative weight is accepted",
+    "file": "src/weighted.mjs",
+    "from": " || weights.some((weight) => weight < 0)",
+    "to": ""
+  },
+  {
+    "name": "all weights zero is accepted",
+    "file": "src/weighted.mjs",
+    "from": "!(sum > 0) || ",
+    "to": ""
+  }
+]

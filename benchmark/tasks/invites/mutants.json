@@ -1,0 +1,86 @@
+[
+  {
+    "name": "may grant above own role",
+    "file": "src/invites.mjs",
+    "from": "atLeast(own, \"editor\") && atLeast(own, role)",
+    "to": "atLeast(own, \"editor\")"
+  },
+  {
+    "name": "a viewer may invite",
+    "file": "src/invites.mjs",
+    "from": "atLeast(own, \"editor\") && atLeast(own, role)",
+    "to": "atLeast(own, role)"
+  },
+  {
+    "name": "the role is not checked",
+    "file": "src/invites.mjs",
+    "from": "if (!Object.hasOwn(RANK, role)) fail(\"invalid_role\");",
+    "to": ""
+  },
+  {
+    "name": "the address is not checked",
+    "file": "src/invites.mjs",
+    "from": "if (!isEmail(email)) fail(\"invalid_email\");",
+    "to": ""
+  },
+  {
+    "name": "a member may be invited",
+    "file": "src/invites.mjs",
+    "from": "if (team.roleOf(email) !== null) fail(\"already_member\");\n      const token",
+    "to": "const token"
+  },
+  {
+    "name": "expiry is off by one",
+    "file": "src/invites.mjs",
+    "from": "now() >= invite.expires",
+    "to": "now() > invite.expires"
+  },
+  {
+    "name": "an invitation lasts 8 days",
+    "file": "src/invites.mjs",
+    "from": "7 * 24",
+    "to": "8 * 24"
+  },
+  {
+    "name": "an invitation works twice",
+    "file": "src/invites.mjs",
+    "from": "invite.state = \"used\";",
+    "to": ""
+  },
+  {
+    "name": "anyone may revoke",
+    "file": "src/invites.mjs",
+    "from": "if (!isInviter && (typeof by !== \"string\" || team.roleOf(by) !== \"owner\")) fail(\"forbidden\");",
+    "to": ""
+  },
+  {
+    "name": "an owner may not revoke",
+    "file": "src/invites.mjs",
+    "from": "!isInviter && (typeof by !== \"string\" || team.roleOf(by) !== \"owner\")",
+    "to": "!isInviter"
+  },
+  {
+    "name": "revoking does nothing",
+    "file": "src/invites.mjs",
+    "from": "invite.state = \"revoked\";\n    },",
+    "to": "},"
+  },
+  {
+    "name": "wrong code for an unknown token",
+    "file": "src/invites.mjs",
+    "from": "fail(\"invalid_token\")",
+    "to": "fail(\"forbidden\")"
+  },
+  {
+    "name": "any address may accept",
+    "file": "src/invites.mjs",
+    "from": "if (!isEmail(email) || normalizeEmail(email) !== invite.email) fail(\"wrong_email\");",
+    "to": ""
+  },
+  {
+    "name": "the address is case sensitive",
+    "file": "src/invites.mjs",
+    "from": "normalizeEmail(email) !== invite.email",
+    "to": "email !== invite.email"
+  }
+]

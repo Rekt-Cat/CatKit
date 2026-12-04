@@ -1,0 +1,86 @@
+[
+  {
+    "name": "a dotfile has an extension",
+    "file": "src/checks.mjs",
+    "from": "dot > 0",
+    "to": "dot >= 0"
+  },
+  {
+    "name": "a backslash path is kept",
+    "file": "src/checks.mjs",
+    "from": "split(/[\\\\/]/)",
+    "to": "split(\"/\")"
+  },
+  {
+    "name": "an empty file is not refused",
+    "file": "src/checks.mjs",
+    "from": "if (size === 0) return \"empty file\";",
+    "to": ""
+  },
+  {
+    "name": "the size limit is exclusive",
+    "file": "src/checks.mjs",
+    "from": "size > max ?",
+    "to": "size >= max ?"
+  },
+  {
+    "name": "a missing name is accepted",
+    "file": "src/checks.mjs",
+    "from": "Boolean(file) && typeof file.name === \"string\"",
+    "to": "Boolean(file)"
+  },
+  {
+    "name": "the avatar name is not trimmed",
+    "file": "src/avatar.mjs",
+    "from": "baseName(file.name.trim())",
+    "to": "baseName(file.name)"
+  },
+  {
+    "name": "the avatar extension is case sensitive",
+    "file": "src/avatar.mjs",
+    "from": "extensionOf(name).toLowerCase()",
+    "to": "extensionOf(name)"
+  },
+  {
+    "name": "the avatar limit changed",
+    "file": "src/avatar.mjs",
+    "from": "2 * 1024",
+    "to": "3 * 1024"
+  },
+  {
+    "name": "the document limit is exclusive",
+    "file": "src/document.mjs",
+    "from": "file.size >= 10",
+    "to": "file.size > 10"
+  },
+  {
+    "name": "every empty document is refused",
+    "file": "src/document.mjs",
+    "from": "file.size === 0 && extension === \"pdf\"",
+    "to": "file.size === 0"
+  },
+  {
+    "name": "the document type is not checked",
+    "file": "src/document.mjs",
+    "from": "return refuse(\"wrong type\");",
+    "to": ""
+  },
+  {
+    "name": "the attachment extension is lowercased",
+    "file": "src/attachment.mjs",
+    "from": "extensionOf(name))",
+    "to": "extensionOf(name).toLowerCase())"
+  },
+  {
+    "name": "the attachment name is trimmed",
+    "file": "src/attachment.mjs",
+    "from": "baseName(file.name)",
+    "to": "baseName(file.name.trim())"
+  },
+  {
+    "name": "shell scripts are allowed",
+    "file": "src/attachment.mjs",
+    "from": "\"bat\", \"sh\"",
+    "to": "\"bat\""
+  }
+]

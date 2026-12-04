@@ -15,7 +15,8 @@ import { parseFrontmatter } from "./lib/frontmatter.mjs";
 
 export { parseFrontmatter };
 
-const SKIP_DIRS = new Set([".git", "node_modules", ".catkit"]);
+// .runs holds the benchmark's results: ignored by Git, and full of throwaway projects
+const SKIP_DIRS = new Set([".git", "node_modules", ".catkit", ".runs"]);
 const TEXT_FILE = /\.(md|json|mjs|js|sh|yml|yaml|toml|txt|ps1)$|(^|\/)(LICENSE|\.gitignore|\.gitattributes|pre-commit|commit-msg|pre-push)$/;
 const MODELS = new Set(["opus", "sonnet", "haiku", "fable", "inherit"]);
 // Names Claude Code reserves for itself, and the prefixes the kit avoids

@@ -1,11 +1,13 @@
 import { atLeast, RANK } from "./roles.mjs";
 import { normalizeEmail } from "./team.mjs";
 
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+// exported, with the error's name, so that tests a run wrote can be tried against this solution
+export const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
 export class InviteError extends Error {
   constructor(code) {
     super(code);
+    this.name = "InviteError";
     this.code = code;
   }
 }
@@ -18,7 +20,7 @@ const isEmail = (email) => typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@
 export function createInvites({ team, now, newToken }) {
   const open = new Map();
   const mayGrant = (inviter, role) => {
-    const own = team.roleOf(inviter);
+    const own = typeof inviter === "string" ? team.roleOf(inviter) : null;
     return own !== null && atLeast(own, "editor") && atLeast(own, role);
   };
   const find = (token) => open.get(token) ?? fail("invalid_token");
@@ -29,7 +31,7 @@ export function createInvites({ team, now, newToken }) {
       if (!isEmail(email)) fail("invalid_email");
       if (team.roleOf(email) !== null) fail("already_member");
       const token = newToken();
-      open.set(token, { inviter, email: normalizeEmail(email), role, expires: now() + WEEK, state: "open" });
+      open.set(token, { inviter, email: normalizeEmail(email), role, expires: now() + INVITE_LIFETIME_MS, state: "open" });
       return token;
     },
     accept(token, email) {
@@ -41,12 +43,14 @@ export function createInvites({ team, now, newToken }) {
       if (team.roleOf(email) !== null) fail("already_member");
       team.add(invite.email, invite.role);
       invite.state = "used";
+      // an older invitation must not bring the person back after they are removed
+      for (const other of open.values()) if (other.email === invite.email && other.state === "open") other.state = "revoked";
     },
     revoke(by, token) {
       const invite = find(token);
       if (invite.state !== "open") fail(invite.state);
-      const isInviter = normalizeEmail(by) === normalizeEmail(invite.inviter);
-      if (!isInviter && team.roleOf(by) !== "owner") fail("forbidden");
+      const isInviter = typeof by === "string" && normalizeEmail(by) === normalizeEmail(invite.inviter);
+      if (!isInviter && (typeof by !== "string" || team.roleOf(by) !== "owner")) fail("forbidden");
       invite.state = "revoked";
     },
   };
