@@ -52,9 +52,17 @@ go on anyway.
 
 ## quick (the default)
 
-1. **Plan.** No architect. Look at the code, ask only if something needed is missing, and write a plan of about 10 lines into
-   `brief.md`, with the edge cases that apply (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`) and the expected behaviour of
-   each.
+1. **Plan.** No architect: you write the plan yourself, into `brief.md`. Quick saves the architect run, **not the thinking:**
+   the plan is detailed whatever model you run on. Read the code the change touches, and the code that calls it, before
+   writing. Ask only if something needed is missing. The plan has all of these; where one does not apply, say why in a line:
+   - **Goal,** and what is out of scope.
+   - **Today:** how the code involved works now, with file paths and function names, and what will be reused.
+   - **Changes,** file by file and in order: what changes, why, and any new or changed interface, data shape or message.
+   - **Edge cases** that apply (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`): case, expected behaviour, test.
+   - **Tests,** including what must be refused, and the commands that run them.
+   - **Risks, assumptions and open questions.**
+
+   Make it as long as the change needs: a small change gets a short plan, but never by leaving out a part. No padding.
 2. **Risk check,** before writing code: is the change risky or big? If it is, follow "Offering full". If not, continue
    without STOP 1. Check again as soon as building, testing or review shows something risky or bigger than planned.
 3. **Branch and build** as in full steps 3 and 4. If the plan turns out wrong, correct it in `brief.md`, say so and check the

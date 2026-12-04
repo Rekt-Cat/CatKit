@@ -75,7 +75,7 @@ Restart, then in a project: `/catkit:setup-project`. Full steps, including the s
 
 `/catkit:feature <task>` is **quick** by default:
 
-1. You describe it. The kit reads the project and writes a short plan with the edge cases.
+1. You describe it. The kit reads the code and writes a detailed plan: the changes file by file, edge cases and tests.
 2. It checks the risk. For something risky or big (data, permissions, sign-in, secrets, uploads, money, deployment and the
    like) it **asks you** whether to go full.
 3. The change is built; a tester adds tests including the cases that must be refused.
@@ -197,7 +197,8 @@ It reads the project, asks only what it can't find out, and writes a short brief
 
 **"I'm adding a normal feature."**
 `/catkit:feature add a CSV export button to the reports page`<br>
-You get a short plan, a branch, code, tests, a review and a commit message. If it turns out risky, it asks before going full.
+You get a detailed plan, a branch, code, tests, a review and a commit message. If it turns out risky, it asks before
+going full.
 
 **"I'm changing sign-in, payments, uploads or stored data."**
 

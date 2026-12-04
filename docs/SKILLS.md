@@ -6,7 +6,7 @@ off), `risk-check`, `decision-log` and `what-we-used`.
 | Command | What it does |
 | ------- | ------------ |
 | `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer, at most two rounds), and writes a short brief. Changes nothing |
-| `/catkit:feature <task>` | **Quick**, the default: a short plan, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. Never commits |
+| `/catkit:feature <task>` | **Quick**, the default: a detailed plan without the architect, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. Never commits |
 | `/catkit:feature full <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, an Opus reviewer, documents, quality gate and commit message |
 | `/catkit:feature fix <bug>` | Root cause first with a failing test, then the fix on the right `fix/` branch. The debugger moves to Opus after two failed attempts |
 | `/catkit:setup-project` | Adds the kit's project files (see the [new](guides/03-NEW-PROJECT.md) and [existing project](guides/04-EXISTING-PROJECT.md) guides). Shows the plan first, never overwrites |

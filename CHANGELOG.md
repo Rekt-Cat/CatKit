@@ -7,6 +7,8 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 
 - **Changed:** `/catkit:feature <task>` now runs quick: no architect, no plan approval, a Sonnet reviewer. The former default is
   `/catkit:feature full <task>`.
+- Quick still writes a detailed plan, on any model: today's code, changes file by file, edge cases, tests and risks.
+  Before, it was about 10 lines.
 - Quick checks the risk before writing code and again if something bigger appears, and asks before going full. If you say no,
   it continues unchanged. Before, it switched to the full pipeline by itself.
 - `fix` and `refactor` use a Sonnet reviewer, and Opus when a risky area is involved.

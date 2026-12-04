@@ -27,6 +27,14 @@ test("every kind of risk in the design is listed", () => {
     assert.ok(risky.includes(area), area);
 });
 
+test("quick writes a detailed plan with every part, with no line target", () => {
+  const quick = section("quick (the default)");
+  assert.match(quick, /detailed whatever model you run on/);
+  for (const part of ["**Goal,**", "**Today:**", "**Changes,**", "**Edge cases**", "**Tests,**", "**Risks, assumptions and open questions.**"])
+    assert.ok(quick.includes(part), part);
+  assert.doesNotMatch(skill, /about \d+ lines/);
+});
+
 test("quick checks the risk before code and again later, and never goes full without a yes", () => {
   const quick = section("quick (the default)");
   assert.match(quick, /before writing code/);
