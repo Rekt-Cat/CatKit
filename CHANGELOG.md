@@ -3,6 +3,20 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.9.0
+
+- **Changed:** `/catkit:feature <task>` now runs quick: no architect, no plan approval, a Sonnet reviewer. The former default is
+  `/catkit:feature full <task>`.
+- Quick still writes a detailed plan, on any model: today's code, changes file by file, edge cases, tests and risks.
+  Before, it was about 10 lines.
+- Quick checks the risk before writing code and again if something bigger appears, and asks before going full. If you say no,
+  it continues unchanged. Before, it switched to the full pipeline by itself.
+- `fix` and `refactor` use a Sonnet reviewer, and Opus when a risky area is involved.
+- A model set with `/catkit:set-models` wins over these choices. A project with a `model-reviewer` fact keeps that model in
+  every run; remove it (`set-models reviewer default`) to get the new choices.
+- The README has a developer guide: which command for which situation, who runs on which model, and how to change it.
+- The risk check is the model's judgement, and the new default has not been tried in a real session or benchmarked.
+
 ## 0.8.2
 
 - `ci-required` now passes only when every job it needs succeeded; before, it failed only on the words `failure` or

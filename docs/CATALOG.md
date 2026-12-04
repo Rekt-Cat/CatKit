@@ -11,7 +11,7 @@ Everything the kit installs, made from the files themselves by `scripts/build-do
 | `/catkit:decision-log [decision]` | Adds a dated entry to the project's decision log: what was chosen, what was rejected and why. Use when a non-obvious choice has just been made. | you, or Claude when it fits |
 | `/catkit:deps-secrets-audit` | Checks dependencies for known problems and the history for leaked secrets, and reports without changing anything. | you type it |
 | `/catkit:explain <topic>` | Explains a tool, concept or piece of this project in full, in plain words. | you type it |
-| `/catkit:feature [quick\|fix\|refactor] <what you want>` | Runs a change through the whole pipeline with stop points for the owner (brief, plan, approval, branch, code, tests, review, quality gate, commit message). Variants quick, fix and refactor. Never commits. | you type it |
+| `/catkit:feature [full\|fix\|refactor] <what you want>` | Takes a change from request to commit message (plan, branch, code, tests, review, quality gate). Quick by default and asks before going full, which adds the architect and your approval of its plan. Variants full, fix and refactor. Never commits. | you type it |
 | `/catkit:grill <design or idea>` | A deeper interview for a big, risky or vague design, as a tree of decisions asked in the right order. Changes no code. | you type it |
 | `/catkit:install-user` | Adds the kit's personal baseline (deny and ask rules, working style, private-words file) to this computer's user settings, after showing the plan. | you type it |
 | `/catkit:kit-check` | Compares a project with the kit's templates, or with "freshness" lists documents that may be out of date. | you type it |
