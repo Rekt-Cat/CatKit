@@ -43,7 +43,7 @@ A `model-<helper>` fact (set with `/catkit:set-models`) always wins. Without one
 | fix and refactor | not called | `sonnet`; `opus` if the bug or the code involves something risky or big |
 
 For `fix` and `refactor`, decide this when you call the reviewer, from what the change really touches. Other helpers use the
-model in their own file; the debugger's move to `opus` is described under `fix`.
+model in their own file; when the debugger is called, and when it moves to `opus`, is described under `fix`.
 
 ## When not to use it
 
@@ -109,17 +109,33 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
 
 ## fix
 
-1. **Brief:** what was seen, what was expected, how to reproduce, since when.
-2. **Diagnose:** `catkit:debugger`, asked to find the root cause first and to stop after the failing test and its explanation
-   (cause, files, bug kind).
+You find and fix the bug yourself. No tester, and no debugger unless step 2 or 6 calls it: every helper starts from nothing
+and reads the code again.
+
+1. **Brief:** what was seen, what was expected, how to reproduce, since when. Ask only what is missing.
+2. **Root cause first,** changing no tracked file: reproduce it, narrow it down with evidence (change one thing at a time),
+   and state the cause in a sentence or two, with the evidence, the files involved and the bug kind (crash, wrong-result,
+   data-loss, ui, performance, build, security). Save it in `brief.md` with the planned fix. If you cannot show the cause,
+   call `catkit:debugger` with what you tried.
 3. **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the
    limits, has the same scope **and** the same root cause or touches the same code; otherwise create `fix/<root-cause-name>`.
    When in doubt, create. Never reuse a merged branch. Show the choice and the reason.
-4. If the cause is in data, permissions, money or deployment, **STOP: ask for approval** before fixing.
-5. **Fix:** the debugger fixes the cause and shows the test passing. A failed attempt is one after which the test or the suite
-   still fails. After 2 failed attempts, call the debugger again with model `opus`, giving it what was learned; after 2 more,
+4. **Failing test,** before the fix: show it failing because of that cause. Add a test for each edge case of this bug that
+   applies (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`), including what must still be refused. Where the expected
+   behaviour is written nowhere, ask.
+5. If the cause is in data, permissions, money or deployment, **STOP: ask for approval** before fixing.
+6. **Fix the cause** with the smallest change that is right, in every place that has the same cause. List other problems you
+   notice for the owner; do not fix or build around them. Never hide the symptom: no swallowed error, no special case for the
+   test's input, no longer timeout or extra retry, no weakened or skipped test. Show the new tests and the whole suite
+   passing. A failed attempt is one after which the test or the suite still fails. After 2 failed attempts, call
+   `catkit:debugger` with what was learned; after 2 failed attempts of its own, call it again with model `opus`; after 2 more,
    stop and report.
-6. Tester (full suite and edge cases), reviewer (see "Models"), gate with `--require-tests`, STOP 2 with a `Bug-kind:` footer.
+7. **Review,** one run: `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save
+   `review-report.md`. Fix critical and high findings, once. For each, first add a test that fails, then make it pass and run
+   the whole suite: that is enough, without a second review. Call the reviewer again, for those changes only, when a finding
+   cannot be shown by a test. If something critical remains, stop.
+8. **Gate** with `--run --require-tests`, then STOP 2 with a `Bug-kind:` footer. Say which changes made after the review no
+   reviewer has seen.
 
 ## refactor
 

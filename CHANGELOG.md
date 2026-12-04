@@ -3,6 +3,15 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.10.0
+
+- **Changed:** `/catkit:feature fix` is lighter. The main chat finds the root cause, writes the failing test and fixes the bug;
+  no tester, and the debugger only when the cause cannot be shown or after 2 failed attempts.
+- Fixes stay small: every place with the same cause is fixed; other problems are listed, not built around.
+- One review. A critical or high finding that is shown by a new failing test and then passes is not reviewed again; the last
+  message says so.
+- Why: in one trial run the old `fix` took 9 minutes and 15 times the cost of plain chat. The new one has not been measured.
+
 ## 0.9.0
 
 - **Changed:** `/catkit:feature <task>` now runs quick: no architect, no plan approval, a Sonnet reviewer. The former default is

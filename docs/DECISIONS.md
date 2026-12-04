@@ -6,6 +6,7 @@
 | Plain Node scripts and `sh` hooks, no dependencies | runs on macOS, Linux and Windows; nothing to audit but our own code | `jq` and bash scripts (missing on Windows); husky everywhere (needs Node projects) |
 | Strong models only where mistakes are expensive | architect, auditor and the reviewer of full or risky runs on Opus; the rest on Sonnet | one model for everything; the strongest by default (may cost extra) |
 | `/catkit:feature` is quick by default; full is asked for (0.9.0) | the full pipeline cost about 10 times plain chat in a small trial of our own | full by default; switching to full without asking; moving to a stronger reviewer when full is declined |
+| `fix` is done by the main chat with one review (0.10.0) | in a trial run the helpers' fresh starts made it slow: 9 minutes, much of it handing work over and reviewing | debugger and tester on every bug; a second review after every finding; dropping the Opus review of risky bugs, which caught a real problem |
 | One command runs the pipeline, with stops | you decide when to spend | helpers started automatically |
 | Guards judge the command, not the text | fewer false blocks | searching the whole line for words |
 | Safety guards fail closed; helpers never block | a broken guard must not silently allow | all hooks fail open |

@@ -50,7 +50,19 @@ test("the reviewer's model follows the run, and a project's choice wins", () => 
   assert.match(models, /quick, also when the owner declined full \| not called \| `sonnet`/);
   assert.match(models, /full, also when quick became full \| `opus` \| `opus`/);
   assert.match(models, /fix and refactor \| not called \| `sonnet`; `opus` if/);
-  assert.match(section("fix"), /After 2 failed attempts, call the debugger again with model `opus`/);
+  assert.match(section("fix"), /After 2 failed attempts, call `catkit:debugger`.*again with model `opus`/);
   // Called by hand, the reviewer and the architect stay on the strong model
   for (const agent of ["reviewer", "architect"]) assert.match(read(`agents/${agent}.md`), /^model: opus$/m);
+});
+
+test("fix is done by the main chat: cause, failing test, small fix, one review", () => {
+  const fix = section("fix");
+  assert.match(fix, /No tester, and no debugger unless/);
+  const order = ["**Root cause first,**", "**Branch:**", "**Failing test,**", "**STOP: ask for approval**", "**Fix the cause**", "**Review,** one run", "**Gate**"].map((part) => fix.indexOf(part));
+  assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), String(order));
+  assert.doesNotMatch(fix, /catkit:tester/);
+  assert.match(fix, /every place that has the same cause/);
+  assert.match(fix, /Never hide the symptom/);
+  assert.match(fix, /without a second review.*when a finding cannot be shown by a test/);
+  assert.match(fix, /no reviewer has seen/);
 });
