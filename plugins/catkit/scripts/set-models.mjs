@@ -12,6 +12,8 @@ import { factValue, readFacts } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
 
 export const MODELS = ["opus", "sonnet", "haiku", "fable", "default"];
+const PIPELINE_REVIEWER =
+  "In /catkit:feature the reviewer runs on sonnet in quick runs, and in fix and refactor unless risky; a model set here wins.";
 const AGENTS = join(dirname(fileURLToPath(import.meta.url)), "..", "agents");
 
 /** Each helper and the model written in its file. */
@@ -60,6 +62,7 @@ export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.wr
       const own = factValue(facts[`model-${name}`]);
       write(`  ${name.padEnd(12)} ${own || usual}${own ? `  (this project; the kit's default is ${usual})` : ""}\n`);
     }
+    if (!factValue(facts["model-reviewer"])) write(`\n${PIPELINE_REVIEWER}\n`);
     return 0;
   }
   if (!(helper in kit) || !MODELS.includes(model)) {
