@@ -11,8 +11,9 @@ Treat it as a claim and check.
 | --------- | --- | ---------------------- |
 | A vague idea | `/catkit:sharpen` | what is wrong, change or only plan, scope, what proves it |
 | A big or risky design | `/catkit:grill` | decisions in order, each with a recommended answer |
-| A new feature | `/catkit:feature` | gaps in the request; **approval of the plan**; if the plan turns out wrong |
-| A small safe change | `/catkit:feature quick`, or plain chat for a few lines | usually nothing |
+| A new feature | `/catkit:feature` (quick) | usually nothing; **whether to go full** if it is risky or big |
+| A risky or big feature | `/catkit:feature full` | gaps in the request; **approval of the plan**; if the plan turns out wrong |
+| A few lines, no risk | plain chat | nothing |
 | A bug | `/catkit:feature fix` | what you saw and expected; whether the chosen `fix/` branch is right |
 | Cleaning code | `/catkit:feature refactor` | whether to add tests first if the code has none |
 | A question | plain chat | nothing; advice, no edits |

@@ -16,6 +16,16 @@ One table of the defaults. `scripts/check-kit.mjs` fails when it differs from th
 Call one by name ("use the catkit:reviewer agent") or pick it with `@` in the chat. They run only when you ask, and none of
 them can start more helpers. Each run starts with no memory of your chat and uses extra usage.
 
+The table shows each helper's own file, used when you call it yourself. `/catkit:feature` chooses for the reviewer:
+
+| Run | Reviewer |
+| --- | --- |
+| quick (the default), also when you decline full | sonnet |
+| full | opus (the architect too) |
+| fix and refactor | sonnet; opus when the bug or code is risky |
+
+A model you set with `/catkit:set-models` wins in every run. The debugger moves to Opus after two failed attempts.
+
 The strongest model, `fable`, is not a default: it may need paid usage credits. To use another model for one run, say so when
 you ask. `/catkit:set-models` changes a helper's model for one project.
 

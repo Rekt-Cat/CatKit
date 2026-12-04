@@ -84,6 +84,23 @@ test("set-models changes only its own line in Project facts", () => {
   assert.match(setModel("## Project facts\r\n\r\n- a: b\r\n", "tester", "haiku"), /- a: b\r\n- model-tester: haiku\r\n/);
 });
 
+test("set-models says what the pipeline does with the reviewer, until the project chooses a model", () => {
+  const dir = mkdtempSync(join(tmpdir(), "catkit-models-"));
+  const list = () => {
+    let output = "";
+    setModels([], dir, (t) => (output += t));
+    return output;
+  };
+  try {
+    writeFileSync(join(dir, "CLAUDE.md"), "## Project facts\n\n- default-branch: main\n");
+    assert.match(list(), /reviewer runs on sonnet in quick runs/);
+    writeFileSync(join(dir, "CLAUDE.md"), "## Project facts\n\n- model-reviewer: opus\n");
+    assert.doesNotMatch(list(), /reviewer runs on sonnet/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("set-models lists, refuses unknown names, and writes only with --apply", () => {
   assert.equal(Object.keys(defaults()).length, 7);
   const dir = folder({ "CLAUDE.md": "## Project facts\n\n- default-branch: main\n" });

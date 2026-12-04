@@ -39,7 +39,8 @@ In "Project facts":
 ```
 
 The quality gate warns when a mapped area changes and its document does not, and fails when the area is a risk path. It
-checks that the document changed, not that the change is good.
+checks that the document changed, not that the change is good. `/catkit:feature` also treats a change in a risk path as risky
+([which runs count as risky](SKILLS.md#which-runs-count-as-risky)).
 
 ## Before adopting an outside plugin
 
