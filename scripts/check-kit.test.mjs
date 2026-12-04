@@ -161,3 +161,12 @@ test("a template copy that drifted from its original is reported", () => {
   withKit(files, (root) => assert.deepEqual(checkCopies(root), []));
   withKit({ ...files, "scripts/git-rules.mjs": "b\n" }, (root) => assert.match(checkCopies(root).join(" "), /differs from/));
 });
+
+test("saved benchmark runs are not scanned: they never leave the computer", () => {
+  withKit({ "benchmark/.runs/x/results.json": `{"by": "someone${"@"}company.test"}` }, (root) => {
+    assert.deepEqual(checkPrivacy(root), []);
+  });
+  withKit({ "benchmark/results.json": `{"by": "someone${"@"}company.test"}` }, (root) => {
+    assert.notDeepEqual(checkPrivacy(root), []);
+  });
+});

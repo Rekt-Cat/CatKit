@@ -3,7 +3,7 @@
 **Careful, repeatable AI-assisted development with Claude Code**, for web, Python, Unity and Android projects: one kit that
 gives every project the same safeguards, the same helpers and the same way of working, and gets better in one place.
 
-> **Status: early (version 0.9.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.10.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## Quick start
@@ -110,7 +110,7 @@ model and effort your session is set to.
 | --- | --------------- | -------------------------------- |
 | **Quick** (`/catkit:feature`) | main chat | tester (Sonnet, medium), reviewer (**Sonnet**, high), docs-keeper if needed (Sonnet, medium) |
 | **Full** (`/catkit:feature full`) | main chat | architect (**Opus**, high), tester (Sonnet, medium), reviewer (**Opus**, high), docs-keeper if needed (Sonnet, medium) |
-| **Fix** (`/catkit:feature fix`) | debugger | debugger (Sonnet, high; **Opus** after 2 failed attempts), tester (Sonnet, medium), reviewer (Sonnet, high; **Opus** if risky) |
+| **Fix** (`/catkit:feature fix`) | main chat | reviewer (Sonnet, high; **Opus** if risky); debugger only if the cause stays unclear or 2 attempts fail (Sonnet, high; then **Opus**) |
 | **Refactor** (`/catkit:feature refactor`) | refactorer | refactorer (Sonnet, high), reviewer (Sonnet, high; **Opus** if risky); a tester first, if you agree to add missing tests |
 | **Review on request** (`use the catkit:reviewer agent`) | nobody | reviewer (**Opus**, high) |
 | **Project audit** (`use the catkit:auditor agent`) | nobody | auditor (**Opus**, high) |
@@ -122,11 +122,11 @@ uploads, retries, money, deployment, a new package, a design change, or a folder
 
 ```
 You
- └── Main chat (your model): plans quick runs, writes feature code, saves reports
+ └── Main chat (your model): plans quick runs, writes features and fixes, saves reports
       ├── architect     plans big or risky changes
       ├── tester        writes and runs tests
       ├── reviewer      finds problems, never fixes them
-      ├── debugger      finds the root cause, then fixes it
+      ├── debugger      takes over a bug the main chat cannot solve
       ├── refactorer    restructures code, keeps behaviour
       ├── docs-keeper   updates documents
       └── auditor       checks the whole project (only when you ask)
@@ -210,6 +210,7 @@ going full.
 **"Something is broken."**
 `/catkit:feature fix uploads over 5 MB fail silently; expected an error message`<br>
 Say what you saw, what you expected and how to reproduce it. It finds the cause and writes a failing test before fixing.
+It also fixes anything broken in the functions it changes; problems elsewhere are listed for you, not fixed.
 
 **"This code is a mess."**
 `/catkit:feature refactor the order pricing module`<br>

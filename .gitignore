@@ -15,6 +15,8 @@ CLAUDE.local.md
 
 # Run files the pipeline writes
 .catkit/
+# Raw benchmark runs (transcripts hold machine paths)
+benchmark/.runs/
 
 # Tooling output and clutter
 node_modules/
