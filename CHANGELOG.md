@@ -3,6 +3,48 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.11.0
+
+- Added: `/catkit:whats-new` reads Claude Code's release notes and documentation, lists what is new since the kit's notes were
+  checked (models, effort levels, helper and hook settings, token-saving features, breaking changes) and proposes kit
+  changes. It changes nothing until you say yes.
+- Added: `plugins/catkit/references/platform-facts.json`, the kit's notes on Claude Code and its models with the date they were
+  checked. `check-kit` fails when an agent uses a model or effort level the notes do not list; the weekly freshness check
+  warns when the notes are over 30 days old.
+
+## 0.10.3
+
+- Changed: `/catkit:sharpen` writes a detailed brief with no line limit. It was under 40 lines. The brief now has today's
+  code with file paths, numbered requirements that can be checked, edge cases with their tests, the design and the options
+  rejected, risks (and whether to go full), assumptions and open questions. A small request still gets a short brief, but
+  no part is left out. It still changes nothing.
+
+- Changed: no limits on the model's thinking. Removed the caps on questions and rounds (sharpen, grill, setup), on review fix
+  rounds, on helper runs per pipeline (it no longer asks before the 8th) and the "keep it short" instructions; helper turn
+  limits are now 200. Approval stops, no-commit rules and safety hooks stay.
+- Added: when a helper fails on a weaker model, it is retried at `high` effort before a stronger model is used.
+
+## 0.10.2
+
+- Added: `/catkit:kit-check` and its weekly `freshness` check warn when `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` is over
+  200 lines, the size Claude Code's own documentation gives. These files are read in every session, so long ones use
+  context and may be followed less well. The warning says to move detail into linked documents and changes nothing.
+- Idea taken from the folder-structure method (a small entry file that points to the rest); the stage-folder method itself
+  was not adopted.
+
+## 0.10.1
+
+- Added: `/catkit:commit` commits the current change after you agree to the files and the message it shows. It refuses the
+  default branch and never pushes. The other commands still never commit.
+- Added: `/catkit:pr` writes a pull request title and description from what the branch adds to the default branch, so work
+  merged earlier is not repeated (with merge commits). It never pushes or opens the pull request.
+- Both read the branch with `scripts/branch-state.mjs` (tested on real repositories). Neither has been tried in a session.
+- Fixed: in `/catkit:feature fix`, a debugger called to find the cause was not told to stop there, so it could change code
+  before the `fix/` branch and the approval. It now returns the cause and the failing test and changes no tracked file.
+- If it cannot show the cause it is tried once more on Opus; then the run stops and says what it needs. Before, nothing
+  said what to do.
+- The debugger rules are checked by text tests; it has not been called in a trial run.
+
 ## 0.10.0
 
 - **Changed:** `/catkit:feature fix` is lighter. The main chat finds the root cause, writes the failing test and fixes the bug;

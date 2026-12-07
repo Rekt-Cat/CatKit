@@ -1,0 +1,21 @@
+{
+  "verified": "2026-12-07",
+  "reviewEveryDays": 30,
+  "note": "What CatKit assumes about Claude Code and its models. Checked against the pages in sources. /catkit:whats-new compares this file with the current documentation; scripts/check-kit.mjs checks the agent files against it.",
+  "modelAliases": ["opus", "sonnet", "haiku", "fable", "inherit"],
+  "effortLevels": ["low", "medium", "high", "xhigh", "max"],
+  "relies": [
+    "A helper's frontmatter effort overrides the session effort; the call can override it again",
+    "A helper's maxTurns and disallowedTools: Agent (helpers cannot start helpers)",
+    "Model order of precedence: the call, then frontmatter, then CLAUDE_CODE_SUBAGENT_MODEL, then the main chat",
+    "Plugin agents ignore hooks, mcpServers and permissionMode in their frontmatter",
+    "Effort levels depend on the model; an unsupported level falls back to the highest one below it"
+  ],
+  "sources": [
+    "https://code.claude.com/docs/en/model-config",
+    "https://code.claude.com/docs/en/sub-agents",
+    "https://code.claude.com/docs/en/hooks",
+    "https://code.claude.com/docs/en/plugins-reference",
+    "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+  ]
+}

@@ -5,7 +5,7 @@ off), `risk-check`, `decision-log` and `what-we-used`.
 
 | Command | What it does |
 | ------- | ------------ |
-| `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer, at most two rounds), and writes a short brief. Changes nothing |
+| `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer, at most two rounds), and writes a detailed brief (no line limit: today's code, numbered requirements, edge cases, design, risks). Changes nothing |
 | `/catkit:feature <task>` | **Quick**, the default: a detailed plan without the architect, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. Never commits |
 | `/catkit:feature full <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, an Opus reviewer, documents, quality gate and commit message |
 | `/catkit:feature fix <bug>` | Root cause first, a failing test, then a small fix on the right `fix/` branch and a review, repeated after a serious finding. It also fixes what is broken in the functions it changes. The main chat does the work; the debugger takes over if the cause stays unclear or two attempts fail |
@@ -21,6 +21,8 @@ For a tiny change, plain chat is cheaper than any pipeline.
 | ------- | ------------ |
 | `/catkit:grill <design>` | A deeper interview for big or risky designs: decisions in order, each with a recommended answer; at most 3 rounds of 7 |
 | `/catkit:pre-commit-gate` | Checks, quality gate and secret scan on the current change, then a drafted message. Never commits |
+| `/catkit:commit` | Picks the change's files, checks them, writes the title and body, shows both and **commits after your yes**. Never on the default branch; never pushes |
+| `/catkit:pr` | Title and description for a pull request, from what the branch adds to the default branch, ready to paste. After an earlier merge only the new work is described. Never pushes or opens it |
 | `/catkit:risk-check` | Answers the project's risk checklist (Claude may load it when a risky area changes) |
 | `/catkit:threat-model <thing>` | A plain-words threat model |
 | `/catkit:deps-secrets-audit` | Vulnerable dependencies and leaked secrets; report only |
@@ -30,7 +32,8 @@ For a tiny change, plain chat is cheaper than any pipeline.
 | `/catkit:explain <topic>` | A full explanation in plain words, with a comparison and an example |
 | `/catkit:vet-extension <repo or folder>` | Reads every file of an outside skill or plugin before anything runs |
 | `/catkit:set-models [helper model]` | Shows or changes a helper's model in this project |
-| `/catkit:kit-check` | What this project lacks or changed compared with the kit |
+| `/catkit:whats-new [topic]` | Checks what is new in Claude Code, its models and its token-saving features, and proposes kit changes |
+| `/catkit:kit-check` | What this project lacks or changed compared with the kit, and whether `CLAUDE.md` is over 200 lines |
 | `/catkit:install-user` | Adds the personal baseline to this computer's user settings, with a backup. Applies to every project |
 
 ## Ending a session
@@ -91,8 +94,9 @@ the run folder, created a `feat/` branch, wrote the code, called the tester and 
 the commit message and committed nothing. `close-session` was tried in two real sessions (Sonnet): "thanks, see you
 tomorrow" started it, it ran the read-only look without a permission prompt, reported and asked, and changed no file
 (about $0.16); "thanks, now also tell me ..." did not start it. **Not tried yet:** the saving half of `close-session`, the
-quick default of 0.9.0 with its risk check and offer of the full run, the full pipeline with its approval stop, the lighter `fix` of
-0.10.0, `refactor` and `sharpen`.
+quick default of 0.9.0 with its risk check and offer of the full run, the full pipeline with its approval stop, `commit`, `pr`,
+`refactor` and `sharpen`. The `fix` of 0.10.0 was tried in a few benchmark runs on tiny throwaway projects; its recheck and
+its call to the debugger have not happened in one.
 
 ## Not built yet
 

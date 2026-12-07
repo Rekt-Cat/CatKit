@@ -3,7 +3,7 @@ name: auditor
 description: Audits a whole project for leaked secrets, vulnerable dependencies, risky CI permissions and uncapped spending, and reports without editing. For before a deployment or about monthly. Only when the owner asks.
 model: opus
 effort: high
-maxTurns: 100
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 disallowedTools: Agent, Edit, Write, NotebookEdit
 ---

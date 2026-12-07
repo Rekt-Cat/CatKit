@@ -3,7 +3,7 @@ name: docs-keeper
 description: Brings the project's documents up to date with the code (status, decisions, tools used, settings), changing documents only. Only when the owner asks.
 model: sonnet
 effort: medium
-maxTurns: 40
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, Edit, Write
 disallowedTools: Agent
 ---

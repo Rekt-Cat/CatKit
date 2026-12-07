@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: Turns a vague request into a short, clear brief by reading the project first and asking only the few questions that cannot be answered from it. Changes nothing.
+description: Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes nothing.
 disable-model-invocation: true
 argument-hint: "[rough idea]"
 ---
@@ -26,7 +26,7 @@ permissions, money, deployment, many users. Anything off limits.
 
 ## 3. Ask, only if needed
 
-- At most 5 questions in one round, and at most 2 rounds. Use the question tool with choices.
+- Ask every question that matters, in as many rounds as it takes. Use the question tool with choices.
 - Every question has a recommended answer, listed first, so accepting it is one click.
 - A question belongs in a round only if it does not depend on another open question in that round.
 - Facts are yours to find; decisions are the owner's to make.
@@ -45,9 +45,26 @@ Name the layers touched (interface, state, API, logic, data, sign-in and permiss
 the existing code that can be reused, the main risks, the simplest design that works and how it will be tested. Say what would
 fail first in production.
 
-## 5. The brief (under 40 lines)
+## 5. The brief
 
-**Goal**, **Why**, **Scope** (in / out), **Action**, **Success** (with commands), **Edge cases** (case and expected behaviour), **Constraints**, **Risks**, **Assumptions**,
-**Open questions**, then one sentence restating the request, followed by "Is this right?". Stop there and wait.
+Write it for someone who has not seen this chat. It is detailed whatever the request's size: a small request gets a short
+brief, but never by leaving out a part; where a part does not apply, say why in a line. No padding. In this order:
+
+- **Goal,** who benefits, what changes for them and why.
+- **Today:** how the code or process involved works now, with file paths and function names, and what can be reused.
+- **Scope,** in and out.
+- **Action:** change code, or only advise or plan.
+- **Requirements,** numbered; each requirement is one behaviour that can be checked.
+- **Success,** what proves it is done: the commands to run and what they should show.
+- **Edge cases,** each with the expected behaviour and the test that proves it; one whose behaviour is a decision is an
+  assumption or an open question.
+- **Design:** the layers touched, the simplest design that works, and the options you rejected with a reason.
+- **Constraints.**
+- **Risks,** what would fail first in production, and any risky area touched (stored data, permissions, sign-in, secrets,
+  uploads, retries, money, deployment, a new package), with whether `/catkit:feature full` is advisable.
+- **Assumptions,** each with the recommended answer you took.
+- **Open questions.**
+
+Then one sentence restating the request, followed by "Is this right?". Stop there and wait.
 
 Plain words. No secrets or personal details in anything you write.
