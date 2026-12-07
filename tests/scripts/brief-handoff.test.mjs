@@ -51,3 +51,16 @@ test("whats-new compares each pinned outside plugin with its repository", () => 
   assert.match(whatsNew, /compare its pinned commit with the repository's current default branch/);
   assert.match(whatsNew, /\/catkit:vet-extension/);
 });
+
+test("quick, full and fix plan in plan mode, with the approval as the stop and a way out when it is not possible", () => {
+  assert.match(feature, /In `quick`, `full` and `fix`, the planning is done in Claude Code's plan mode/);
+  assert.match(feature, /call `EnterPlanMode`/);
+  assert.match(feature, /call `ExitPlanMode` with the whole plan as its text/);
+  assert.match(feature, /write no file: hold the brief and plan as text/);
+  assert.match(feature, /returns its plan as text, because plan mode blocks writing/);
+  assert.match(feature, /If you cannot enter plan mode\*\* \(the tool is missing, or the run is not interactive/);
+  assert.match(feature, /present the plan with `ExitPlanMode`/);
+  assert.match(feature, /\*\*Brief,\*\* in plan mode\. With a saved brief/);
+  assert.match(feature, /return the plan document as text/);
+  assert.match(feature, /\*\*Brief,\*\* in plan mode: what was seen/);
+});

@@ -12,6 +12,11 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
 - Added: `/catkit:threat-model` points to the optional outside `security-audit` plugin for a whole-codebase audit and never installs
   or runs it. The README and `docs/THIRD-PARTY.md` say how to install the outside plugins (one command each).
 - Added: `/catkit:whats-new` also compares each pinned outside plugin with its repository and reports newer commits.
+- Changed: `/catkit:feature` quick, full and fix make their plan in Claude Code's plan mode, so nothing changes while it reads
+  and thinks. The owner's approval of the plan there is the stop: quick now has one (before it had none unless the change
+  was risky), full's STOP 1 is that approval, and fix asks for approval of the cause and the planned fix. The files are
+  saved after the approval. Where plan mode is not possible (no tool, or a non-interactive run such as `claude -p`) they
+  plan without it and keep the stops they had.
 - Fixed: `docs/SKILLS.md` still said sharpen asks at most two rounds.
 
 ## 0.11.0

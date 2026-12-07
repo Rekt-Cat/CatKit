@@ -71,7 +71,7 @@ More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
 
 | Variant | What is different | Reviewer |
 | :------ | :---------------- | :------- |
-| **Quick** (the default) | The main chat plans and builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
+| **Quick** (the default) | The main chat plans in plan mode, you approve, then it builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
 | **Full** | An architect plans and **you approve** before any code | Opus |
 | **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it | Sonnet, Opus if risky |
 | **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
