@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.10.1).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.10.2).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you

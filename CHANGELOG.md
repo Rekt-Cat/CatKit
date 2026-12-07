@@ -3,6 +3,14 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.10.2
+
+- Added: `/catkit:kit-check` and its weekly `freshness` check warn when `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` is over
+  200 lines, the size Claude Code's own documentation gives. These files are read in every session, so long ones use
+  context and may be followed less well. The warning says to move detail into linked documents and changes nothing.
+- Idea taken from the folder-structure method (a small entry file that points to the rest); the stage-folder method itself
+  was not adopted.
+
 ## 0.10.1
 
 - Added: `/catkit:commit` commits the current change after you agree to the files and the message it shows. It refuses the

@@ -2,7 +2,7 @@
 // Compares a project with the kit's current templates and reports what differs or is missing. Read-only: it proposes
 // nothing on disk. A difference is normal (projects are customised); the list is for deciding what to take over.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildIndex, isCurrent } from "../templates/project/scripts/docs-index.mjs";
 import { readFacts } from "./lib/facts.mjs";
@@ -12,6 +12,25 @@ import { handoffSection, openDeltas } from "./session-info.mjs";
 import { detectStack, planActions, projectFiles, projectInfo, STACKS } from "./setup-project.mjs";
 
 const WANTED_FACTS = ["default-branch", "commit-scopes", "test"];
+
+// Claude Code's documentation: "target under 200 lines" for CLAUDE.md; longer files use more context and may reduce adherence
+export const MAX_CONTEXT_LINES = 200;
+const CONTEXT_FILES = ["CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md"]; // read at the start of every session
+
+/** The context files that are longer than the limit, with their line counts. */
+export function longContextFiles(root) {
+  return CONTEXT_FILES.flatMap((path) => {
+    let text;
+    try {
+      text = readFileSync(join(root, path), "utf8");
+    } catch (error) {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    }
+    const lines = text.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n").length;
+    return lines > MAX_CONTEXT_LINES ? [{ path, lines }] : [];
+  });
+}
 
 export function checkProject(root, stack = detectStack(root)) {
   if (!STACKS.includes(stack)) throw new Error(`say which stack: --stack ${STACKS.join("|")}`);
@@ -24,6 +43,7 @@ export function checkProject(root, stack = detectStack(root)) {
     differs: actions.filter((a) => a.action === "propose" && !a.hook).map((a) => a.path),
     missingLines: actions.filter((a) => a.action === "append").map((a) => ({ path: a.path, lines: a.added })),
     missingFacts: WANTED_FACTS.filter((key) => !facts[key]),
+    longContext: longContextFiles(root),
   };
 }
 
@@ -35,12 +55,14 @@ export function format(report) {
     list("Files that differ from the kit's (often on purpose)", report.differs),
     list("Missing ignore or attribute lines", report.missingLines.map((m) => `${m.path}: ${m.lines.join(", ")}`)),
     list('Missing "Project facts"', report.missingFacts),
+    list(`Context files over ${MAX_CONTEXT_LINES} lines (read in every session; long files use context and may be followed less well: move detail into linked documents)`, report.longContext.map((c) => `${c.path}: ${c.lines} lines`)),
   ].join("");
 }
 
 /** The light check: stale documents, an old docs index or handoff note, open deltas. A script only: no model is used. */
 export function checkFreshness(root, now = new Date()) {
   const findings = staleDocuments(root, now).map((d) => `${d.path}: ${d.reasons.join("; ")}`);
+  for (const c of longContextFiles(root)) findings.push(`${c.path}: ${c.lines} lines, more than ${MAX_CONTEXT_LINES}; it is read in every session, so move detail into linked documents`);
   if (existsSync(join(root, "docs", "INDEX.md")) && !isCurrent(root)) findings.push("docs/INDEX.md is out of date (node scripts/docs-index.mjs)");
   const handoff = handoffSection(root, now)?.split("\n")[0];
   if (handoff?.includes("STALE")) findings.push(handoff.replace(/^.*?(STALE)/, "handoff note: $1"));
