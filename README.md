@@ -64,6 +64,7 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 
 For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:commit`.
 More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
+Every situation as a diagram: [how CatKit flows](docs/diagrams/catkit-flows.html) (open the file in a browser).
 
 ## How a feature goes
 

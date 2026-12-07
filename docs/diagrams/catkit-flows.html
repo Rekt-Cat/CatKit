@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CatKit: how each situation flows</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #23221f; --muted: #6b675f; --line: #cfc9bc;
+    --you: #fff1c9; --you-b: #e0a800;
+    --main: #dcebff; --main-b: #4a86d6;
+    --helper: #ece0ff; --helper-b: #8a5fd6;
+    --script: #dff3e2; --script-b: #4f9d5d;
+    --file: #efede7; --file-b: #9a958a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 44px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+  p.lead { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+  p.say { margin: 0 0 12px; }
+  code, .cmd { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .cmd { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; display: inline-block; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 6px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; border: 2px solid; display: inline-block; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 6px; margin: 10px 0 8px; }
+  .step { border: 2px solid; border-radius: 10px; padding: 8px 11px; max-width: 230px; min-width: 120px; font-size: 13.5px; background: #fff; }
+  .step b { display: block; font-size: 13.5px; }
+  .step small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .you   { background: var(--you);    border-color: var(--you-b); }
+  .main  { background: var(--main);   border-color: var(--main-b); }
+  .helper{ background: var(--helper); border-color: var(--helper-b); }
+  .script{ background: var(--script); border-color: var(--script-b); }
+  .file  { background: var(--file);   border-color: var(--file-b); border-style: dashed; }
+  .arrow { align-self: center; color: var(--muted); font-size: 20px; line-height: 1; }
+  .branchbox { border-left: 3px solid var(--line); margin: 8px 0 8px 6px; padding: 2px 0 2px 14px; }
+  .branchbox > p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+  .note { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; font-size: 13.5px; color: var(--muted); margin: 8px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: #fff; }
+  th, td { text-align: left; padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--file); }
+</style>
+</head>
+<body>
+<main>
+  <h1>How CatKit flows, situation by situation</h1>
+  <p class="lead">Read the part that matches what you are doing. Each row is a sequence, left to right and then down. A yellow box
+  is a stop where <b>you</b> decide. Nothing is committed, merged or pushed without you.</p>
+
+  <div class="legend">
+    <span><i style="background:var(--you);border-color:var(--you-b)"></i> You decide (a stop)</span>
+    <span><i style="background:var(--main);border-color:var(--main-b)"></i> Main chat does it</span>
+    <span><i style="background:var(--helper);border-color:var(--helper-b)"></i> A helper (a separate agent)</span>
+    <span><i style="background:var(--script);border-color:var(--script-b)"></i> A script (no model)</span>
+    <span><i style="background:var(--file);border-color:var(--file-b);border-style:dashed"></i> A file that is saved</span>
+  </div>
+
+  <h2>0. The big picture</h2>
+  <p class="lead">Install once per computer, set up once per project, then use the commands that fit the day.</p>
+  <div class="flow">
+    <div class="step script"><b>Install the plugin</b><small>once per computer: <code>/plugin install catkit@catkit</code></small></div><div class="arrow">→</div>
+    <div class="step main"><b>/catkit:setup-project</b><small>once per project; shows the plan, never overwrites</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Daily work</b><small>sharpen, feature, commit, pr (parts 1 to 6)</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Stop for the day</b><small>/catkit:close-session</small></div>
+  </div>
+  <div class="note">Safety hooks run all the time in the background. They refuse dangerous commands, secrets in files and edits outside a helper's allowed area. You do not call them.</div>
+
+  <h2>1. "I have an idea but cannot describe it well"</h2>
+  <p class="say"><span class="cmd">/catkit:sharpen &lt;idea&gt;</span></p>
+  <div class="flow">
+    <div class="step main"><b>Read the project</b><small>code, docs, Git history; never asks what a file can answer</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Questions</b><small>only what is missing; each has a recommended answer</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Detailed brief</b><small>goal, today's code, numbered requirements, edge cases, design, risks, assumptions</small></div><div class="arrow">→</div>
+    <div class="step you"><b>"Is this right?"</b><small>you confirm</small></div><div class="arrow">→</div>
+    <div class="step file"><b>.catkit/briefs/&lt;name&gt;.md</b><small>saved after your yes; Git ignores it</small></div>
+  </div>
+  <div class="note">Changes no project file and does not start the work.</div>
+
+  <h2>2. "A normal feature" (quick, the default)</h2>
+  <p class="say"><span class="cmd">/catkit:feature &lt;task&gt;</span> or <span class="cmd">/catkit:feature &lt;brief-name&gt;</span></p>
+  <div class="flow">
+    <div class="step main"><b>Plan mode: read and plan</b><small>reads the code, any saved brief and threat model; read-only</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Risk check</b><small>stored data, permissions, sign-in, secrets, uploads, money, deploys, new package</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You approve the plan</b><small>the one stop of a quick run</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Branch and build</b><small>types and lint after each step</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Tester</b><small>Sonnet</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Reviewer</b><small>Sonnet; Opus in full</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Fix loop</b><small>until no critical or high finding remains</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Docs-keeper</b><small>only if docs are affected</small></div><div class="arrow">→</div>
+    <div class="step script"><b>Quality gate</b><small>tests, lint, secrets</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Final stop</b><small>commit message, files, what to try by hand, what is unverified</small></div>
+  </div>
+  <div class="branchbox">
+    <p>If the risk check says risky or big:</p>
+    <div class="flow">
+      <div class="step you"><b>"Go full?"</b><small>asked; never switched without a yes</small></div><div class="arrow">→</div>
+      <div class="step main"><b>Yes: continue as full (part 3)</b></div>
+      <div class="step main"><b>No: continue quick</b><small>not asked again for the same reason</small></div>
+    </div>
+  </div>
+  <div class="note">For a few lines with no risk, plain chat is cheaper; then <span class="cmd">/catkit:commit</span>.</div>
+
+  <h2>3. "Sign-in, payments, uploads or stored data" (risky or big: full)</h2>
+  <p class="say"><span class="cmd">/catkit:sharpen</span> → <span class="cmd">/catkit:threat-model &lt;name&gt;</span> → <span class="cmd">/catkit:feature full &lt;name&gt;</span></p>
+  <div class="flow">
+    <div class="step main"><b>Sharpen</b><small>brief saved (part 1)</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Threat model</b><small>who could misuse it, what stops them, what is missing</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You say yes</b><small>saved as &lt;name&gt;.threat-model.md</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Full: brief</b><small>uses the saved brief; each "what is missing" row becomes a requirement</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Architect (Opus)</b><small>plan: must-haves, risks, steps, tests, branch name</small></div><div class="arrow">→</div>
+    <div class="step you"><b>STOP 1: approve the plan</b><small>in plan mode; edge cases are shown so you can correct them</small></div>
+  </div>
+  <div class="flow">
+    <div class="step main"><b>Branch</b><small>from the default branch</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Build</b><small>small steps</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Tester</b></div><div class="arrow">→</div>
+    <div class="step helper"><b>Reviewer (Opus)</b></div><div class="arrow">→</div>
+    <div class="step main"><b>Fix loop</b></div><div class="arrow">→</div>
+    <div class="step helper"><b>Docs-keeper</b></div><div class="arrow">→</div>
+    <div class="step script"><b>Gate</b></div><div class="arrow">→</div>
+    <div class="step you"><b>STOP 2</b><small>commit message and what to check</small></div>
+  </div>
+  <div class="note">Optional, then: <span class="cmd">/catkit:risk-check</span> on the finished change. For a deep whole-codebase security audit, install the outside plugin once with <span class="cmd">/plugin install security-audit@catkit</span>; it is costly, so run it only when you want it.</div>
+  <div class="note">Not sure about the design yet? <span class="cmd">/catkit:grill &lt;design&gt;</span> asks the open decisions in rounds, each with a recommended answer, before any of the above.</div>
+
+  <h2>4. "Something is broken" (fix)</h2>
+  <p class="say"><span class="cmd">/catkit:feature fix &lt;what you saw, what you expected&gt;</span></p>
+  <div class="flow">
+    <div class="step main"><b>Plan mode: find the cause</b><small>reproduce, narrow down with evidence; changes no file</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You approve</b><small>the cause, the evidence and the planned fix</small></div><div class="arrow">→</div>
+    <div class="step script"><b>Pick the branch</b><small>join a recent fix branch only for the same cause</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Failing test first</b><small>shown failing for that cause</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Fix the cause</b><small>and anything broken nearby; never hide the symptom</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Reviewer</b><small>recheck after a critical or high finding</small></div><div class="arrow">→</div>
+    <div class="step script"><b>Gate</b><small>needs tests</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Final stop</b><small>Bug-kind footer; unfixed problems listed</small></div>
+  </div>
+  <div class="branchbox">
+    <p>If the main chat cannot show the cause:</p>
+    <div class="flow">
+      <div class="step helper"><b>Debugger (cause only)</b><small>changes no tracked file</small></div><div class="arrow">→</div>
+      <div class="step helper"><b>Again on Opus</b><small>if it still cannot show it</small></div><div class="arrow">→</div>
+      <div class="step you"><b>Stop and report</b><small>what was ruled out; nothing fixed on a guess</small></div>
+    </div>
+    <p>If the fix itself fails twice, the debugger is called with what was learned; after two more failed attempts on Opus, it stops and reports.</p>
+  </div>
+
+  <h2>5. "This code is a mess" (refactor)</h2>
+  <p class="say"><span class="cmd">/catkit:feature refactor &lt;target&gt;</span></p>
+  <div class="flow">
+    <div class="step main"><b>Confirm</b><small>behaviour must stay the same</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Do tests cover it?</b></div><div class="arrow">→</div>
+    <div class="step you"><b>No: stop</b><small>offers a tester run that adds tests of today's behaviour first</small></div>
+  </div>
+  <div class="flow">
+    <div class="step main"><b>Yes: branch refactor/&lt;name&gt;</b><small>records tests, coverage, public interface</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Refactorer</b></div><div class="arrow">→</div>
+    <div class="step main"><b>Compare</b><small>same tests pass, coverage not lower, interface unchanged</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Reviewer</b></div><div class="arrow">→</div>
+    <div class="step script"><b>Gate</b></div><div class="arrow">→</div>
+    <div class="step you"><b>Final stop</b></div>
+  </div>
+
+  <h2>6. From change to pull request, and the end of the day</h2>
+  <div class="flow">
+    <div class="step you"><b>/catkit:commit</b><small>shows files and message; commits after your yes; never on the default branch; never pushes</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You push</b><small>with your own tool</small></div><div class="arrow">→</div>
+    <div class="step main"><b>/catkit:pr</b><small>writes the title and description from what the branch adds; never pushes</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You open and merge the pull request</b></div>
+  </div>
+  <div class="flow">
+    <div class="step script"><b>/catkit:close-session</b><small>reads the session state</small></div><div class="arrow">→</div>
+    <div class="step main"><b>What is done, unverified, left over</b><small>a possible secret is listed first</small></div><div class="arrow">→</div>
+    <div class="step file"><b>Handoff note</b><small>shown at the next start</small></div>
+  </div>
+
+  <h2>7. Keeping the kit current</h2>
+  <div class="grid">
+    <div>
+      <p class="say"><b>Weekly, nearly free</b></p>
+      <div class="flow">
+        <div class="step script"><b>Freshness check</b><small>old documents, long CLAUDE.md, open deltas, notes on models over 30 days old</small></div><div class="arrow">→</div>
+        <div class="step you"><b>You choose what to update</b></div>
+      </div>
+    </div>
+    <div>
+      <p class="say"><b>New models or features</b>: <span class="cmd">/catkit:whats-new</span></p>
+      <div class="flow">
+        <div class="step main"><b>Read release notes, docs and pinned outside plugins</b></div><div class="arrow">→</div>
+        <div class="step main"><b>Table: must, should, maybe</b></div><div class="arrow">→</div>
+        <div class="step you"><b>You accept rows</b></div><div class="arrow">→</div>
+        <div class="step file"><b>Facts file and kit updated</b><small>new defaults are benchmarked first</small></div>
+      </div>
+    </div>
+    <div>
+      <p class="say"><b>After updating the plugin</b>: <span class="cmd">/catkit:kit-check</span></p>
+      <div class="flow">
+        <div class="step script"><b>Compare the project with the templates</b></div><div class="arrow">→</div>
+        <div class="step you"><b>You pick what to take over</b><small>never replaces a customised file</small></div>
+      </div>
+    </div>
+    <div>
+      <p class="say"><b>Change a helper's model</b>: <span class="cmd">/catkit:set-models</span></p>
+      <div class="flow">
+        <div class="step main"><b>Shows the table and what it means for cost and quality</b></div><div class="arrow">→</div>
+        <div class="step you"><b>Yes</b></div><div class="arrow">→</div>
+        <div class="step file"><b>model-&lt;helper&gt; fact</b><small>wins in every run</small></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>8. A new or existing project</h2>
+  <p class="say"><span class="cmd">/catkit:setup-project</span></p>
+  <div class="flow">
+    <div class="step script"><b>Detect the stack</b><small>web, python, unity, android</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Questions</b><small>only what cannot be found, each with a recommended answer</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Show the plan</b><small>files to add; nothing overwritten</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You say yes</b></div><div class="arrow">→</div>
+    <div class="step file"><b>CLAUDE.md, hooks, CI, documents</b></div>
+  </div>
+
+  <h2>Who does what, at a glance</h2>
+  <table>
+    <tr><th>Helper</th><th>Model</th><th>Called by</th><th>May write</th></tr>
+    <tr><td>architect</td><td>Opus, high</td><td>full</td><td>documents</td></tr>
+    <tr><td>reviewer</td><td>Sonnet in quick, fix and refactor (Opus when risky); Opus in full</td><td>every pipeline</td><td>nothing</td></tr>
+    <tr><td>tester</td><td>Sonnet, medium</td><td>quick, full</td><td>tests</td></tr>
+    <tr><td>debugger</td><td>Sonnet, high; Opus on retry</td><td>fix</td><td>code and tests (none when asked for the cause only)</td></tr>
+    <tr><td>refactorer</td><td>Sonnet, high</td><td>refactor</td><td>code, not tests</td></tr>
+    <tr><td>docs-keeper</td><td>Sonnet, medium</td><td>quick, full</td><td>documents</td></tr>
+    <tr><td>auditor</td><td>Opus, high</td><td>only when you ask</td><td>nothing</td></tr>
+  </table>
+  <div class="note">A helper that fails is retried at high effort before a stronger model is used. A model you set with <span class="cmd">/catkit:set-models</span> wins in every run.</div>
+</main>
+</body>
+</html>
