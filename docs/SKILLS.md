@@ -5,7 +5,7 @@ off), `risk-check`, `decision-log` and `what-we-used`.
 
 | Command | What it does |
 | ------- | ------------ |
-| `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer, at most two rounds), and writes a short brief. Changes nothing |
+| `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer, at most two rounds), and writes a detailed brief (no line limit: today's code, numbered requirements, edge cases, design, risks). Changes nothing |
 | `/catkit:feature <task>` | **Quick**, the default: a detailed plan without the architect, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. Never commits |
 | `/catkit:feature full <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, an Opus reviewer, documents, quality gate and commit message |
 | `/catkit:feature fix <bug>` | Root cause first, a failing test, then a small fix on the right `fix/` branch and a review, repeated after a serious finding. It also fixes what is broken in the functions it changes. The main chat does the work; the debugger takes over if the cause stays unclear or two attempts fail |

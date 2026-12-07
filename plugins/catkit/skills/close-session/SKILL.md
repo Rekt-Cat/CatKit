@@ -17,14 +17,14 @@ If the message that triggered this also asks for more work ("thanks, now also fi
   never rename their ideas. You propose; the owner decides.
 - No secrets, personal details or unfixed security facts in tracked files. Those go in `*.local.md` files, and only after
   `git check-ignore <file>` shows Git ignores them.
-- Keep it short. If every close dumps eight things on the owner, they will stop using it.
+- Lead with what needs the owner's attention; then give every fact that matters.
 
 ## Part 1: look (always; read-only)
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/session-state.mjs"`.
 2. From this chat, list what was called done. For each, say what proved it (a test or command output). Without proof it is
    **unverified**, not done.
-3. Reply in about 8 lines: branch, uncommitted and unpushed work, done and unverified, anything the script found (leftovers,
+3. Reply with: branch, uncommitted and unpushed work, done and unverified, anything the script found (leftovers,
    debug lines, a possible key: that one first).
 4. Say whether a new chat needs a handoff note or the owner can simply resume:
    - same task, same computer, chat still healthy: suggest `/rename <task>` now and `claude --resume <task>` later;

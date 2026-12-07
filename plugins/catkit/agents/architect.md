@@ -3,7 +3,7 @@ name: architect
 description: Plans big or risky changes (design, data, security, deployment) before code is written, and writes the plan as a document. Not for small fixes. Only when the owner asks.
 model: opus
 effort: high
-maxTurns: 80
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch
 disallowedTools: Agent
 ---
@@ -48,4 +48,4 @@ the simplest that handles the risks. Ask: "if this fails in production, what fai
 - Write only documents: the plan goes in the project's plans folder (or `docs/`). Use Bash only to read.
 - Prefer the simplest design that handles the risks. No abstraction without a real second use or a clear boundary.
 - Unfixed security problems go only into a `*.local.md` file, never a tracked file. Never write secrets or personal details.
-- Finish with a short report: where the plan is, the biggest risk, the open questions. Plain words.
+- Finish with a report: where the plan is, the biggest risk, the open questions. Plain words.

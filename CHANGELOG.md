@@ -3,6 +3,18 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.10.3
+
+- Changed: `/catkit:sharpen` writes a detailed brief with no line limit. It was under 40 lines. The brief now has today's
+  code with file paths, numbered requirements that can be checked, edge cases with their tests, the design and the options
+  rejected, risks (and whether to go full), assumptions and open questions. A small request still gets a short brief, but
+  no part is left out. It still changes nothing.
+
+- Changed: no limits on the model's thinking. Removed the caps on questions and rounds (sharpen, grill, setup), on review fix
+  rounds, on helper runs per pipeline (it no longer asks before the 8th) and the "keep it short" instructions; helper turn
+  limits are now 200. Approval stops, no-commit rules and safety hooks stay.
+- Added: when a helper fails on a weaker model, it is retried at `high` effort before a stronger model is used.
+
 ## 0.10.2
 
 - Added: `/catkit:kit-check` and its weekly `freshness` check warn when `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` is over

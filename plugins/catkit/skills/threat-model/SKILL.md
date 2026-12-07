@@ -7,6 +7,6 @@ argument-hint: "<feature or service>"
 
 Threat model for: $ARGUMENTS
 
-Read the code and documents involved, then fill the template `${CLAUDE_PLUGIN_ROOT}/templates/audit/THREAT-MODEL.md`. Keep it short and
+Read the code and documents involved, then fill the template `${CLAUDE_PLUGIN_ROOT}/templates/audit/THREAT-MODEL.md`. Keep it
 concrete: who, how, what happens, what stops it today, what is missing. Show it before writing. In a public repository the
 document holds no unfixed weakness: those rows go into a `*.local.md` file.

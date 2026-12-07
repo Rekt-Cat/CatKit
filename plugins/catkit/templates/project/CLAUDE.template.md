@@ -28,8 +28,8 @@ remove tests, validation, error handling, structure or anything in this standard
 
 ## Working with requests
 
-If a request is vague about what to change, how far, or what proves success, and the code cannot answer it, ask at most 3
-questions before changing anything. If it is clear, just do it. Before writing code, say what exists that can be reused, the
+If a request is vague about what to change, how far, or what proves success, and the code cannot answer it, ask the
+questions that matter before changing anything. If it is clear, just do it. Before writing code, say what exists that can be reused, the
 main risks, the edge cases (empty, too large, repeated, interrupted, not allowed, service down) with what each should do, and
 how it will be tested.
 
