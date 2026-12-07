@@ -3,14 +3,18 @@
 // nothing on disk. A difference is normal (projects are customised); the list is for deciding what to take over.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { buildIndex, isCurrent } from "../templates/project/scripts/docs-index.mjs";
 import { readFacts } from "./lib/facts.mjs";
 import { staleDocuments } from "./lib/freshness.mjs";
 import { isMain } from "./lib/hook-io.mjs";
+import { readPlatformFacts, staleFactsMessage } from "./lib/platform-facts.mjs";
 import { handoffSection, openDeltas } from "./session-info.mjs";
 import { detectStack, planActions, projectFiles, projectInfo, STACKS } from "./setup-project.mjs";
 
+// The kit's own notes on Claude Code and its models (the plugin folder, not the project)
+const PLATFORM_FACTS = join(dirname(fileURLToPath(import.meta.url)), "..", "references", "platform-facts.json");
 const WANTED_FACTS = ["default-branch", "commit-scopes", "test"];
 
 // Claude Code's documentation: "target under 200 lines" for CLAUDE.md; longer files use more context and may reduce adherence
@@ -60,8 +64,11 @@ export function format(report) {
 }
 
 /** The light check: stale documents, an old docs index or handoff note, open deltas. A script only: no model is used. */
-export function checkFreshness(root, now = new Date()) {
+export function checkFreshness(root, now = new Date(), factsPath = PLATFORM_FACTS) {
   const findings = staleDocuments(root, now).map((d) => `${d.path}: ${d.reasons.join("; ")}`);
+  const facts = readPlatformFacts(factsPath);
+  const stale = facts && staleFactsMessage(facts, now);
+  if (stale) findings.push(stale);
   for (const c of longContextFiles(root)) findings.push(`${c.path}: ${c.lines} lines, more than ${MAX_CONTEXT_LINES}; it is read in every session, so move detail into linked documents`);
   if (existsSync(join(root, "docs", "INDEX.md")) && !isCurrent(root)) findings.push("docs/INDEX.md is out of date (node scripts/docs-index.mjs)");
   const handoff = handoffSection(root, now)?.split("\n")[0];

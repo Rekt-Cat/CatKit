@@ -25,6 +25,7 @@ A date shows that a document is old, not that it is wrong.
 
 ## Two rhythms
 
+- **Claude Code and model changes:** `references/platform-facts.json` holds what the kit assumes (model names, effort levels, helper settings) and the date it was checked. `check-kit` makes the agent files agree with it, the weekly freshness check says when it is over 30 days old, and `/catkit:whats-new` reads the release notes and documentation, lists what changed and proposes kit changes. It changes nothing until you say yes, and a new model or setting is benchmarked before it becomes a default.
 - **Weekly, nearly free:** `/catkit:kit-check freshness` runs a script (no model needed for the check itself). It also warns when `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` is over 200 lines (`MAX_CONTEXT_LINES` in [kit-check.mjs](../plugins/catkit/scripts/kit-check.mjs), the size Claude Code's own documentation gives), because they are read in every session. `/catkit:kit-check` shows the same warning. After the
   first run, a session start reminds you when a week passed and the project moved on.
 - **Monthly:** the same command, then go through the list and open deltas one at a time, approving each edit.
