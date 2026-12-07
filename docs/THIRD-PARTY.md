@@ -9,6 +9,12 @@ one commit that was read before it was listed. `scripts/check-kit.mjs` fails if 
 | security-audit | cloudflare/security-audit-skill | MIT | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | 2026-12-02 | A defensive, source-first security audit | A full audit starts several helpers: costly; only when asked |
 | unslop | heydamir/unslop | CC-BY-4.0 | `620163eedb3529d9cd23a3994ed8d287d06f760d` | 2026-12-02 | Fixes generic-looking web interfaces | Keep the credit; its values belong in your own constants |
 
+## Installing one
+
+One command per computer, from the CatKit marketplace, for example `/plugin install security-audit@catkit`. Nothing is downloaded
+by hand. Use `security-audit` for a whole-codebase security audit; `/catkit:threat-model` covers one feature, and
+`/catkit:whats-new` tells you when a pinned commit is behind the repository.
+
 ## Before moving a pin
 
 Run `/catkit:vet-extension` on the new commit, read the difference, check that nothing new runs by itself or lowers code

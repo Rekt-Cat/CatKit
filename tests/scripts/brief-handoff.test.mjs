@@ -1,0 +1,53 @@
+// The hand-off between /catkit:sharpen, /catkit:threat-model and /catkit:feature, and the pointer to the outside audit, are
+// instructions. These tests only keep them from being dropped by a later edit.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8").replace(/\s+/g, " ");
+const sharpen = read("plugins/catkit/skills/sharpen/SKILL.md");
+const threat = read("plugins/catkit/skills/threat-model/SKILL.md");
+const feature = read("plugins/catkit/skills/feature/SKILL.md");
+const whatsNew = read("plugins/catkit/skills/whats-new/SKILL.md");
+
+test("sharpen saves the brief only after a yes, into the folder Git ignores", () => {
+  assert.match(sharpen, /Save it, only after a yes/);
+  assert.match(sharpen, /\.catkit\/briefs\/<short-name>\.md/);
+  assert.match(sharpen, /This is the only file you write, and only after the yes/);
+  assert.match(sharpen, /make sure Git ignores `\.catkit\/`/);
+});
+
+test("threat-model reads a saved brief and saves its result next to it", () => {
+  assert.match(threat, /\.catkit\/briefs\/\$ARGUMENTS\.md/);
+  assert.match(threat, /\.catkit\/briefs\/<name>\.threat-model\.md/);
+  assert.match(threat, /After the owner says yes/);
+  assert.match(threat, /a copy in a tracked document may not/);
+});
+
+test("feature reads both files and turns each missing row into a requirement with a test", () => {
+  assert.match(feature, /\.catkit\/briefs\/<name>\.md/);
+  assert.match(feature, /\.catkit\/briefs\/<name>\.threat-model\.md/);
+  assert.match(feature, /each row under "what is missing" becomes a numbered requirement/);
+  assert.match(feature, /never guess a name/);
+});
+
+test("quick and full start from the saved brief instead of asking again", () => {
+  assert.match(feature, /starting from the saved brief and threat model if there are any/);
+  assert.match(feature, /With a saved brief, use it and ask only what it leaves open/);
+});
+
+test("a risky change without a threat model gets one offer, never a requirement", () => {
+  assert.match(feature, /offer `\/catkit:threat-model` once; never require it/);
+});
+
+test("the outside security audit is mentioned, never installed or run by itself", () => {
+  assert.match(threat, /\/plugin install security-audit@catkit/);
+  assert.match(threat, /never run or install it on your own/);
+});
+
+test("whats-new compares each pinned outside plugin with its repository", () => {
+  assert.match(whatsNew, /docs\/THIRD-PARTY\.md/);
+  assert.match(whatsNew, /compare its pinned commit with the repository's current default branch/);
+  assert.match(whatsNew, /\/catkit:vet-extension/);
+});

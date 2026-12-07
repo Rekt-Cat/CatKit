@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.11.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.12.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -134,8 +134,8 @@ Wait for the checks, then merge.
 | `/catkit:risk-check [files or change]` | Answers the project's risk checklist for a change: cost and limits, stored data, permissions, accessibility, messages, secrets and supply chain. Use before or after changing routes, uploads, permissions, deletion, retries, messaging, interface controls, dependencies or deployment. | you, or Claude when it fits |
 | `/catkit:set-models [helper model]` | Shows or changes which model each CatKit helper uses in this project. | you type it |
 | `/catkit:setup-project [web\|python\|unity\|android]` | Adds the kit's project files (CLAUDE.md, Git hooks, secret scan, CI, docs) to a new or existing project, showing the plan first and never overwriting a file. | you type it |
-| `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes nothing. | you type it |
-| `/catkit:threat-model <feature or service>` | Writes a plain-words threat model for a new feature or outside service. | you type it |
+| `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes. | you type it |
+| `/catkit:threat-model <feature, service or saved brief name>` | Writes a plain-words threat model for a new feature or outside service, from the sharpened brief if there is one. | you type it |
 | `/catkit:vet-extension <repository or folder>` | Reads every file of an outside skill, plugin, hook or server before anything runs, and recommends adopt, adopt selectively or skip. | you type it |
 | `/catkit:what-we-used [what was added]` | Updates the project's list of tools and libraries with real installed versions. Use after something new was installed or introduced. | you, or Claude when it fits |
 | `/catkit:whats-new [topic]` | Checks what changed in Claude Code, its models and its token-saving features since the kit's notes were last verified, and proposes the kit changes that follow. | you type it |
@@ -154,6 +154,17 @@ Wait for the checks, then merge.
 
 </details>
 <!-- commands:end -->
+
+## Optional extras
+
+Three outside skills are listed in the marketplace, each fixed to a reviewed commit ([details](docs/THIRD-PARTY.md)). None is
+installed with CatKit; install one with a single command, for example a whole-codebase security audit from Cloudflare:
+
+```
+/plugin install security-audit@catkit
+```
+
+It starts several helpers and costs a lot, so run it only when you want a deep audit.
 
 ## Honest limits
 
