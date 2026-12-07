@@ -1,6 +1,6 @@
 {
   "name": "catkit",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Helpers (subagents), skills, hooks and templates for safer, more repeatable AI-assisted development.",
   "author": {
     "name": "Rekt-Cat",

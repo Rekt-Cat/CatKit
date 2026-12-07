@@ -25,7 +25,7 @@ A date shows that a document is old, not that it is wrong.
 
 ## Two rhythms
 
-- **Weekly, nearly free:** `/catkit:kit-check freshness` runs a script (no model needed for the check itself). After the
+- **Weekly, nearly free:** `/catkit:kit-check freshness` runs a script (no model needed for the check itself). It also warns when `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` is over 200 lines (`MAX_CONTEXT_LINES` in [kit-check.mjs](../plugins/catkit/scripts/kit-check.mjs), the size Claude Code's own documentation gives), because they are read in every session. `/catkit:kit-check` shows the same warning. After the
   first run, a session start reminds you when a week passed and the project moved on.
 - **Monthly:** the same command, then go through the list and open deltas one at a time, approving each edit.
 
