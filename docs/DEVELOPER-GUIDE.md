@@ -44,17 +44,17 @@ You
 
 | Helper | Default model | Effort | Turn limit | May change |
 | ------ | ------------- | ------ | ---------- | ---------- |
-| architect | Opus | high | 80 | documents |
-| reviewer | Opus (Sonnet in most pipeline runs, see above) | high | 60 | nothing |
-| auditor | Opus | high | 100 | nothing |
-| tester | Sonnet | medium | 80 | tests |
-| debugger | Sonnet | high | 60 | code and tests |
-| refactorer | Sonnet | high | 80 | code, not tests |
-| docs-keeper | Sonnet | medium | 40 | documents |
+| architect | Opus | high | 200 | documents |
+| reviewer | Opus (Sonnet in most pipeline runs, see above) | high | 200 | nothing |
+| auditor | Opus | high | 200 | nothing |
+| tester | Sonnet | medium | 200 | tests |
+| debugger | Sonnet | high | 200 | code and tests |
+| refactorer | Sonnet | high | 200 | code, not tests |
+| docs-keeper | Sonnet | medium | 200 | documents |
 
 - A helper starts with **no memory of your chat**. The main chat gives it the files to read and says what to return.
 - Helpers **cannot start other helpers**.
-- A pipeline **asks before its 8th helper run**.
+- A pipeline has **no cap on helper runs**; a failing helper is retried at `high` effort before a stronger model.
 - Each run's brief and reports are kept in `.catkit/runs/<name>/`.
 - The "may change" limits cover file edits. Shell commands are limited only by instructions and the general safety hooks.
 
@@ -102,7 +102,7 @@ existing code, follow [this guide](guides/04-EXISTING-PROJECT.md).
 
 **"I have an idea but can't describe it well."**
 `/catkit:sharpen make the dashboard feel faster`<br>
-It reads the project, asks only what it can't find out, and writes a short brief. Use the brief as your task for
+It reads the project, asks only what it can't find out, and writes a detailed brief. Use the brief as your task for
 `/catkit:feature`.
 
 **"I'm adding a normal feature."**

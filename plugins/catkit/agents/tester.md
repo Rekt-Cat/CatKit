@@ -3,7 +3,7 @@ name: tester
 description: Writes and runs tests for a feature or a bug fix and reports failures, without changing application code. Only when the owner asks.
 model: sonnet
 effort: medium
-maxTurns: 80
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, Edit, Write
 disallowedTools: Agent
 ---

@@ -3,7 +3,7 @@ name: refactorer
 description: Restructures code covered by tests without changing its behaviour, proving it with the unchanged tests. Only when the owner asks.
 model: sonnet
 effort: high
-maxTurns: 80
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, Edit, Write
 disallowedTools: Agent
 ---

@@ -3,7 +3,7 @@ name: debugger
 description: Finds the root cause of a bug with evidence, writes a failing test, then fixes the cause. Only when the owner asks.
 model: sonnet
 effort: high
-maxTurns: 60
+maxTurns: 200
 tools: Read, Grep, Glob, Bash, Edit, Write
 disallowedTools: Agent
 ---

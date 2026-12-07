@@ -26,7 +26,7 @@ shows the plan). Look at the project: is it new or does it have code, tests, CI,
 
 ## 3. Ask (skip what the project already answers)
 
-At most 5 questions, each with a recommended answer: which stack (if unclear); the project's name and a two-line purpose; is
+Each question with a recommended answer: which stack (if unclear); the project's name and a two-line purpose; is
 the repository public; which outside services it uses (database, hosting, files, payments); do the detected test, lint and
 type commands look right?
 

@@ -3,7 +3,7 @@ name: reviewer
 description: Reviews a change for bugs, security holes, data loss, cost and broken project rules, and reports without editing. Only when the owner asks.
 model: opus
 effort: high
-maxTurns: 60
+maxTurns: 200
 tools: Read, Grep, Glob, Bash
 disallowedTools: Agent, Edit, Write, NotebookEdit
 ---

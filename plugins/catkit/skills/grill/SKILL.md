@@ -11,12 +11,11 @@ Use `/catkit:sharpen` instead for everyday requests.
 
 ## How
 
-1. Read the code and documents first. Facts are yours to find (at most 2 read-only searches by helper agents); decisions are
+1. Read the code and documents first. Facts are yours to find (read-only searches by helper agents are fine); decisions are
    the owner's. Read the sections of `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` that apply.
 2. Map the decisions as a tree. A **round** asks every decision whose prerequisites are settled, numbered, **each with your
    recommended answer, worded so "yes" accepts it**. A question that depends on another open one waits.
-3. **Limits:** 3 rounds, at most 7 questions each. If the first round needs more, ask the owner to split the scope. "deeper"
-   adds one round; "wrap up" stops now.
+3. **Rounds:** keep asking until every decision is settled. "wrap up" stops now.
 4. Before each round, restate what is settled, so nothing is asked twice. Challenge answers that contradict the code or the
    recorded decisions.
 5. Stop when the tree is done, the limit is reached, the owner says "wrap up", or only a prototype can answer (say which).
