@@ -3,6 +3,15 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.11.0
+
+- Added: `/catkit:whats-new` reads Claude Code's release notes and documentation, lists what is new since the kit's notes were
+  checked (models, effort levels, helper and hook settings, token-saving features, breaking changes) and proposes kit
+  changes. It changes nothing until you say yes.
+- Added: `plugins/catkit/references/platform-facts.json`, the kit's notes on Claude Code and its models with the date they were
+  checked. `check-kit` fails when an agent uses a model or effort level the notes do not list; the weekly freshness check
+  warns when the notes are over 30 days old.
+
 ## 0.10.3
 
 - Changed: `/catkit:sharpen` writes a detailed brief with no line limit. It was under 40 lines. The brief now has today's

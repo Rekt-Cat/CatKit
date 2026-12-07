@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.10.3).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.11.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -60,6 +60,7 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 | Commit | `/catkit:commit` |
 | Write a pull request | `/catkit:pr` |
 | Stop for the day | `/catkit:close-session` |
+| See what is new in Claude Code and its models | `/catkit:whats-new` |
 
 For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:commit`.
 More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
@@ -110,11 +111,11 @@ Wait for the checks, then merge.
 | **Safety hooks** | small programs that refuse dangerous actions before they happen | [hooks](docs/HOOKS.md) |
 | **Project setup** | CLAUDE.md, secret scan, Git hooks, CI and documents, added without overwriting | [new](docs/guides/03-NEW-PROJECT.md) · [existing](docs/guides/04-EXISTING-PROJECT.md) |
 | **No lost context** | warnings when a chat grows large or is compacted, and a handoff note shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
-| **Upkeep and cost** | docs index, freshness check, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
+| **Upkeep and cost** | docs index, freshness check, a check for new Claude Code models and features, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
 
 <!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->
 <details>
-<summary><strong>All commands (19)</strong> and helpers (7)</summary>
+<summary><strong>All commands (20)</strong> and helpers (7)</summary>
 
 | Command | What it does | Starts when |
 | --- | --- | --- |
@@ -137,6 +138,7 @@ Wait for the checks, then merge.
 | `/catkit:threat-model <feature or service>` | Writes a plain-words threat model for a new feature or outside service. | you type it |
 | `/catkit:vet-extension <repository or folder>` | Reads every file of an outside skill, plugin, hook or server before anything runs, and recommends adopt, adopt selectively or skip. | you type it |
 | `/catkit:what-we-used [what was added]` | Updates the project's list of tools and libraries with real installed versions. Use after something new was installed or introduced. | you, or Claude when it fits |
+| `/catkit:whats-new [topic]` | Checks what changed in Claude Code, its models and its token-saving features since the kit's notes were last verified, and proposes the kit changes that follow. | you type it |
 
 **Helpers** (call by name, or pick with `@`; they run only when you ask):
 
@@ -155,6 +157,7 @@ Wait for the checks, then merge.
 
 ## Honest limits
 
+- The kit puts no cap on how long a model thinks or how many questions it asks, so hard or vague tasks use more of your usage window.
 - A kit cannot add knowledge to a model. It makes the model follow a careful process and checks the result.
 - The guards read the command Claude is about to run; a script or another language can get around them. Git hooks can be
   skipped. CI and GitHub's own protections are the backstop.

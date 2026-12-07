@@ -11,6 +11,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMain } from "../plugins/catkit/scripts/lib/hook-io.mjs";
 import { catalog, readmeBlock, withBlock } from "./build-docs.mjs";
+import { FACTS_PATH, factsProblems, readPlatformFacts } from "../plugins/catkit/scripts/lib/platform-facts.mjs";
 import { parseFrontmatter } from "./lib/frontmatter.mjs";
 
 export { parseFrontmatter };
@@ -18,7 +19,6 @@ export { parseFrontmatter };
 // .runs holds the benchmark's results: ignored by Git, and full of throwaway projects
 const SKIP_DIRS = new Set([".git", "node_modules", ".catkit", ".runs"]);
 const TEXT_FILE = /\.(md|json|mjs|js|sh|yml|yaml|toml|txt|ps1)$|(^|\/)(LICENSE|\.gitignore|\.gitattributes|pre-commit|commit-msg|pre-push)$/;
-const MODELS = new Set(["opus", "sonnet", "haiku", "fable", "inherit"]);
 // Names Claude Code reserves for itself, and the prefixes the kit avoids
 const RESERVED_MARKETPLACE_NAMES = ["claude-plugins-official", "anthropic-marketplace", "anthropic-plugins", "agent-skills", "inline", "builtin", "skills-dir", "synced"];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -123,6 +123,9 @@ function pluginFolders(root, subfolder) {
 /** Every agent file: name, description, model, and the rules that keep helpers from costing more than they should. */
 export function checkAgents(root) {
   const problems = [];
+  const facts = readPlatformFacts(join(root, FACTS_PATH));
+  const models = new Set(facts?.modelAliases ?? ["opus", "sonnet", "haiku", "fable", "inherit"]);
+  const efforts = new Set(facts?.effortLevels ?? ["low", "medium", "high", "xhigh", "max"]);
   for (const folder of pluginFolders(root, "agents")) {
     for (const file of readdirSync(join(root, folder)).filter((f) => f.endsWith(".md"))) {
       const path = `${folder}/${file}`;
@@ -139,7 +142,8 @@ export function checkAgents(root) {
         if (data.description.length > DESCRIPTION_MAX) problems.push(`${path}: description is longer than ${DESCRIPTION_MAX} characters.`);
       }
       if (!data.model) problems.push(`${path}: model is missing (use opus, sonnet, haiku, fable or inherit).`);
-      else if (!MODELS.has(data.model) && !/^claude-/.test(data.model)) problems.push(`${path}: unknown model "${data.model}".`);
+      else if (!models.has(data.model) && !/^claude-/.test(data.model)) problems.push(`${path}: unknown model "${data.model}".`);
+      if (data.effort && !efforts.has(data.effort)) problems.push(`${path}: unknown effort "${data.effort}" (the facts file lists ${[...efforts].join(", ")}).`);
       if (!(data.disallowedTools ?? "").split(",").map((s) => s.trim()).includes("Agent")) {
         problems.push(`${path}: disallowedTools must include Agent, so a helper cannot start more helpers.`);
       }
@@ -199,6 +203,16 @@ export function checkHooks(root) {
     }
   }
   return problems;
+}
+
+/** The notes on Claude Code and its models are a valid file. (How old they are is reported by the weekly freshness check.) */
+export function checkPlatformFacts(root) {
+  try {
+    const facts = readPlatformFacts(join(root, FACTS_PATH));
+    return facts ? factsProblems(facts) : [];
+  } catch (error) {
+    return [error.message];
+  }
 }
 
 /** docs/MODELS.md, the one table people read, must say what the agent files really use. */
@@ -314,6 +328,7 @@ export function checkAll(root) {
     ...checkManifests(root),
     ...checkAgents(root),
     ...checkModels(root),
+    ...checkPlatformFacts(root),
     ...checkSkills(root),
     ...checkHooks(root),
     ...checkPrivacy(root, readPrivateWords(root)),
