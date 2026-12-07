@@ -66,6 +66,23 @@ For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:c
 More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
 Every situation as a diagram: [how CatKit flows](docs/diagrams/catkit-flows.html) (open the file in a browser).
 
+## What to type, in order
+
+First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/catkit:setup-project` in your project.
+
+| Situation | Commands, in order |
+| :-------- | :----------------- |
+| **A small, clear feature** (the usual case) | 1. `/catkit:feature <task>`: read and approve the plan<br>2. try it by hand, as the last message says<br>3. `/catkit:commit`<br>4. push, then `/catkit:pr` |
+| **A vague idea** | 1. `/catkit:sharpen <idea>`: answer its questions, confirm, let it save the brief<br>2. `/catkit:feature <brief-name>`<br>3. `/catkit:commit`, then `/catkit:pr` |
+| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:threat-model <brief-name>`<br>3. `/catkit:feature full <brief-name>`: approve the plan<br>4. `/catkit:risk-check` on the result<br>5. `/catkit:commit`, then `/catkit:pr` |
+| **A bug** | 1. `/catkit:feature fix <what you saw and what you expected>`: approve the cause and the fix<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
+| **Ending the day** | `/catkit:close-session` |
+| **Keeping CatKit current** | weekly: `/catkit:kit-check freshness`; for new models or features: `/catkit:whats-new` |
+
+For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain chat, then `/catkit:commit`.
+
 ## How a feature goes
 
 ![A feature: you describe it, CatKit plans and checks the risk, builds on a branch, tests and reviews, runs the quality gate, and you commit.](docs/images/feature-flow.svg)
