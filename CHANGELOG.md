@@ -3,6 +3,22 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.12.0
+
+- Added: `/catkit:sharpen` offers to save its confirmed brief as `.catkit/briefs/<name>.md` (a folder Git ignores). `/catkit:threat-model <name>`
+  reads it and saves its result as `<name>.threat-model.md`; `/catkit:feature <name>` reads both and turns each "what is
+  missing" row into a requirement with a test. Nothing is saved without a yes, and nothing needs to be pasted.
+- Added: `/catkit:feature` offers `/catkit:threat-model` once for a risky change that has none; it is never required.
+- Added: `/catkit:threat-model` points to the optional outside `security-audit` plugin for a whole-codebase audit and never installs
+  or runs it. The README and `docs/THIRD-PARTY.md` say how to install the outside plugins (one command each).
+- Added: `/catkit:whats-new` also compares each pinned outside plugin with its repository and reports newer commits.
+- Changed: `/catkit:feature` quick, full and fix make their plan in Claude Code's plan mode, so nothing changes while it reads
+  and thinks. The owner's approval of the plan there is the stop: quick now has one (before it had none unless the change
+  was risky), full's STOP 1 is that approval, and fix asks for approval of the cause and the planned fix. The files are
+  saved after the approval. Where plan mode is not possible (no tool, or a non-interactive run such as `claude -p`) they
+  plan without it and keep the stops they had.
+- Fixed: `docs/SKILLS.md` still said sharpen asks at most two rounds.
+
 ## 0.11.0
 
 - Added: `/catkit:whats-new` reads Claude Code's release notes and documentation, lists what is new since the kit's notes were

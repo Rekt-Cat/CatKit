@@ -103,7 +103,8 @@ existing code, follow [this guide](guides/04-EXISTING-PROJECT.md).
 **"I have an idea but can't describe it well."**
 `/catkit:sharpen make the dashboard feel faster`<br>
 It reads the project, asks only what it can't find out, and writes a detailed brief. Use the brief as your task for
-`/catkit:feature`.
+`/catkit:feature`. After you confirm it, it offers to save the brief as `.catkit/briefs/<name>.md`, so the next commands can
+read it by name.
 
 **"I'm adding a normal feature."**
 `/catkit:feature add a CSV export button to the reports page`<br>
@@ -113,8 +114,9 @@ going full.
 **"I'm changing sign-in, payments, uploads or stored data."**
 
 1. `/catkit:grill <your design>` to settle the decisions.
-2. `/catkit:threat-model <feature>` to see who could misuse it.
-3. `/catkit:feature full <task>`: read the plan and its edge cases carefully before you approve.
+2. `/catkit:sharpen <idea>`, then `/catkit:threat-model <name>` on the saved brief to see who could misuse it. It saves its
+   result next to the brief.
+3. `/catkit:feature full <name>`: it reads both, and turns each "what is missing" row into a requirement. Read the plan and its edge cases carefully before you approve.
 4. `/catkit:risk-check` on the finished change.
 
 **"Something is broken."**

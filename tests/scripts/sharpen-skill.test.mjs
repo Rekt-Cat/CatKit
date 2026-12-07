@@ -9,7 +9,7 @@ const skill = readFileSync(fileURLToPath(new URL("../../plugins/catkit/skills/sh
 
 test("sharpen still changes nothing and asks few questions", () => {
   assert.match(skill, /disable-model-invocation: true/);
-  assert.match(skill, /Do not change any file and do not start the work/);
+  assert.match(skill, /Do not change any project file and do not start the work/);
   assert.match(skill, /Ask every question that matters, in as many rounds as it takes/);
   assert.match(skill, /If nothing important is missing, do not ask anything/);
 });

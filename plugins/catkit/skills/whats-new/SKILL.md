@@ -17,7 +17,11 @@ This command finds what is new since then. It reads and proposes; it changes not
 2. Read each page in `sources` with the web tools. For the release notes (`CHANGELOG.md` of Claude Code) read every entry newer
    than `verified`. Use only these pages and the official documentation. Never send project names, paths or personal details
    in a search or request.
-3. If a page cannot be read, say so and treat that area as not checked. Do not fill the gap from memory.
+3. In the kit's own repository, also read `docs/THIRD-PARTY.md`. For each outside plugin, compare its pinned commit with the
+   repository's current default branch and read the commits since (`git ls-remote`, or the repository's commit list). A newer
+   commit is a **maybe** row; one that fixes a security problem is a **should**. Moving a pin follows `Before moving a pin`
+   there, starting with `/catkit:vet-extension`.
+4. If a page cannot be read, say so and treat that area as not checked. Do not fill the gap from memory.
 
 ## 2. Compare
 

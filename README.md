@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.11.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.12.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -64,6 +64,24 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 
 For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:commit`.
 More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
+Every situation as a diagram: [how CatKit flows](docs/diagrams/catkit-flows.html) (open the file in a browser).
+
+## What to type, in order
+
+First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/catkit:setup-project` in your project.
+
+| Situation | Commands, in order |
+| :-------- | :----------------- |
+| **A small, clear feature** (the usual case) | 1. `/catkit:feature <task>`: read and approve the plan<br>2. try it by hand, as the last message says<br>3. `/catkit:commit`<br>4. push, then `/catkit:pr` |
+| **A vague idea** | 1. `/catkit:sharpen <idea>`: answer its questions, confirm, let it save the brief<br>2. `/catkit:feature <brief-name>`<br>3. `/catkit:commit`, then `/catkit:pr` |
+| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:threat-model <brief-name>`<br>3. `/catkit:feature full <brief-name>`: approve the plan<br>4. `/catkit:risk-check` on the result<br>5. `/catkit:commit`, then `/catkit:pr` |
+| **A bug** | 1. `/catkit:feature fix <what you saw and what you expected>`: approve the cause and the fix<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
+| **Ending the day** | `/catkit:close-session` |
+| **Keeping CatKit current** | weekly: `/catkit:kit-check freshness`; for new models or features: `/catkit:whats-new` |
+
+For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain chat, then `/catkit:commit`.
 
 ## How a feature goes
 
@@ -71,7 +89,7 @@ More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
 
 | Variant | What is different | Reviewer |
 | :------ | :---------------- | :------- |
-| **Quick** (the default) | The main chat plans and builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
+| **Quick** (the default) | The main chat plans in plan mode, you approve, then it builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
 | **Full** | An architect plans and **you approve** before any code | Opus |
 | **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it | Sonnet, Opus if risky |
 | **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
@@ -134,8 +152,8 @@ Wait for the checks, then merge.
 | `/catkit:risk-check [files or change]` | Answers the project's risk checklist for a change: cost and limits, stored data, permissions, accessibility, messages, secrets and supply chain. Use before or after changing routes, uploads, permissions, deletion, retries, messaging, interface controls, dependencies or deployment. | you, or Claude when it fits |
 | `/catkit:set-models [helper model]` | Shows or changes which model each CatKit helper uses in this project. | you type it |
 | `/catkit:setup-project [web\|python\|unity\|android]` | Adds the kit's project files (CLAUDE.md, Git hooks, secret scan, CI, docs) to a new or existing project, showing the plan first and never overwriting a file. | you type it |
-| `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes nothing. | you type it |
-| `/catkit:threat-model <feature or service>` | Writes a plain-words threat model for a new feature or outside service. | you type it |
+| `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes. | you type it |
+| `/catkit:threat-model <feature, service or saved brief name>` | Writes a plain-words threat model for a new feature or outside service, from the sharpened brief if there is one. | you type it |
 | `/catkit:vet-extension <repository or folder>` | Reads every file of an outside skill, plugin, hook or server before anything runs, and recommends adopt, adopt selectively or skip. | you type it |
 | `/catkit:what-we-used [what was added]` | Updates the project's list of tools and libraries with real installed versions. Use after something new was installed or introduced. | you, or Claude when it fits |
 | `/catkit:whats-new [topic]` | Checks what changed in Claude Code, its models and its token-saving features since the kit's notes were last verified, and proposes the kit changes that follow. | you type it |
@@ -154,6 +172,17 @@ Wait for the checks, then merge.
 
 </details>
 <!-- commands:end -->
+
+## Optional extras
+
+Three outside skills are listed in the marketplace, each fixed to a reviewed commit ([details](docs/THIRD-PARTY.md)). None is
+installed with CatKit; install one with a single command, for example a whole-codebase security audit from Cloudflare:
+
+```
+/plugin install security-audit@catkit
+```
+
+It starts several helpers and costs a lot, so run it only when you want a deep audit.
 
 ## Honest limits
 

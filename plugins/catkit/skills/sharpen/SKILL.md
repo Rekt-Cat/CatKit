@@ -1,11 +1,11 @@
 ---
 name: sharpen
-description: Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes nothing.
+description: Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes.
 disable-model-invocation: true
 argument-hint: "[rough idea]"
 ---
 
-Sharpen this request into a brief. Do not change any file and do not start the work.
+Sharpen this request into a brief. Do not change any project file and do not start the work.
 
 Request: $ARGUMENTS
 
@@ -66,5 +66,12 @@ brief, but never by leaving out a part; where a part does not apply, say why in 
 - **Open questions.**
 
 Then one sentence restating the request, followed by "Is this right?". Stop there and wait.
+
+## 6. Save it, only after a yes
+
+When the owner confirms the brief, offer to save it as `.catkit/briefs/<short-name>.md` so `/catkit:threat-model <short-name>`
+and `/catkit:feature <short-name>` can read it without pasting. This is the only file you write, and only after the yes. First
+make sure Git ignores `.catkit/` (`git check-ignore .catkit/x`; if it does not, add `.catkit/` to `.git/info/exclude`). Say
+the path. Do not start the work.
 
 Plain words. No secrets or personal details in anything you write.
