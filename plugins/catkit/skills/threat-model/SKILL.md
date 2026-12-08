@@ -10,6 +10,9 @@ Threat model for: $ARGUMENTS
 If `.catkit/briefs/$ARGUMENTS.md` exists (the name of a brief saved by `/catkit:sharpen`), read it first: it is the request, and the
 threat model is for what it describes. Otherwise the argument is the thing to model.
 
+If the run folder `.catkit/runs/<name>/` holds a plan (`/catkit:feature full` makes one), read it too: the plan is the
+design, so model its real routes, data and messages, and list every entry point it adds that the brief did not name.
+
 Read the code and documents involved, then fill the template `${CLAUDE_PLUGIN_ROOT}/templates/audit/THREAT-MODEL.md`. Keep it
 concrete: who, how, what happens, what stops it today, what is missing. Show it before writing. In a public repository the
 document holds no unfixed weakness: those rows go into a `*.local.md` file.

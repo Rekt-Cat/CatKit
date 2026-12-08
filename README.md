@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.12.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.13.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -74,7 +74,7 @@ First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/c
 | :-------- | :----------------- |
 | **A small, clear feature** (the usual case) | 1. `/catkit:feature <task>`: read and approve the plan<br>2. try it by hand, as the last message says<br>3. `/catkit:commit`<br>4. push, then `/catkit:pr` |
 | **A vague idea** | 1. `/catkit:sharpen <idea>`: answer its questions, confirm, let it save the brief<br>2. `/catkit:feature <brief-name>`<br>3. `/catkit:commit`, then `/catkit:pr` |
-| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:threat-model <brief-name>`<br>3. `/catkit:feature full <brief-name>`: approve the plan<br>4. `/catkit:risk-check` on the result<br>5. `/catkit:commit`, then `/catkit:pr` |
+| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:feature full <brief-name>`: it plans, threat-models the plan and asks you to approve both<br>3. `/catkit:risk-check` on the result<br>4. `/catkit:commit`, then `/catkit:pr` |
 | **A bug** | 1. `/catkit:feature fix <what you saw and what you expected>`: approve the cause and the fix<br>2. `/catkit:commit`, then `/catkit:pr` |
 | **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
 | **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
@@ -90,8 +90,8 @@ For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain c
 | Variant | What is different | Reviewer |
 | :------ | :---------------- | :------- |
 | **Quick** (the default) | The main chat plans in plan mode, you approve, then it builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
-| **Full** | An architect plans and **you approve** before any code | Opus |
-| **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it | Sonnet, Opus if risky |
+| **Full** | An architect plans, a threat model checks the plan, and **you approve both** before any code; the reviewer checks every threat is handled | Opus |
+| **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it; offers a threat model for a security or data bug | Sonnet, Opus if risky |
 | **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
 
 _Risky_ means [stored data, permissions, sign-in, secrets, uploads, money, deployment and the like](docs/SKILLS.md#which-runs-count-as-risky).

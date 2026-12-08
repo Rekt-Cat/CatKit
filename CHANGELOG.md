@@ -3,6 +3,21 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.13.0
+
+- Changed: `/catkit:feature full` always makes a threat model, after the architect's plan and over the brief and the plan together
+  (the plan is the design, so it names real routes, data and messages and lists every entry point the brief did not). Each
+  "what is missing" row becomes a must-have with a test, the plan is revised, and you approve the plan and the threat model
+  together at STOP 1. The step is done by the main chat, with no new helper. Quick still only offers to go full, which
+  includes it; refactor never runs it.
+- Added: `/catkit:feature fix` offers a threat model of the fix, once, when the bug is a security one or lies in data,
+  permissions, money or deployment; the reviewer then checks that the fix opens no new way around the rule.
+- Added: the plan carries a `Threat model:` line with the file's path, and each must-have made from a threat row says which row.
+  The reviewer is given `threat-model.md` and checks that every "what is missing" row has a must-have (a row without one is a
+  high finding), that the code and tests implement it, and that no protection named under "what stops it today" is weakened.
+- Changed: `/catkit:threat-model` also reads the plan of a run folder when there is one.
+- Fixed: `docs/SKILLS.md` still said grill asks at most 3 rounds of 7.
+
 ## 0.12.0
 
 - Added: `/catkit:sharpen` offers to save its confirmed brief as `.catkit/briefs/<name>.md` (a folder Git ignores). `/catkit:threat-model <name>`

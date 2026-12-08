@@ -38,7 +38,7 @@ test("quick and full start from the saved brief instead of asking again", () => 
 });
 
 test("a risky change without a threat model gets one offer, never a requirement", () => {
-  assert.match(feature, /offer `\/catkit:threat-model` once; never require it/);
+  assert.match(feature, /In quick, if it is risky and no saved threat model exists, the offer to go full covers it; never require it/);
 });
 
 test("the outside security audit is mentioned, never installed or run by itself", () => {
@@ -63,4 +63,48 @@ test("quick, full and fix plan in plan mode, with the approval as the stop and a
   assert.match(feature, /\*\*Brief,\*\* in plan mode\. With a saved brief/);
   assert.match(feature, /return the plan document as text/);
   assert.match(feature, /\*\*Brief,\*\* in plan mode: what was seen/);
+});
+
+test("full always threat-models the brief and the plan, revises the plan and asks for one approval", () => {
+  assert.match(feature, /\*\*Plan and threat model\.\*\*/);
+  assert.match(feature, /\*\*Threat model, always in full, over the brief and the plan:\*\*/);
+  assert.match(feature, /list every entry point the plan adds that the brief did not name/i);
+  assert.match(feature, /each "what is missing" becomes a numbered must-have|each row under "what is missing" becomes a numbered must-have/);
+  assert.match(feature, /STOP 1, the owner approves,\s+changes or stops both/);
+  assert.match(feature, /Weaknesses that stay unfixed go only in the ignored/);
+  const order = ["(a) **Plan:**", "(b) **Threat model", "(c) **Revise the plan:**", "(d) Call `ExitPlanMode`"].map((p) => feature.indexOf(p));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), "the four parts of step 2 are out of order");
+});
+
+test("fix offers a threat model for security, data, permissions, money or deployment, and the reviewer checks for a bypass", () => {
+  assert.match(feature, /If the bug kind is security, or the cause is in data, permissions, money or deployment/);
+  assert.match(feature, /offer `\/catkit:threat-model` of the fix, once/);
+  assert.match(feature, /opens no new way around the rule/);
+});
+
+test("refactor never runs a threat model", () => {
+  const refactor = feature.slice(feature.indexOf("## refactor"));
+  assert.doesNotMatch(refactor, /threat/i);
+});
+
+test("threat-model reads the plan of a run folder when there is one", () => {
+  assert.match(threat, /\.catkit\/runs\/<name>\/` holds a plan/);
+  assert.match(threat, /the plan is the design/);
+});
+
+test("the plan names the threat model file and the row each must-have comes from", () => {
+  assert.match(feature, /says which\s+row it comes from \("from threat row 3"\)/);
+  assert.match(feature, /The plan gets a `Threat model:` line with the path of `threat-model\.md`/);
+});
+
+test("the reviewer gets the threat model and checks every row, and flags a row with no must-have as high", () => {
+  const agent = read("plugins/catkit/agents/reviewer.md");
+  assert.match(feature, /`catkit:reviewer` with the plan, notes, test report and `threat-model\.md`/);
+  assert.match(feature, /## Threat-model check/);
+  assert.match(feature, /a row with no must-have is a high finding/);
+  assert.match(feature, /weakens none of the protections the "what stops it today" column\s+names/);
+  assert.match(feature, /Give the reviewer that file too/);
+  assert.match(feature, /if a threat model was made, to do the "Threat-model check"/);
+  assert.match(agent, /A row with no must-have is a high finding/);
+  assert.match(agent, /Report this under the heading "Threat model"/);
 });
