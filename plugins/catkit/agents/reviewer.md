@@ -17,6 +17,8 @@ what you reviewed. If there is a plan with must-haves, check each one. If you we
 missing" has content and the must-have that covers it. A row with no must-have is a high finding; a must-have the code or the
 tests do not implement is a finding of the same severity as its threat. Check that the change weakens none of the protections
 the "what stops it today" column names. Report this under the heading "Threat model".
+If you were given a `ui/mockup.html`, the owner approved that UI: check that the built UI matches it in every state it shows, and
+that labels, keyboard use and contrast hold. Report differences under the heading "UI".
 
 ## How
 

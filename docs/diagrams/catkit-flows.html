@@ -87,6 +87,7 @@
     <div class="step main"><b>Plan mode: read and plan</b><small>reads the code, any saved brief and threat model; read-only</small></div><div class="arrow">→</div>
     <div class="step main"><b>Risk check</b><small>stored data, permissions, sign-in, secrets, uploads, money, deploys, new package</small></div><div class="arrow">→</div>
     <div class="step you"><b>You approve the plan</b><small>the stop of a quick run; a declined threat model is written into it</small></div><div class="arrow">→</div>
+    <div class="step you"><b>UI preview, if the change has UI</b><small>a mockup (an artifact if possible) with fake data; you suggest changes until you say it is done</small></div><div class="arrow">→</div>
     <div class="step main"><b>Branch and build</b><small>types and lint after each step</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Tester</b><small>Sonnet</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Reviewer</b><small>Sonnet; Opus in full</small></div><div class="arrow">→</div>
@@ -113,7 +114,8 @@
     <div class="step helper"><b>Architect (Opus)</b><small>plan: must-haves, risks, steps, tests, branch name</small></div><div class="arrow">→</div>
     <div class="step main"><b>Threat model, always</b><small>over the brief and the plan: real routes, data and messages; new entry points listed</small></div><div class="arrow">→</div>
     <div class="step main"><b>Plan revised</b><small>each "what is missing" row becomes a must-have with a test; the plan names threat-model.md</small></div><div class="arrow">→</div>
-    <div class="step you"><b>STOP 1: approve plan and threat model</b><small>edge cases shown so you can correct them</small></div>
+    <div class="step you"><b>STOP 1: approve plan and threat model</b><small>edge cases shown so you can correct them</small></div><div class="arrow">→</div>
+    <div class="step you"><b>UI preview, if the change has UI</b><small>mockup, your suggestions, until you say it is done</small></div>
   </div>
   <div class="flow">
     <div class="step main"><b>Branch</b><small>from the default branch</small></div><div class="arrow">→</div>
@@ -134,6 +136,7 @@
   <div class="flow">
     <div class="step main"><b>Plan mode: find the cause</b><small>reproduce, narrow down with evidence; changes no file</small></div><div class="arrow">→</div>
     <div class="step you"><b>You approve</b><small>the cause, the evidence and the planned fix</small></div><div class="arrow">→</div>
+    <div class="step you"><b>UI preview, if the fix changes what is shown</b><small>a mockup (an artifact if possible) with fake data; you suggest changes until you say it is done</small></div><div class="arrow">→</div>
     <div class="step script"><b>Pick the branch</b><small>join a recent fix branch only for the same cause</small></div><div class="arrow">→</div>
     <div class="step main"><b>Failing test first</b><small>shown failing for that cause</small></div><div class="arrow">→</div>
     <div class="step main"><b>Fix the cause</b><small>and anything broken nearby; never hide the symptom</small></div><div class="arrow">→</div>

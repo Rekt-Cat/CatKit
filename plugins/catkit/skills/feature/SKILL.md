@@ -46,6 +46,32 @@ deployment, a new package, a design change, or a folder listed in the `risk-path
 touches, not from the words of the request. In `full` the threat model always runs, after the plan. In quick, when the owner
 declines full for a risky change, and in fix for the causes listed under `fix`, ask whether to run one ("Asking for a threat model").
 
+## UI preview (when the change has UI)
+
+A change has UI when it changes what a person sees or does on a screen: a page, component, layout, style, text, form, dialog,
+menu, or any of their states (empty, loading, error, too long, not allowed). Judge it from the approved plan. A change with no
+UI gets no preview.
+
+**When:** in quick, full and fix, after the plan is approved (plan mode is over) and **before the branch and the build**. In
+fix, when the fix changes what is shown.
+
+1. **Build a static preview** of the planned UI: plain HTML and CSS with fake data (example names; no secrets, no real
+   people), in the look of the project: read its components, styles and tokens first and reuse its colours, spacing and
+   wording. Show every state from the plan's edge cases. It is a picture to react to, not code to ship.
+2. **Show it.** Always save the page as `.catkit/runs/<short-name>/ui/mockup.html`. If the artifact tools are available (load
+   them with ToolSearch, and read the artifact guide for designs before writing the page), publish the same page as an
+   artifact, which starts private to the owner, and give the owner the link; say once that the preview is stored in their
+   artifacts. Otherwise give the file path and ask the owner to open it in a browser. In a non-interactive run, skip the
+   preview and say so.
+3. **Take suggestions.** Ask what to change, revise, and show it again (a new version of the artifact; update the file). As
+   many rounds as the owner wants. Do not start building while the owner is still changing it.
+4. **When the owner says the UI is done,** write what was agreed into `brief.md` under "UI" (what is shown in each state and
+   what changed since the first version). If the UI changed the plan (a new field, message or state), update the plan and say
+   what changed. Then continue with the branch and the build, and build the UI to match the approved preview; a difference
+   must be asked about first.
+5. **Review:** give the reviewer `ui/mockup.html`; it checks that the built UI matches it in each state, and for labels,
+   keyboard use and contrast.
+
 ## Threat-model check
 
 Whenever a threat model exists for the run (always in full; in quick or fix when one was saved or made), give the reviewer
@@ -89,7 +115,7 @@ go on anyway.
    Make it as long as the change needs: a small change gets a short plan, but never by leaving out a part. No padding.
 2. **Risk check,** before writing code: is the change risky or big? If it is, follow "Offering full". If not, present the plan
    with `ExitPlanMode`; the owner's approval is the stop, and the quick plan has no other. Check again as soon as building, testing or review shows something risky or bigger than planned.
-3. **Branch and build** as in full steps 3 and 4. If the plan turns out wrong, correct it in `brief.md`, say so and check the
+3. **UI preview** if the change has UI (see "UI preview"), then **branch and build** as in full steps 3 and 4. If the plan turns out wrong, correct it in `brief.md`, say so and check the
    risk again.
 4. **Test and review** as in full steps 5 and 6, with fix rounds until no critical or high finding remains. If a round fixes nothing new, stop and report.
 5. **Documents** only if affected, then the gate and STOP 2 as in full steps 9 and 10.
@@ -137,7 +163,7 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
    wants. If rejected, mark the plan rejected and end. The summary includes the edge cases and what each should do, so the
    owner can correct the expected behaviour. Weaknesses that stay unfixed go only in the ignored `.catkit/` folder or a
    `*.local.md` file, never a tracked document.
-3. **Branch.** The tree must be clean apart from the plan; if not, ask (never stash, reset or clean on your own). Then
+3. **Branch,** after the UI preview if the change has UI (see "UI preview"). The tree must be clean apart from the plan; if not, ask (never stash, reset or clean on your own). Then
    `git fetch origin --prune` and `git switch --no-track -c <branch> origin/<default-branch>` (without a remote, branch from
    the local default branch).
 4. **Build** in the plan's small steps, running `types` and `lint` after each. If the plan turns out wrong, stop and go back to
@@ -145,7 +171,7 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
    and report. Save `impl-notes.md`, noting any edge case found while building (ask when its behaviour is a decision).
 5. **Test.** `catkit:tester` with the plan and notes. Save `test-report.md`. If a needed service is down, stop and say what to
    start.
-6. **Review.** `catkit:reviewer` with the plan, notes, test report and `threat-model.md`: it checks each must-have and the
+6. **Review.** `catkit:reviewer` with the plan, notes, test report, `threat-model.md` and, if there is one, `ui/mockup.html`: it checks each must-have and the
    quality checklist, and does the threat-model check below. Save `review-report.md`.
 7. **Fix loop,** repeat until none remain (if a round fixes nothing new, stop and report): fix critical and high findings, have the tester rerun and the reviewer recheck only what
    changed. List the rest for the owner. If something critical remains, stop.
@@ -172,7 +198,7 @@ and reads the code again.
    whether to run a threat model of the fix (see "Asking for a threat model"; a fix can open a new way around a rule).
    Then call `ExitPlanMode` with the cause, the evidence and the planned fix: **the owner approves, changes or stops.** After
    the approval, save `brief.md`.
-3. **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the
+3. **UI preview** first, if the fix changes what is shown (see "UI preview"). **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the
    limits, has the same scope **and** the same root cause or touches the same code; otherwise create `fix/<root-cause-name>`.
    When in doubt, create. Never reuse a merged branch. Show the choice and the reason.
 4. **Failing test,** before the fix: show it failing because of that cause. Add a test for each edge case that applies to the
@@ -189,7 +215,7 @@ and reads the code again.
    tests and the whole suite passing. A failed attempt is one after which the test or the suite still fails. After 2 failed
    attempts, call `catkit:debugger` with what was learned; after 2 failed attempts of its own, call it again with model
    `opus`; after 2 more, stop and report.
-7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save `review-report.md`. When the cause involves security, data,
+7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff, the test output and, if there is one, `ui/mockup.html`; save `review-report.md`. When the cause involves security, data,
    permissions, money or deployment, ask it to check that the fix opens no new way around the rule, and, if a threat model was made, to do the "Threat-model check". Fix
    critical and high findings, and any finding that step 6 makes part of this fix, once. For each, first add a test that
    fails where a test can show it, then make it pass and run the whole suite.

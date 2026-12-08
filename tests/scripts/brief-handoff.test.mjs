@@ -99,7 +99,7 @@ test("the plan names the threat model file and the row each must-have comes from
 
 test("the reviewer gets the threat model and checks every row, and flags a row with no must-have as high", () => {
   const agent = read("plugins/catkit/agents/reviewer.md");
-  assert.match(feature, /`catkit:reviewer` with the plan, notes, test report and `threat-model\.md`/);
+  assert.match(feature, /`catkit:reviewer` with the plan, notes, test report, `threat-model\.md` and, if there is one, `ui\/mockup\.html`/);
   assert.match(feature, /## Threat-model check/);
   assert.match(feature, /a row with no must-have is a high finding/);
   assert.match(feature, /weakens none of the protections the "what stops it today" column\s+names/);
@@ -119,4 +119,32 @@ test("quick and fix ask for a threat model as a yes or no, and a no is written i
   assert.match(feature, /Do not ask again for the same reason\. Then ask for a threat model as described above/);
   const refactor = feature.slice(feature.indexOf("## refactor"));
   assert.doesNotMatch(refactor, /threat|UI preview/i);
+});
+
+test("a change with UI gets a preview after the plan is approved and before the branch, in quick, full and fix", () => {
+  assert.match(feature, /## UI preview \(when the change has UI\)/);
+  assert.match(feature, /in quick, full and fix, after the plan is approved \(plan mode is over\) and \*\*before the branch and the build\*\*/);
+  assert.match(feature, /3\. \*\*UI preview\*\* if the change has UI .*then \*\*branch and build\*\*/);
+  assert.match(feature, /3\. \*\*Branch,\*\* after the UI preview if the change has UI/);
+  assert.match(feature, /3\. \*\*UI preview\*\* first, if the fix changes what is shown/);
+});
+
+test("the preview uses fake data, is saved as a file, becomes a private artifact when possible and loops until the owner says it is done", () => {
+  assert.match(feature, /plain HTML and CSS with fake data/);
+  assert.match(feature, /no secrets, no real\s+people/);
+  assert.match(feature, /\.catkit\/runs\/<short-name>\/ui\/mockup\.html/);
+  assert.match(feature, /publish the same page as an\s+artifact, which starts private to the owner/);
+  assert.match(feature, /Otherwise give the file path and ask the owner to open it in a browser/);
+  assert.match(feature, /In a non-interactive run, skip the\s+preview and say so/);
+  assert.match(feature, /As\s+many rounds as the owner wants\. Do not start building while the owner is still changing it/);
+  assert.match(feature, /When the owner says the UI is done/);
+  assert.match(feature, /build the UI to match the approved preview; a difference\s+must be asked about first/);
+});
+
+test("the reviewer is given the mockup and checks the built UI against it", () => {
+  const agent = read("plugins/catkit/agents/reviewer.md");
+  assert.match(feature, /`ui\/mockup\.html`; it checks that the built UI matches it in each state/);
+  assert.match(feature, /7\. \*\*Review:\*\* .*, if there is one, `ui\/mockup\.html`/);
+  assert.match(agent, /If you were given a `ui\/mockup\.html`, the owner approved that UI/);
+  assert.match(agent, /Report differences under the heading "UI"/);
 });
