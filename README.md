@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.13.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.14.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -79,7 +79,7 @@ First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/c
 | **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
 | **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
 | **Ending the day** | `/catkit:close-session` |
-| **Keeping CatKit current** | weekly: `/catkit:kit-check freshness`; for new models or features: `/catkit:whats-new` |
+| **Keeping CatKit current** | `/catkit:version` for your version and the latest; weekly `/catkit:kit-check freshness`; for new models or features `/catkit:whats-new` |
 
 For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain chat, then `/catkit:commit`.
 
@@ -133,7 +133,7 @@ Wait for the checks, then merge.
 
 <!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->
 <details>
-<summary><strong>All commands (20)</strong> and helpers (7)</summary>
+<summary><strong>All commands (21)</strong> and helpers (7)</summary>
 
 | Command | What it does | Starts when |
 | --- | --- | --- |
@@ -154,6 +154,7 @@ Wait for the checks, then merge.
 | `/catkit:setup-project [web\|python\|unity\|android]` | Adds the kit's project files (CLAUDE.md, Git hooks, secret scan, CI, docs) to a new or existing project, showing the plan first and never overwriting a file. | you type it |
 | `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes. | you type it |
 | `/catkit:threat-model <feature, service or saved brief name>` | Writes a plain-words threat model for a new feature or outside service, from the sharpened brief if there is one. | you type it |
+| `/catkit:version [offline]` | Shows which CatKit version is installed, whether GitHub has a newer one, and what the newer versions changed. | you type it |
 | `/catkit:vet-extension <repository or folder>` | Reads every file of an outside skill, plugin, hook or server before anything runs, and recommends adopt, adopt selectively or skip. | you type it |
 | `/catkit:what-we-used [what was added]` | Updates the project's list of tools and libraries with real installed versions. Use after something new was installed or introduced. | you, or Claude when it fits |
 | `/catkit:whats-new [topic]` | Checks what changed in Claude Code, its models and its token-saving features since the kit's notes were last verified, and proposes the kit changes that follow. | you type it |

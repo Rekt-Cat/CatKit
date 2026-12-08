@@ -3,6 +3,11 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.14.0
+
+- Added: `/catkit:version` shows the installed CatKit version, looks up the latest on GitHub (two public files; nothing about
+  you or your project is sent) and lists what the newer versions changed and how to update. `offline` skips the lookup.
+
 ## 0.13.0
 
 - Changed: `/catkit:feature full` always makes a threat model, after the architect's plan and over the brief and the plan together
