@@ -43,8 +43,8 @@ write their reports to files and write the application code yourself.
 
 A change is risky or big when it involves any of: stored data, permissions, sign-in, secrets, uploads, retries, money,
 deployment, a new package, a design change, or a folder listed in the `risk-paths` fact. Judge it from the code the change
-touches, not from the words of the request. If it is risky and no saved threat model exists, offer `/catkit:threat-model` once;
-never require it.
+touches, not from the words of the request. In `full` the threat model always runs, after the plan. In quick, if it is risky and no
+saved threat model exists, the offer to go full covers it; never require it.
 
 ## Models
 
@@ -87,7 +87,7 @@ go on anyway.
 
 ### Offering full
 
-Stop, say what is risky or big and why, say that full adds the architect, an Opus reviewer and a plan to approve and uses much
+Stop, say what is risky or big and why, say that full adds the architect, a threat model, an Opus reviewer and a plan to approve and uses much
 more of the owner's usage, and **ask whether to go full.** Never switch without a yes.
 
 - **Yes:** call `catkit:architect` with `brief.md`; it reads the quick plan and expands it. Continue as full from step 2,
@@ -98,11 +98,21 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
 ## full
 
 1. **Brief,** in plan mode. With a saved brief, use it and ask only what it leaves open. Otherwise follow the intake of the `sharpen` skill: look first, ask only what is missing, then confirm. Hold `brief.md` as text, adding the requirements that come from a saved threat model; it is saved at approval.
-2. **Plan.** Call `catkit:architect` with the brief and the paths of the sections that apply in
+2. **Plan and threat model.** (a) **Plan:** call `catkit:architect` with the brief and the paths of the sections that apply in
    `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` (for a big, risky or vague design, offer `/catkit:grill` first). Tell it to return the plan document as text (must-haves, risks, steps, tests and a
-   `Branch:` line), not to write it. Call `ExitPlanMode` with the plan and a short summary: **STOP 1, the owner approves, changes or stops.** After the approval, save `brief.md` and the plan. As many rounds of
-   changes as the owner wants. If rejected, mark the plan rejected and end. The summary at STOP 1 includes the edge cases and what each should
-   do, so the owner can correct the expected behaviour.
+   `Branch:` line), not to write it.
+   (b) **Threat model, always in full, over the brief and the plan:** fill `${CLAUDE_PLUGIN_ROOT}/templates/audit/THREAT-MODEL.md`
+   yourself, reading the code the plan touches. The plan is the design, so use its real routes, data, messages and who may
+   call what; the brief says what is protected. Start from a saved threat model if there is one and update it. List every
+   entry point the plan adds that the brief did not name.
+   (c) **Revise the plan:** each row under "what is missing" becomes a numbered must-have with a step and a test. If a row
+   changes the design, call `catkit:architect` again with the threat model and the plan, again as text.
+   (d) Call `ExitPlanMode` with the revised plan, the threat model's table and a short summary: **STOP 1, the owner approves,
+   changes or stops both.** After the approval, save `brief.md`, the plan and `threat-model.md` in the run folder, and
+   also as `.catkit/briefs/<name>.threat-model.md` when the task was a saved brief. As many rounds of changes as the owner
+   wants. If rejected, mark the plan rejected and end. The summary includes the edge cases and what each should do, so the
+   owner can correct the expected behaviour. Weaknesses that stay unfixed go only in the ignored `.catkit/` folder or a
+   `*.local.md` file, never a tracked document.
 3. **Branch.** The tree must be clean apart from the plan; if not, ask (never stash, reset or clean on your own). Then
    `git fetch origin --prune` and `git switch --no-track -c <branch> origin/<default-branch>` (without a remote, branch from
    the local default branch).
@@ -134,6 +144,8 @@ and reads the code again.
    call `catkit:debugger` with what you tried, for the cause only: it changes no tracked file and returns the cause, the
    evidence and the failing test to add. If it cannot show the cause either, call it once more with model `opus` and
    everything learned. If that fails too, stop: say what was ruled out and what you need, and fix nothing on a guess.
+   If the bug kind is security, or the cause is in data, permissions, money or deployment, say so in the plan and offer
+   `/catkit:threat-model` of the fix, once (a fix can open a new way around a rule); never require it.
    Then call `ExitPlanMode` with the cause, the evidence and the planned fix: **the owner approves, changes or stops.** After
    the approval, save `brief.md`.
 3. **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the
@@ -153,7 +165,8 @@ and reads the code again.
    tests and the whole suite passing. A failed attempt is one after which the test or the suite still fails. After 2 failed
    attempts, call `catkit:debugger` with what was learned; after 2 failed attempts of its own, call it again with model
    `opus`; after 2 more, stop and report.
-7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save `review-report.md`. Fix
+7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save `review-report.md`. When the cause involves security, data,
+   permissions, money or deployment, ask it to check that the fix opens no new way around the rule. Fix
    critical and high findings, and any finding that step 6 makes part of this fix, once. For each, first add a test that
    fails where a test can show it, then make it pass and run the whole suite.
 8. **Recheck:** after fixing a critical or high finding, however small the change, call the reviewer once more for what

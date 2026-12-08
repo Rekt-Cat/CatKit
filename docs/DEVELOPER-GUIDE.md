@@ -114,9 +114,9 @@ going full.
 **"I'm changing sign-in, payments, uploads or stored data."**
 
 1. `/catkit:grill <your design>` to settle the decisions.
-2. `/catkit:sharpen <idea>`, then `/catkit:threat-model <name>` on the saved brief to see who could misuse it. It saves its
-   result next to the brief.
-3. `/catkit:feature full <name>`: it reads both, and turns each "what is missing" row into a requirement. Read the plan and its edge cases carefully before you approve.
+2. `/catkit:sharpen <idea>`, to save the brief.
+3. `/catkit:feature full <name>`: it makes the plan, then a threat model of the plan (who could misuse it, what stops them,
+   what is missing), turns each "what is missing" row into a requirement and asks you to approve both. Read the plan and its edge cases carefully before you approve.
 4. `/catkit:risk-check` on the finished change.
 
 **"Something is broken."**
