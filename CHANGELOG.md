@@ -12,6 +12,9 @@ entry here (`scripts/check-kit.mjs` checks that they match). Read the entry befo
   includes it; refactor never runs it.
 - Added: `/catkit:feature fix` offers a threat model of the fix, once, when the bug is a security one or lies in data,
   permissions, money or deployment; the reviewer then checks that the fix opens no new way around the rule.
+- Added: the plan carries a `Threat model:` line with the file's path, and each must-have made from a threat row says which row.
+  The reviewer is given `threat-model.md` and checks that every "what is missing" row has a must-have (a row without one is a
+  high finding), that the code and tests implement it, and that no protection named under "what stops it today" is weakened.
 - Changed: `/catkit:threat-model` also reads the plan of a run folder when there is one.
 - Fixed: `docs/SKILLS.md` still said grill asks at most 3 rounds of 7.
 

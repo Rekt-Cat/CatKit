@@ -91,3 +91,20 @@ test("threat-model reads the plan of a run folder when there is one", () => {
   assert.match(threat, /\.catkit\/runs\/<name>\/` holds a plan/);
   assert.match(threat, /the plan is the design/);
 });
+
+test("the plan names the threat model file and the row each must-have comes from", () => {
+  assert.match(feature, /says which\s+row it comes from \("from threat row 3"\)/);
+  assert.match(feature, /The plan gets a `Threat model:` line with the path of `threat-model\.md`/);
+});
+
+test("the reviewer gets the threat model and checks every row, and flags a row with no must-have as high", () => {
+  const agent = read("plugins/catkit/agents/reviewer.md");
+  assert.match(feature, /`catkit:reviewer` with the plan, notes, test report and `threat-model\.md`/);
+  assert.match(feature, /## Threat-model check/);
+  assert.match(feature, /a row with no must-have is a high finding/);
+  assert.match(feature, /weakens none of the protections the "what stops it today" column\s+names/);
+  assert.match(feature, /Give the reviewer that file too/);
+  assert.match(feature, /if a threat model was made, to do the "Threat-model check"/);
+  assert.match(agent, /A row with no must-have is a high finding/);
+  assert.match(agent, /Report this under the heading "Threat model"/);
+});

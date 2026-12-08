@@ -27,7 +27,7 @@ write their reports to files and write the application code yourself.
 - **A saved brief.** If the task is the name of a file in `.catkit/briefs/` (saved by `/catkit:sharpen`), or the owner says to use
   one, read `.catkit/briefs/<name>.md` as the owner's request. If `.catkit/briefs/<name>.threat-model.md` exists (saved by
   `/catkit:threat-model`), each row under "what is missing" becomes a numbered requirement in `brief.md` with a test, and the
-  summary the owner sees says which rows you used. Say which files you read; never guess a name.
+  summary the owner sees says which rows you used. Give the reviewer that file too (see "Threat-model check"). Say which files you read; never guess a name.
 - **Plan mode.** In `quick`, `full` and `fix`, the planning is done in Claude Code's plan mode, so nothing can change while you
   read and think. Load the tools with ToolSearch if they are deferred, call `EnterPlanMode` before you read for the plan, and
   when the plan is ready call `ExitPlanMode` with the whole plan as its text. The owner's approval there is the stop. Until
@@ -45,6 +45,15 @@ A change is risky or big when it involves any of: stored data, permissions, sign
 deployment, a new package, a design change, or a folder listed in the `risk-paths` fact. Judge it from the code the change
 touches, not from the words of the request. In `full` the threat model always runs, after the plan. In quick, if it is risky and no
 saved threat model exists, the offer to go full covers it; never require it.
+
+## Threat-model check
+
+Whenever a threat model exists for the run (always in full; in quick or fix when one was saved or made), give the reviewer
+`threat-model.md` with its other files and ask it to: (1) list every row whose "what is missing" has content and say which
+must-have of the plan covers it; **a row with no must-have is a high finding**, because the plan failed to turn the threat
+into work; (2) check in the code and the tests that each such must-have is implemented and tested, a gap being a finding of
+the same severity as the threat; (3) check that the change weakens none of the protections the "what stops it today" column
+names.
 
 ## Models
 
@@ -105,7 +114,8 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
    yourself, reading the code the plan touches. The plan is the design, so use its real routes, data, messages and who may
    call what; the brief says what is protected. Start from a saved threat model if there is one and update it. List every
    entry point the plan adds that the brief did not name.
-   (c) **Revise the plan:** each row under "what is missing" becomes a numbered must-have with a step and a test. If a row
+   (c) **Revise the plan:** each row under "what is missing" becomes a numbered must-have with a step and a test, and says which
+   row it comes from ("from threat row 3"). The plan gets a `Threat model:` line with the path of `threat-model.md`. If a row
    changes the design, call `catkit:architect` again with the threat model and the plan, again as text.
    (d) Call `ExitPlanMode` with the revised plan, the threat model's table and a short summary: **STOP 1, the owner approves,
    changes or stops both.** After the approval, save `brief.md`, the plan and `threat-model.md` in the run folder, and
@@ -121,8 +131,8 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
    and report. Save `impl-notes.md`, noting any edge case found while building (ask when its behaviour is a decision).
 5. **Test.** `catkit:tester` with the plan and notes. Save `test-report.md`. If a needed service is down, stop and say what to
    start.
-6. **Review.** `catkit:reviewer` with the plan, notes and test report: it checks each must-have and the quality checklist.
-   Save `review-report.md`.
+6. **Review.** `catkit:reviewer` with the plan, notes, test report and `threat-model.md`: it checks each must-have and the
+   quality checklist, and does the threat-model check below. Save `review-report.md`.
 7. **Fix loop,** repeat until none remain (if a round fixes nothing new, stop and report): fix critical and high findings, have the tester rerun and the reviewer recheck only what
    changed. List the rest for the owner. If something critical remains, stop.
 8. **Documents.** `catkit:docs-keeper` updates what the project requires (skip if nothing needs it and say so).
@@ -166,7 +176,7 @@ and reads the code again.
    attempts, call `catkit:debugger` with what was learned; after 2 failed attempts of its own, call it again with model
    `opus`; after 2 more, stop and report.
 7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff and the test output; save `review-report.md`. When the cause involves security, data,
-   permissions, money or deployment, ask it to check that the fix opens no new way around the rule. Fix
+   permissions, money or deployment, ask it to check that the fix opens no new way around the rule, and, if a threat model was made, to do the "Threat-model check". Fix
    critical and high findings, and any finding that step 6 makes part of this fix, once. For each, first add a test that
    fails where a test can show it, then make it pass and run the whole suite.
 8. **Recheck:** after fixing a critical or high finding, however small the change, call the reviewer once more for what
