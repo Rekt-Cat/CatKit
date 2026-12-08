@@ -3,6 +3,12 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.15.0
+
+- Changed: quick (when you decline full for a risky change) and fix (for a security, data, permissions, money or deployment
+  cause) now **ask** whether to run a threat model, yes or no, instead of offering it. A yes models the plan; a no is written
+  into the plan as `Threat model: declined by the owner`, so approving the plan approves the decision.
+
 ## 0.14.0
 
 - Added: `/catkit:version` shows the installed CatKit version, looks up the latest on GitHub (two public files; nothing about

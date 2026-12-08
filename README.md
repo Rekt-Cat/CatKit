@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.14.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.15.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **No real project has used it for real work yet**, so no results are claimed here.
 
 ## What it does for you
@@ -89,9 +89,9 @@ For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain c
 
 | Variant | What is different | Reviewer |
 | :------ | :---------------- | :------- |
-| **Quick** (the default) | The main chat plans in plan mode, you approve, then it builds. If the change is risky or big, it **asks** whether to go full | Sonnet |
+| **Quick** (the default) | The main chat plans in plan mode, you approve, then it builds. If the change is risky or big, it **asks** whether to go full, and then whether to run a threat model | Sonnet |
 | **Full** | An architect plans, a threat model checks the plan, and **you approve both** before any code; the reviewer checks every threat is handled | Opus |
-| **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it; offers a threat model for a security or data bug | Sonnet, Opus if risky |
+| **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it; **asks** whether to run a threat model for a security or data bug | Sonnet, Opus if risky |
 | **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
 
 _Risky_ means [stored data, permissions, sign-in, secrets, uploads, money, deployment and the like](docs/SKILLS.md#which-runs-count-as-risky).

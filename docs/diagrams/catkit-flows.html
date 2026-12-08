@@ -86,7 +86,7 @@
   <div class="flow">
     <div class="step main"><b>Plan mode: read and plan</b><small>reads the code, any saved brief and threat model; read-only</small></div><div class="arrow">→</div>
     <div class="step main"><b>Risk check</b><small>stored data, permissions, sign-in, secrets, uploads, money, deploys, new package</small></div><div class="arrow">→</div>
-    <div class="step you"><b>You approve the plan</b><small>the one stop of a quick run</small></div><div class="arrow">→</div>
+    <div class="step you"><b>You approve the plan</b><small>the stop of a quick run; a declined threat model is written into it</small></div><div class="arrow">→</div>
     <div class="step main"><b>Branch and build</b><small>types and lint after each step</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Tester</b><small>Sonnet</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Reviewer</b><small>Sonnet; Opus in full</small></div><div class="arrow">→</div>
@@ -100,7 +100,7 @@
     <div class="flow">
       <div class="step you"><b>"Go full?"</b><small>asked; never switched without a yes</small></div><div class="arrow">→</div>
       <div class="step main"><b>Yes: continue as full (part 3)</b></div>
-      <div class="step main"><b>No: continue quick</b><small>not asked again for the same reason</small></div>
+      <div class="step you"><b>No: continue quick, then asked "run a threat model, yes or no?"</b><small>a yes models the plan; a no is written into the plan you approve</small></div>
     </div>
   </div>
   <div class="note">For a few lines with no risk, plain chat is cheaper; then <span class="cmd">/catkit:commit</span>.</div>
@@ -148,7 +148,7 @@
       <div class="step helper"><b>Again on Opus</b><small>if it still cannot show it</small></div><div class="arrow">→</div>
       <div class="step you"><b>Stop and report</b><small>what was ruled out; nothing fixed on a guess</small></div>
     </div>
-    <p>If the bug is a security one, or lies in data, permissions, money or deployment, the plan offers a threat model of the fix, and the reviewer checks that the fix opens no new way around the rule.</p>
+    <p>If the bug is a security one, or lies in data, permissions, money or deployment, you are asked "run a threat model of the fix, yes or no?" (a no is written into the plan you approve), and the reviewer checks that the fix opens no new way around the rule.</p>
     <p>If the fix itself fails twice, the debugger is called with what was learned; after two more failed attempts on Opus, it stops and reports.</p>
   </div>
 

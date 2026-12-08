@@ -83,7 +83,7 @@ Run files go in `.catkit/runs/`, which Git ignores.
 ## Which runs count as risky
 
 Stored data, permissions, sign-in, secrets, uploads, retries, money, deployment, a new package, a design change, or a folder
-in `risk-paths`. Quick, full and fix make their plan in Claude Code's plan mode (read-only) and you approve it there; where plan mode is not possible, for example in a non-interactive run, they plan without it and keep their written stops. Quick checks this before writing code and again if something bigger appears. If you say no to full, the run
+in `risk-paths`. Quick, full and fix make their plan in Claude Code's plan mode (read-only) and you approve it there; where plan mode is not possible, for example in a non-interactive run, they plan without it and keep their written stops. Quick (when you decline full for a risky change) and fix (for a security, data, permissions, money or deployment cause) **ask** whether to run a threat model, yes or no; a no is written into the plan you approve. Quick checks this before writing code and again if something bigger appears. If you say no to full, the run
 continues as it was, with the Sonnet reviewer. In `fix` and `refactor` the reviewer moves to Opus for these areas. The check is
 the model's judgement; no program enforces it.
 

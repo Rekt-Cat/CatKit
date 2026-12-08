@@ -43,8 +43,8 @@ write their reports to files and write the application code yourself.
 
 A change is risky or big when it involves any of: stored data, permissions, sign-in, secrets, uploads, retries, money,
 deployment, a new package, a design change, or a folder listed in the `risk-paths` fact. Judge it from the code the change
-touches, not from the words of the request. In `full` the threat model always runs, after the plan. In quick, if it is risky and no
-saved threat model exists, the offer to go full covers it; never require it.
+touches, not from the words of the request. In `full` the threat model always runs, after the plan. In quick, when the owner
+declines full for a risky change, and in fix for the causes listed under `fix`, ask whether to run one ("Asking for a threat model").
 
 ## Threat-model check
 
@@ -94,6 +94,20 @@ go on anyway.
 4. **Test and review** as in full steps 5 and 6, with fix rounds until no critical or high finding remains. If a round fixes nothing new, stop and report.
 5. **Documents** only if affected, then the gate and STOP 2 as in full steps 9 and 10.
 
+### Asking for a threat model
+
+In **quick** (when the risk check says risky and the owner declined full; going full includes the threat model) and in **fix**
+(when the bug kind is security or the cause is in data, permissions, money or deployment), ask the owner with the question
+tool, before `ExitPlanMode`: **run a threat model of this plan, yes or no?** The recommended answer, yes, is listed first. It is an
+ask, not a hint: do not skip it when it applies, and do not run it without the answer. Ask once per change.
+
+- **Yes:** do what full does in steps 2(b) and 2(c) on this plan: fill `${CLAUDE_PLUGIN_ROOT}/templates/audit/THREAT-MODEL.md`
+  over the plan, turn each "what is missing" row into a numbered must-have with a step and a test that names its row, add a
+  `Threat model:` line with the path of `threat-model.md`, and show the table with the plan at the approval.
+- **No:** write `Threat model: declined by the owner` (and the reason, if given) in the plan, and show that line in the plan
+  at the approval, so approving the plan also approves the decision. Do not ask again for the same change.
+- **Nobody can answer** (a non-interactive run): do not run it; write `Threat model: not asked (non-interactive run)`.
+
 ### Offering full
 
 Stop, say what is risky or big and why, say that full adds the architect, a threat model, an Opus reviewer and a plan to approve and uses much
@@ -102,7 +116,7 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
 - **Yes:** call `catkit:architect` with `brief.md`; it reads the quick plan and expands it. Continue as full from step 2,
   including STOP 1. If a branch or code already exists, tell the architect and keep both.
 - **No:** nothing changes. Continue quick, with the reviewer's model as before; do not move any helper to a stronger model.
-  Do not ask again for the same reason.
+  Do not ask again for the same reason. Then ask for a threat model as described above.
 
 ## full
 
@@ -154,8 +168,8 @@ and reads the code again.
    call `catkit:debugger` with what you tried, for the cause only: it changes no tracked file and returns the cause, the
    evidence and the failing test to add. If it cannot show the cause either, call it once more with model `opus` and
    everything learned. If that fails too, stop: say what was ruled out and what you need, and fix nothing on a guess.
-   If the bug kind is security, or the cause is in data, permissions, money or deployment, say so in the plan and offer
-   `/catkit:threat-model` of the fix, once (a fix can open a new way around a rule); never require it.
+   If the bug kind is security, or the cause is in data, permissions, money or deployment, say so in the plan and **ask the owner**
+   whether to run a threat model of the fix (see "Asking for a threat model"; a fix can open a new way around a rule).
    Then call `ExitPlanMode` with the cause, the evidence and the planned fix: **the owner approves, changes or stops.** After
    the approval, save `brief.md`.
 3. **Branch:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/pick-fix-branch.mjs"`. Join a listed branch only if it is within the

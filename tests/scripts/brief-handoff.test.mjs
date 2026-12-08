@@ -37,8 +37,8 @@ test("quick and full start from the saved brief instead of asking again", () => 
   assert.match(feature, /With a saved brief, use it and ask only what it leaves open/);
 });
 
-test("a risky change without a threat model gets one offer, never a requirement", () => {
-  assert.match(feature, /In quick, if it is risky and no saved threat model exists, the offer to go full covers it; never require it/);
+test("a risky change in quick is asked about a threat model once the owner declines full", () => {
+  assert.match(feature, /In quick, when the owner\s+declines full for a risky change, and in fix for the causes listed under `fix`, ask whether to run one/);
 });
 
 test("the outside security audit is mentioned, never installed or run by itself", () => {
@@ -78,7 +78,7 @@ test("full always threat-models the brief and the plan, revises the plan and ask
 
 test("fix offers a threat model for security, data, permissions, money or deployment, and the reviewer checks for a bypass", () => {
   assert.match(feature, /If the bug kind is security, or the cause is in data, permissions, money or deployment/);
-  assert.match(feature, /offer `\/catkit:threat-model` of the fix, once/);
+  assert.match(feature, /\*\*ask the owner\*\*\s+whether to run a threat model of the fix/);
   assert.match(feature, /opens no new way around the rule/);
 });
 
@@ -107,4 +107,16 @@ test("the reviewer gets the threat model and checks every row, and flags a row w
   assert.match(feature, /if a threat model was made, to do the "Threat-model check"/);
   assert.match(agent, /A row with no must-have is a high finding/);
   assert.match(agent, /Report this under the heading "Threat model"/);
+});
+
+test("quick and fix ask for a threat model as a yes or no, and a no is written into the plan the owner approves", () => {
+  assert.match(feature, /### Asking for a threat model/);
+  assert.match(feature, /\*\*run a threat model of this plan, yes or no\?\*\*/);
+  assert.match(feature, /It is an\s+ask, not a hint: do not skip it when it applies, and do not run it without the answer/);
+  assert.match(feature, /write `Threat model: declined by the owner`/);
+  assert.match(feature, /so approving the plan also approves the decision/);
+  assert.match(feature, /Threat model: not asked \(non-interactive run\)/);
+  assert.match(feature, /Do not ask again for the same reason\. Then ask for a threat model as described above/);
+  const refactor = feature.slice(feature.indexOf("## refactor"));
+  assert.doesNotMatch(refactor, /threat|UI preview/i);
 });
