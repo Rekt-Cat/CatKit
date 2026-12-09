@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMain } from "./lib/hook-io.mjs";
 
-const RAW = "https://raw.githubusercontent.com/Rekt-Cat/CatKit/main";
+export const RAW = "https://raw.githubusercontent.com/Rekt-Cat/CatKit/main";
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const TIMEOUT_MS = 8000;
 
@@ -35,11 +35,18 @@ export function entriesSince(changelog, installed) {
     .filter((entry) => SEMVER.test(entry.version) && compareVersions(entry.version, installed) > 0);
 }
 
-const defaultFetch = async (url) => {
+export const defaultFetch = async (url) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
   return response.text();
 };
+
+/** The latest version on GitHub's main branch; throws with a clear message when it cannot be read. */
+export async function latestVersion(fetchText = defaultFetch) {
+  const manifest = JSON.parse(await fetchText(`${RAW}/plugins/catkit/.claude-plugin/plugin.json`));
+  if (!SEMVER.test(manifest.version ?? "")) throw new Error(`the version found there is "${manifest.version}"`);
+  return manifest.version;
+}
 
 /** The text to show. fetchText is passed in so a test needs no network. */
 export async function report(pluginRoot, { offline = false, fetchText = defaultFetch } = {}) {
@@ -59,7 +66,7 @@ export async function report(pluginRoot, { offline = false, fetchText = defaultF
   else if (order > 0) lines.push(`GitHub's main branch has ${latest}, older than yours: this looks like a development copy.`);
   else {
     lines.push(`The latest on GitHub is ${latest}: you are behind.`);
-    lines.push("To update, in a terminal Claude Code session run:  /plugin marketplace update catkit  then update the plugin, then restart.");
+    lines.push("To update, run /catkit:update (or, in a terminal Claude Code session: /plugin marketplace update catkit, then update the plugin), then restart.");
     try {
       const entries = entriesSince(await fetchText(`${RAW}/CHANGELOG.md`), installed);
       for (const entry of entries) lines.push("", `## ${entry.version}`, entry.text);

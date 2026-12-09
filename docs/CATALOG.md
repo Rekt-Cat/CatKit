@@ -23,6 +23,7 @@ Everything the kit installs, made from the files themselves by `scripts/build-do
 | `/catkit:setup-project [web\|python\|unity\|android]` | Adds the kit's project files (CLAUDE.md, Git hooks, secret scan, CI, docs) to a new or existing project, showing the plan first and never overwriting a file. | you type it |
 | `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes. | you type it |
 | `/catkit:threat-model <feature, service or saved brief name>` | Writes a plain-words threat model for a new feature or outside service, from the sharpened brief if there is one. | you type it |
+| `/catkit:update` | Updates the installed CatKit plugin to the latest version after you agree, and says what changed and that a restart is needed. | you type it |
 | `/catkit:version [offline]` | Shows which CatKit version is installed, whether GitHub has a newer one, and what the newer versions changed. | you type it |
 | `/catkit:vet-extension <repository or folder>` | Reads every file of an outside skill, plugin, hook or server before anything runs, and recommends adopt, adopt selectively or skip. | you type it |
 | `/catkit:what-we-used [what was added]` | Updates the project's list of tools and libraries with real installed versions. Use after something new was installed or introduced. | you, or Claude when it fits |

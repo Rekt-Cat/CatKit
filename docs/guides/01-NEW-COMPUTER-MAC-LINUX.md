@@ -22,7 +22,7 @@ Inside Claude Code:
 /plugin install catkit@catkit
 ```
 
-Update later, after reading the [changelog](../../CHANGELOG.md), with `/plugin marketplace update catkit`.
+Update later, after reading the [changelog](../../CHANGELOG.md), with `/catkit:update` (it asks first), then restart.
 
 ## 3. Work on the kit itself (only if you change it)
 
