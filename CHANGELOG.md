@@ -3,6 +3,13 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.16.0
+
+- Added: `/catkit:update` checks the installed version against GitHub's, shows what the newer versions changed, asks yes or no,
+  and then runs `claude plugin marketplace update catkit` and `claude plugin update catkit@catkit`. It changes files in your
+  Claude plugin folder, never in a project, and says that a restart loads the new version. If the `claude` program is not on
+  the PATH, or a command fails, it stops and lists the commands to run in a terminal. `/catkit:version` now points to it.
+
 ## 0.15.0
 
 - Added: a change with UI gets a **UI preview** in quick, full and fix. After the plan is approved and before the build, the

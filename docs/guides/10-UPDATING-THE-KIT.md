@@ -2,8 +2,10 @@
 
 ## Using a new version
 
-1. Read the [changelog](../../CHANGELOG.md).
-2. `/plugin marketplace update catkit`, then restart Claude Code.
+1. `/catkit:version` shows what you have and whether GitHub has a newer version.
+2. `/catkit:update` shows what changed, asks, and then updates the plugin; restart Claude Code afterwards. By hand, in a
+   terminal: `claude plugin marketplace update catkit`, then `claude plugin update catkit@catkit`, then restart (the
+   `/plugin` forms do the same inside a terminal session). Read the [changelog](../../CHANGELOG.md) first if you like.
 3. In a project, `/catkit:kit-check` shows which copied files differ from the new templates; take over what you want.
    Files copied into a project never change by themselves.
 
