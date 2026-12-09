@@ -3,6 +3,18 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.15.0
+
+- Added: a change with UI gets a **UI preview** in quick, full and fix. After the plan is approved and before the build, the
+  main chat makes a static mockup (plain HTML and CSS, fake data, the project's look, every state from the plan's edge cases),
+  saves it as `.catkit/runs/<name>/ui/mockup.html`, publishes it as a private artifact when the artifact tools are available
+  (otherwise it gives the file path) and revises it with your suggestions, in as many rounds as you want. When you say the UI
+  is done, it is written into the plan, the build follows it, and the reviewer checks the built UI against the mockup. A
+  non-interactive run skips the preview.
+- Changed: quick (when you decline full for a risky change) and fix (for a security, data, permissions, money or deployment
+  cause) now **ask** whether to run a threat model, yes or no, instead of offering it. A yes models the plan; a no is written
+  into the plan as `Threat model: declined by the owner`, so approving the plan approves the decision.
+
 ## 0.14.0
 
 - Added: `/catkit:version` shows the installed CatKit version, looks up the latest on GitHub (two public files; nothing about
