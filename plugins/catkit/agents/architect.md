@@ -36,9 +36,13 @@ the simplest that handles the risks. Ask: "if this fails in production, what fai
 - **Decisions in dependency order,** and any that contradict the project's recorded decisions.
 - **Must-haves:** behaviours that must work, files that must exist, links that must be wired. The tester and reviewer check
   these one by one.
-- **Steps:** small, in order, each leaving the app working.
+- **Steps:** small, in order, each leaving the app working. No documentation step: documents are written after the review.
+- **Slices:** with more than one part that could work alone, or more than 15 changed files or 1,500 added lines expected,
+  group the steps into slices that are each built, reviewed and committed alone: what works after each, its files, must-haves
+  and tests.
 - **Edge cases:** go through `${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md` and give a table of the cases that apply: case,
   expected behaviour, test. Cases whose behaviour is the owner's decision go under the questions.
+- **Failure table:** as described in that file, for each connection or resource the change uses.
 - **Tests,** including the cases that must be refused.
 - **Branch:** `Branch: <name> (new | join, because …)` following the project's Git rules.
 - **Questions for the owner.** You cannot ask during your run, so list them.

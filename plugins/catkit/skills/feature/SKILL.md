@@ -81,6 +81,53 @@ into work; (2) check in the code and the tests that each such must-have is imple
 the same severity as the threat; (3) check that the change weakens none of the protections the "what stops it today" column
 names.
 
+## Slices (big changes)
+
+A change is sliced when it has more than one part that could work alone, or the plan expects more than 15 changed files or
+1,500 added lines. The plan then has a **Slices** list, in order: what works after each one, its files, its must-haves and its
+tests. Each slice leaves the app working. The owner approves the slices with the plan; a change that is not sliced says why
+in a line when it is near those sizes.
+
+Build one slice at a time: build, self-check, test, review with its fix rounds, gate, then give its `COMMIT_MSG` and **stop so
+the owner can commit** before the next slice starts on the same branch. The next review then sees only the new slice. If the
+owner wants to go on without committing, give the reviewer the list of what this slice changed. Tell the reviewer which
+must-haves belong to this slice. The UI preview and the threat model are made once, for the whole plan. The minor findings
+and the documents come once, after the last slice's review.
+
+## Self-check (before the first review)
+
+Do this yourself in every variant that writes code, for each slice, so the reviewer is not the first to look:
+
+1. Run the `types`, `lint` and `test` facts and `node "${CLAUDE_PLUGIN_ROOT}/scripts/quality-gate.mjs" --run`. **A gate that
+   ran no types, lint or tests is not a pass:** say so and ask for the commands. Fix the failures and the size warnings your
+   change causes.
+2. Read your own diff against the "Quality checklist" and the list under "How" in `${CLAUDE_PLUGIN_ROOT}/agents/reviewer.md`.
+3. For each row of the failure table, name the code that handles it and the test that proves it.
+
+Fix what you find and note it in `impl-notes.md`. It does not replace the review.
+
+## Review rounds
+
+The first review covers the whole change (or slice). A **recheck** is narrow: give the reviewer only the findings that were
+fixed and what changed for each, say that it is a recheck, and ask for critical and high problems that those fixes left or
+caused. Anything smaller it notices is listed in one line and starts no round. **After 2 rechecks,** if a critical or high
+finding remains, show what is left and **ask the owner** whether to run another round; in a non-interactive run, stop and
+report. If a round fixes nothing new, stop and report. Never hand over as done with a critical finding open.
+
+## Minor findings
+
+Keep every medium and low finding that was not fixed in `review-report.md`. After the last review and before the documents,
+show the list and **ask the owner: fix them all now in one batch, or leave them?**
+
+- **Now:** fix them, add a test where a test can show the problem, and run the self-check commands. No new review; say that no
+  reviewer has seen these changes. If one turns out not to be minor (it changes behaviour beyond the finding, or touches data,
+  permissions, secrets or money), stop and ask.
+- **Leave** (also the answer in a non-interactive run): write each, with its file, in the project's follow-ups file
+  (`docs/dev/FOLLOW-UPS.md`; ask before creating it). Security ones go only in a `*.local.md` file.
+
+While planning a later change, read the follow-ups file, list the open items for the files the plan changes and ask whether
+to include them.
+
 ## Models
 
 A `model-<helper>` fact (set with `/catkit:set-models`) always wins. Without one, pass:
@@ -108,6 +155,8 @@ go on anyway.
    - **Today:** how the code involved works now, with file paths and function names, and what will be reused.
    - **Changes,** file by file and in order: what changes, why, and any new or changed interface, data shape or message.
    - **Edge cases** that apply (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`): case, expected behaviour, test.
+   - **Failure table** for each connection or resource the change uses (see "Failure table" in that file).
+   - **Slices,** when the change is big (see "Slices"). Documents are not a build step.
    - **Tests,** including what must be refused, for a calculation the generated-input test from that file, and the commands
      that run them.
    - **Risks, assumptions and open questions.**
@@ -117,8 +166,8 @@ go on anyway.
    with `ExitPlanMode`; the owner's approval is the stop, and the quick plan has no other. Check again as soon as building, testing or review shows something risky or bigger than planned.
 3. **UI preview** if the change has UI (see "UI preview"), then **branch and build** as in full steps 3 and 4. If the plan turns out wrong, correct it in `brief.md`, say so and check the
    risk again.
-4. **Test and review** as in full steps 5 and 6, with fix rounds until no critical or high finding remains. If a round fixes nothing new, stop and report.
-5. **Documents** only if affected, then the gate and STOP 2 as in full steps 9 and 10.
+4. **Self-check, test and review** as in full steps 5 and 6, with fix rounds as in "Review rounds".
+5. **Minor findings** (see that section), then **documents** only if affected, the gate and STOP 2 as in full steps 9 and 10.
 
 ### Asking for a threat model
 
@@ -167,15 +216,17 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
    `git fetch origin --prune` and `git switch --no-track -c <branch> origin/<default-branch>` (without a remote, branch from
    the local default branch).
 4. **Build** in the plan's small steps, running `types` and `lint` after each. If the plan turns out wrong, stop and go back to
-   step 2; never change the design quietly. Fix problems your own change causes; after 3 failed fixes of the same problem, stop
+   step 2; never change the design quietly. Write no documents yet: they come after the review fixes. Sliced changes repeat
+   steps 4 to 7 for each slice (see "Slices"). Fix problems your own change causes; after 3 failed fixes of the same problem, stop
    and report. Save `impl-notes.md`, noting any edge case found while building (ask when its behaviour is a decision).
-5. **Test.** `catkit:tester` with the plan and notes. Save `test-report.md`. If a needed service is down, stop and say what to
+5. **Self-check** (see "Self-check"), then **test.** `catkit:tester` with the plan and notes. Save `test-report.md`. If a needed service is down, stop and say what to
    start.
 6. **Review.** `catkit:reviewer` with the plan, notes, test report, `threat-model.md` and, if there is one, `ui/mockup.html`: it checks each must-have and the
    quality checklist, and does the threat-model check below. Save `review-report.md`.
-7. **Fix loop,** repeat until none remain (if a round fixes nothing new, stop and report): fix critical and high findings, have the tester rerun and the reviewer recheck only what
-   changed. List the rest for the owner. If something critical remains, stop.
-8. **Documents.** `catkit:docs-keeper` updates what the project requires (skip if nothing needs it and say so).
+7. **Fix loop** (see "Review rounds"): fix critical and high findings, have the tester rerun and the reviewer recheck. If
+   something critical remains, stop.
+8. **Minor findings** (see that section), then **documents,** only now, so they describe the code as it ended up:
+   `catkit:docs-keeper` updates what the project requires (skip if nothing needs it and say so).
 9. **Gate.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/quality-gate.mjs" --run`. Save the output as `gate.md`. If it fails, fix once
    and rerun; if it still fails, stop.
 10. **STOP 2.** Write `COMMIT_MSG` in the project's commit format (`type(scope): title`, then Why, What, Tests, Risk and
@@ -194,6 +245,7 @@ and reads the code again.
    call `catkit:debugger` with what you tried, for the cause only: it changes no tracked file and returns the cause, the
    evidence and the failing test to add. If it cannot show the cause either, call it once more with model `opus` and
    everything learned. If that fails too, stop: say what was ruled out and what you need, and fix nothing on a guess.
+   If the fix touches a connection or resource, add its failure table (`${CLAUDE_PLUGIN_ROOT}/references/edge-cases.md`).
    If the bug kind is security, or the cause is in data, permissions, money or deployment, say so in the plan and **ask the owner**
    whether to run a threat model of the fix (see "Asking for a threat model"; a fix can open a new way around a rule).
    Then call `ExitPlanMode` with the cause, the evidence and the planned fix: **the owner approves, changes or stops.** After
@@ -215,14 +267,15 @@ and reads the code again.
    tests and the whole suite passing. A failed attempt is one after which the test or the suite still fails. After 2 failed
    attempts, call `catkit:debugger` with what was learned; after 2 failed attempts of its own, call it again with model
    `opus`; after 2 more, stop and report.
-7. **Review:** `catkit:reviewer` (see "Models") with `brief.md`, the diff, the test output and, if there is one, `ui/mockup.html`; save `review-report.md`. When the cause involves security, data,
+7. **Review:** after your "Self-check", `catkit:reviewer` (see "Models") with `brief.md`, the diff, the test output and, if there is one, `ui/mockup.html`; save `review-report.md`. When the cause involves security, data,
    permissions, money or deployment, ask it to check that the fix opens no new way around the rule, and, if a threat model was made, to do the "Threat-model check". Fix
    critical and high findings, and any finding that step 6 makes part of this fix, once. For each, first add a test that
    fails where a test can show it, then make it pass and run the whole suite.
 8. **Recheck:** after fixing a critical or high finding, however small the change, call the reviewer once more for what
    changed since the review. Do the same when another fix after the review replaces the approach, rewrites the core of the
-   fix or changes behaviour beyond its finding. If something critical or high remains, stop.
-9. **Gate** with `--run --require-tests`, then STOP 2 with a `Bug-kind:` footer. List every problem left unfixed, each with an
+   fix or changes behaviour beyond its finding. It is a narrow recheck (see "Review rounds"). If something critical or high
+   remains, stop.
+9. **Minor findings** (see that section). **Gate** with `--run --require-tests`, then STOP 2 with a `Bug-kind:` footer. List every problem left unfixed, each with an
    example input and what goes wrong, and say which changes made after the last review no reviewer has seen.
 
 ## refactor

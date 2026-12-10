@@ -97,3 +97,40 @@ test("a debugger called for the cause changes nothing, and an unfound cause ends
   const agent = read("agents/debugger.md").replace(/\s+/g, " ");
   assert.match(agent, /asks for the cause only, stop after step 3: change no tracked file/);
 });
+
+test("a big change is sliced and each slice waits for the owner's commit", () => {
+  const slices = section("Slices (big changes)");
+  assert.match(slices, /more than 15 changed files or 1,500 added lines/);
+  assert.match(slices, /stop so the owner can commit/);
+  assert.match(read("agents/architect.md"), /\*\*Slices:\*\*/);
+});
+
+test("the plan has a failure table and the reviewer checks it", () => {
+  const table = read("references/edge-cases.md").split("## Failure table")[1] ?? "";
+  for (const row of ["Repeat", "Disconnect", "Retry", "Refusal", "Service down"]) assert.ok(table.includes(`| ${row} |`), row);
+  assert.ok(section("quick (the default)").includes("**Failure table**"));
+  assert.ok(section("fix").includes("failure table"));
+  for (const agent of ["architect", "reviewer"]) assert.match(read(`agents/${agent}.md`), /failure table/i);
+});
+
+test("the self-check comes before review and an empty gate is not a pass", () => {
+  assert.match(section("Self-check (before the first review)"), /ran no types, lint or tests is not a pass/);
+  assert.match(section("fix"), /after your "Self-check"/);
+  assert.ok(section("full").indexOf("**Self-check**") < section("full").indexOf("**Review.**"));
+});
+
+test("rechecks are narrow and the owner decides after two", () => {
+  const rounds = section("Review rounds");
+  assert.match(rounds, /After 2 rechecks.*ask the owner/);
+  assert.match(rounds, /starts no round/);
+  assert.match(read("agents/reviewer.md"), /\*\*A recheck\*\*/);
+});
+
+test("minor findings are offered as one batch, before the documents", () => {
+  const minor = section("Minor findings");
+  assert.match(minor, /fix them all now in one batch, or leave them\?/);
+  assert.match(minor, /FOLLOW-UPS\.md/);
+  const full = section("full");
+  assert.ok(full.indexOf("**Minor findings**") > full.indexOf("**Fix loop**"));
+  assert.ok(full.indexOf("**documents,** only now") > full.indexOf("**Minor findings**"));
+});
