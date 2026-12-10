@@ -105,6 +105,13 @@ test("refuses a skill whose name differs from its folder or has no description",
   withKit({ "plugins/demo/skills/hello/SKILL.md": "---\nname: hello\n---\n" }, (root) => assert.match(checkSkills(root).join(" "), /description is missing/));
 });
 
+test("refuses an unquoted colon in front matter and accepts a quoted one", () => {
+  const skill = (description) => ({ "plugins/demo/skills/hello/SKILL.md": `---\nname: hello\ndescription: ${description}\n---\n` });
+  withKit(skill("Checks this: that"), (root) => assert.match(checkSkills(root).join(" "), /put "description" in quotes/));
+  for (const fine of ['"Checks this: that"', "Runs /demo:hello", "Checks this"])
+    withKit(skill(fine), (root) => assert.doesNotMatch(checkSkills(root).join(" "), /in quotes/));
+});
+
 test("refuses hook files without the hooks key, the plugin variable or the script", () => {
   withKit({ "plugins/demo/hooks/hooks.json": JSON.stringify({ PreToolUse: [] }) }, (root) => assert.match(checkHooks(root).join(" "), /top-level "hooks" key/));
   const noVariable = { hooks: { PreToolUse: [{ hooks: [{ type: "command", command: "node scripts/guard.mjs" }] }] } };

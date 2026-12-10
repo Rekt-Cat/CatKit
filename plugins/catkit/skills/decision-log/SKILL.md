@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: Adds a dated entry to the project's decision log: what was chosen, what was rejected and why. Use when a non-obvious choice has just been made.
+description: "Adds a dated entry to the project's decision log: what was chosen, what was rejected and why. Use when a non-obvious choice has just been made."
 argument-hint: "[decision]"
 ---
 

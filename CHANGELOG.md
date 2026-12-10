@@ -3,6 +3,11 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.17.1
+
+- Fixed: `risk-check`, `decision-log` and `cost-limits-review` had a description that YAML could not read, so
+  `claude plugin validate` failed and warned that their settings block would be dropped. The kit's check now refuses this.
+
 ## 0.17.0
 
 Meant to make review rounds fewer and shorter in `/catkit:feature`. Not yet tried on a real feature.
