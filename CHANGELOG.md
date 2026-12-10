@@ -3,6 +3,21 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.17.0
+
+Meant to make review rounds fewer and shorter in `/catkit:feature`. Not yet tried on a real feature.
+
+- Added: a **big change is built in slices** (more than one part that works alone, or more than 15 files or 1,500 added lines).
+  Each slice is built, reviewed and gated alone, and the run stops for you to commit it.
+- Added: the plan has a **failure table**: for each connection or resource, what happens on repeat, disconnect, retry,
+  refusal and service down, each with a test. The reviewer checks the rows.
+- Added: a **self-check** before the first review (types, lint, tests, gate, the reviewer's own list). A gate that ran no
+  types, lint or tests no longer counts as a pass in a run.
+- Changed: **documents are written after the review fixes.**
+- Changed: a **recheck is narrow** (only the fixes, only critical and high). After 2 rechecks you are asked whether to go on.
+- Added: before the handover you choose to **fix the minor findings in one batch** or leave them in the follow-ups file; a
+  later change to the same files asks whether to include them.
+
 ## 0.16.0
 
 - Added: `/catkit:update` checks the installed version against GitHub's, shows what the newer versions changed, asks yes or no,

@@ -88,10 +88,12 @@
     <div class="step main"><b>Risk check</b><small>stored data, permissions, sign-in, secrets, uploads, money, deploys, new package</small></div><div class="arrow">→</div>
     <div class="step you"><b>You approve the plan</b><small>the stop of a quick run; a declined threat model is written into it</small></div><div class="arrow">→</div>
     <div class="step you"><b>UI preview, if the change has UI</b><small>a mockup (an artifact if possible) with fake data; you suggest changes until you say it is done</small></div><div class="arrow">→</div>
-    <div class="step main"><b>Branch and build</b><small>types and lint after each step</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Branch and build</b><small>types and lint after each step; no documents yet</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Self-check</b><small>types, lint, tests, gate, the reviewer's own list</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Tester</b><small>Sonnet</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Reviewer</b><small>Sonnet; Opus in full</small></div><div class="arrow">→</div>
-    <div class="step main"><b>Fix loop</b><small>until no critical or high finding remains</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Fix loop</b><small>narrow rechecks; after 2 you are asked</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Minor findings</b><small>fix in one batch now, or leave in follow-ups</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Docs-keeper</b><small>only if docs are affected</small></div><div class="arrow">→</div>
     <div class="step script"><b>Quality gate</b><small>tests, lint, secrets</small></div><div class="arrow">→</div>
     <div class="step you"><b>Final stop</b><small>commit message, files, what to try by hand, what is unverified</small></div>
@@ -119,14 +121,17 @@
   </div>
   <div class="flow">
     <div class="step main"><b>Branch</b><small>from the default branch</small></div><div class="arrow">→</div>
-    <div class="step main"><b>Build</b><small>small steps</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Build</b><small>small steps; one slice at a time</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Self-check</b><small>types, lint, tests, gate, the reviewer's own list</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Tester</b></div><div class="arrow">→</div>
     <div class="step helper"><b>Reviewer (Opus)</b><small>also checks every threat row has a must-have and is built</small></div><div class="arrow">→</div>
-    <div class="step main"><b>Fix loop</b></div><div class="arrow">→</div>
+    <div class="step main"><b>Fix loop</b><small>narrow rechecks; after 2 you are asked</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Minor findings</b><small>fix in one batch now, or leave in follow-ups</small></div><div class="arrow">→</div>
     <div class="step helper"><b>Docs-keeper</b></div><div class="arrow">→</div>
     <div class="step script"><b>Gate</b></div><div class="arrow">→</div>
     <div class="step you"><b>STOP 2</b><small>commit message and what to check</small></div>
   </div>
+  <div class="note">A big change (full or quick) is built in <b>slices</b>: each is built, reviewed and gated alone, and you commit it before the next. The plan also has a failure table: repeat, disconnect, retry, refusal, service down.</div>
   <div class="note">Want to check an idea before any design exists? <span class="cmd">/catkit:threat-model &lt;name&gt;</span> still works on a saved brief alone.</div>
   <div class="note">Optional, then: <span class="cmd">/catkit:risk-check</span> on the finished change. For a deep whole-codebase security audit, install the outside plugin once with <span class="cmd">/plugin install security-audit@catkit</span>; it is costly, so run it only when you want it.</div>
   <div class="note">Not sure about the design yet? <span class="cmd">/catkit:grill &lt;design&gt;</span> asks the open decisions in rounds, each with a recommended answer, before any of the above.</div>
@@ -140,7 +145,9 @@
     <div class="step script"><b>Pick the branch</b><small>join a recent fix branch only for the same cause</small></div><div class="arrow">→</div>
     <div class="step main"><b>Failing test first</b><small>shown failing for that cause</small></div><div class="arrow">→</div>
     <div class="step main"><b>Fix the cause</b><small>and anything broken nearby; never hide the symptom</small></div><div class="arrow">→</div>
-    <div class="step helper"><b>Reviewer</b><small>recheck after a critical or high finding</small></div><div class="arrow">→</div>
+    <div class="step main"><b>Self-check</b><small>types, lint, tests, gate, the reviewer's own list</small></div><div class="arrow">→</div>
+    <div class="step helper"><b>Reviewer</b><small>narrow recheck after a critical or high finding</small></div><div class="arrow">→</div>
+    <div class="step you"><b>Minor findings</b><small>fix in one batch now, or leave in follow-ups</small></div><div class="arrow">→</div>
     <div class="step script"><b>Gate</b><small>needs tests</small></div><div class="arrow">→</div>
     <div class="step you"><b>Final stop</b><small>Bug-kind footer; unfixed problems listed</small></div>
   </div>

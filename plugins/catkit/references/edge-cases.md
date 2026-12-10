@@ -17,6 +17,20 @@ person see?), ask the owner; never invent it. A case that is left unhandled on p
 | Dependencies | service down, slow, rate limited, returns an error or something unexpected? |
 | Place | small screen, keyboard only, old browser or device, low memory, another operating system? |
 
+## Failure table
+
+Serious bugs hide in the paths the plan never walked. For each connection or resource the change opens or uses (a socket,
+request, database, file, device such as a microphone, timer, subscription, outside service), write one row for each case
+below: expected behaviour and the test. A case that cannot happen says why. A change that uses none says so in a line.
+
+| Case | Ask |
+| ---- | --- |
+| Repeat | the same open, join or send arrives again: is it ignored, limited, or does it cost again or leak the first one? |
+| Disconnect | it drops halfway: what is closed and freed, and what does the person see? |
+| Retry | who retries, how often, when does it give up, and is the other side still there to answer? |
+| Refusal | not allowed, rate limited or rejected: is everything already started stopped again? |
+| Service down | the other side is slow or gone: is there a timeout, and can the rest keep working? |
+
 ## Calculations
 
 Hand-picked examples miss wrong results. When the code calculates (money, shares, rounding, totals, dates, sizes,

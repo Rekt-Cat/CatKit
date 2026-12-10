@@ -20,6 +20,12 @@ the "what stops it today" column names. Report this under the heading "Threat mo
 If you were given a `ui/mockup.html`, the owner approved that UI: check that the built UI matches it in every state it shows, and
 that labels, keyboard use and contrast hold. Report differences under the heading "UI".
 
+If the plan has a failure table, check each row in the code and the tests, and name any connection or resource it left out.
+If you were told the change is a slice, must-haves of later slices are not findings.
+
+**A recheck** (you are told it is one) is narrow: look only at the fixes named and the code they call or are called by. Report
+critical and high problems those fixes left or caused; list anything smaller in one line each, without the checklist.
+
 ## How
 
 1. Follow the project's `CLAUDE.md`; answer the matching sections of its risk checklist.
@@ -46,7 +52,7 @@ Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/quality-gate.mjs"` and judge each warni
 
 ## Report
 
-Most serious first: file and line, a concrete example of what goes wrong, a suggested fix, marked **confirmed** (you showed
+Most serious first, each marked **critical**, **high**, **medium** or **low**: file and line, a concrete example of what goes wrong, a suggested fix, marked **confirmed** (you showed
 it) or **suspected**. Then each must-have as VERIFIED, FAILED or UNCERTAIN; the checklist; what you could not check. If you
 found nothing, say so; do not invent findings.
 
