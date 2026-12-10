@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { isMain } from "../plugins/catkit/scripts/lib/hook-io.mjs";
 import { catalog, readmeBlock, withBlock } from "./build-docs.mjs";
 import { FACTS_PATH, factsProblems, readPlatformFacts } from "../plugins/catkit/scripts/lib/platform-facts.mjs";
-import { parseFrontmatter } from "./lib/frontmatter.mjs";
+import { parseFrontmatter, unquotedColonKeys } from "./lib/frontmatter.mjs";
 
 export { parseFrontmatter };
 
@@ -120,6 +120,8 @@ function pluginFolders(root, subfolder) {
     .map((e) => `plugins/${e.name}/${subfolder}`);
 }
 
+const colonProblems = (path, text) => unquotedColonKeys(text).map((key) => `${path}: put "${key}" in quotes; its value holds ": ", which YAML cannot read unquoted.`);
+
 /** Every agent file: name, description, model, and the rules that keep helpers from costing more than they should. */
 export function checkAgents(root) {
   const problems = [];
@@ -129,7 +131,9 @@ export function checkAgents(root) {
   for (const folder of pluginFolders(root, "agents")) {
     for (const file of readdirSync(join(root, folder)).filter((f) => f.endsWith(".md"))) {
       const path = `${folder}/${file}`;
-      const data = parseFrontmatter(readFileSync(join(root, path), "utf8"));
+      const text = readFileSync(join(root, path), "utf8");
+      problems.push(...colonProblems(path, text));
+      const data = parseFrontmatter(text);
       if (!data) {
         problems.push(`${path}: no front matter (the --- block at the top).`);
         continue;
@@ -165,7 +169,9 @@ export function checkSkills(root) {
         problems.push(`${path}: the file is missing.`);
         continue;
       }
-      const data = parseFrontmatter(readFileSync(join(root, path), "utf8"));
+      const text = readFileSync(join(root, path), "utf8");
+      problems.push(...colonProblems(path, text));
+      const data = parseFrontmatter(text);
       if (!data) problems.push(`${path}: no front matter.`);
       else {
         if (data.name !== entry.name) problems.push(`${path}: name "${data.name ?? ""}" must equal the folder name "${entry.name}".`);

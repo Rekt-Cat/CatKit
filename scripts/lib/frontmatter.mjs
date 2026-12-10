@@ -11,3 +11,9 @@ export function parseFrontmatter(text) {
   }
   return data;
 }
+
+/** Keys whose unquoted value holds ": ". YAML then fails on the whole block and every field in it is dropped. */
+export function unquotedColonKeys(text) {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
+  return block.split(/\r?\n/).flatMap((line) => /^([A-Za-z][A-Za-z0-9_-]*):\s+[^"'\s].*:\s/.exec(line)?.[1] ?? []);
+}

@@ -1,6 +1,6 @@
 ---
 name: cost-limits-review
-description: Walks the spending checklist for each outside service and for Claude usage: what is free, what happens beyond it, and whether a cap exists.
+description: "Walks the spending checklist for each outside service and for Claude usage: what is free, what happens beyond it, and whether a cap exists."
 disable-model-invocation: true
 ---
 
