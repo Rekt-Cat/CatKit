@@ -18,7 +18,8 @@ so they run on macOS, Linux and Windows (Git Bash).
 - `plugins/catkit/references/`: text skills load on demand; `templates/user/`: what `install-user` adds to a computer.
 - After changing a skill, agent or hook run `node scripts/build-docs.mjs` (README command list and `docs/CATALOG.md`).
 - `scripts/`: `check-kit.mjs` (checks the kit's own files), `git-rules.mjs` (branch and commit message rules),
-  `setup-hooks.mjs`; each has a `*.test.mjs` next to it.
+  `setup-hooks.mjs`; each has a `*.test.mjs` next to it. `run-report.mjs <project> <branch>` prints what a feature cost, from
+  Claude Code's local session records (for judging kit changes; not part of the plugin).
 - `.githooks/`: the Git hooks (secret scan, commit message check). `docs/guides/`: the setup guides.
 
 ## Commands
