@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { factValue, readFacts } from "./lib/facts.mjs";
+import { factValue, readFacts, setFact } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
 
 export const MODELS = ["opus", "sonnet", "haiku", "fable", "default"];
@@ -25,27 +25,8 @@ export function defaults() {
   );
 }
 
-/** The CLAUDE.md text with the helper's model line set, replaced or removed. Nothing else changes. */
-export function setModel(text, helper, model) {
-  const newline = text.includes("\r\n") ? "\r\n" : "\n";
-  const lines = text.split(/\r?\n/);
-  const start = lines.findIndex((l) => /^## Project facts/.test(l));
-  if (start < 0) throw new Error('CLAUDE.md has no "## Project facts" section. Run /catkit:setup-project, or add the section.');
-  let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
-  if (end < 0) end = lines.length;
-  const at = lines.findIndex((l, i) => i > start && i < end && new RegExp(`^[-*]?\\s*model-${helper}:`).test(l));
-  const line = `- model-${helper}: ${model}`;
-  if (model === "default") {
-    if (at >= 0) lines.splice(at, 1);
-  } else if (at >= 0) {
-    lines[at] = line;
-  } else {
-    let last = start;
-    for (let i = start + 1; i < end; i += 1) if (/^[-*]\s*[a-z0-9-]+:/.test(lines[i])) last = i;
-    lines.splice(last + 1, 0, ...(last === start ? ["", line] : [line]));
-  }
-  return lines.join(newline);
-}
+/** The CLAUDE.md text with the helper's model line set, replaced or removed. */
+export const setModel = (text, helper, model) => setFact(text, `model-${helper}`, model === "default" ? null : model);
 
 export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.write(t)) {
   let root = cwd;

@@ -28,7 +28,8 @@ shows the plan). Look at the project: is it new or does it have code, tests, CI,
 
 Each question with a recommended answer: which stack (if unclear); the project's name and a two-line purpose; is
 the repository public; which outside services it uses (database, hosting, files, payments); do the detected test, lint and
-type commands look right?
+type commands look right; and
+should session notes (handoff, deltas, session list) stay **local** (recommended) or be committed?
 
 ## 4. Apply, after a yes
 
@@ -42,7 +43,9 @@ uses husky, add the checks to its hooks instead of switching hooks.
 
 ## 6. Finish
 
-1. Fill gaps in "Project facts" from the real commands. Never invent a command.
+1. Fill gaps in "Project facts" from the real commands. Never invent a command. Save the session-notes answer with
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/settings.mjs" set session-notes <local|tracked> --apply` (no answer: `local`), and
+   say that `/catkit:settings` changes this and every other setting.
 2. Ask, then run `node scripts/setup-hooks.mjs` (not for husky projects). Tell the owner if gitleaks is missing.
 3. Prove it: the project's checks run; a commit message `update stuff` is refused by `node scripts/git-rules.mjs --title`.
 4. Give the owner the list only they can do, in this order:

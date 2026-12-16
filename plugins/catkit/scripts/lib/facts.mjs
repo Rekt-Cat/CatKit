@@ -43,3 +43,25 @@ export function matchesEntry(path, entry) {
 export function isTestPath(path, facts = {}) {
   return TEST_PATTERNS.some((p) => p.test(path)) || factList(facts["test-paths"]).some((e) => matchesEntry(path, e));
 }
+
+/** The CLAUDE.md text with one "Project facts" line set, replaced or removed (value null). Nothing else changes. */
+export function setFact(text, key, value) {
+  const newline = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^## Project facts/.test(l));
+  if (start < 0) throw new Error('CLAUDE.md has no "## Project facts" section. Run /catkit:setup-project, or add the section.');
+  let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
+  if (end < 0) end = lines.length;
+  const at = lines.findIndex((l, i) => i > start && i < end && new RegExp(`^[-*]?\\s*${key}:`).test(l));
+  const line = `- ${key}: ${value}`;
+  if (value === null) {
+    if (at >= 0) lines.splice(at, 1);
+  } else if (at >= 0) {
+    lines[at] = line;
+  } else {
+    let last = start;
+    for (let i = start + 1; i < end; i += 1) if (/^[-*]\s*[a-z0-9-]+:/.test(lines[i])) last = i;
+    lines.splice(last + 1, 0, ...(last === start ? ["", line] : [line]));
+  }
+  return lines.join(newline);
+}
