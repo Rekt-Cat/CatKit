@@ -40,11 +40,17 @@ Stop here unless the owner says yes, or the argument is `full`.
 Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/session/`. Create a missing file from its template (the method log's
 template is `METHOD-LOG.md`; in the project the file is `METHOD-LOG.local.md`).
 
+**Local or tracked, asked once.** Before writing the handoff note, deltas or session row, run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/settings.mjs" get session-notes`. If it says `not set`, ask with the question tool:
+**keep the session notes on this computer (recommended, listed first), or commit them to the repository?** Save the answer
+with `settings.mjs set session-notes local --apply` (or `tracked`). If it lists files that are already committed, ask
+separately before running the `git rm --cached` command it prints. It can be changed later with `/catkit:settings`.
+
 1. **Handoff note** `docs/dev/HANDOFF.md`: replace the whole note each time, from the template, with the header values the
    script printed. The next step comes first. Decisions carry the rejected option and why. Point to files; do not copy them.
    Anything private goes to `docs/dev/HANDOFF.local.md`. Then run
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-handoff.mjs"` and fix what it reports. Say that a tracked note reaches another
-   computer only after it is committed and pushed.
+   computer only after it is committed and pushed, and a local one never leaves this computer.
 2. **Project records:** propose, as small diffs, the changes the session calls for: the plan's current status, a decision
    entry, the list of tools used, follow-ups, the status of a risk, a diagram that went stale.
 3. **Deltas** `docs/dev/DELTAS.md` (security ones in `DELTAS.local.md`): for decisions, corrected facts, new things and
@@ -55,7 +61,8 @@ template is `METHOD-LOG.md`; in the project the file is `METHOD-LOG.local.md`).
    failure. A rule that relapsed twice gets a proposal for a hook, test or check.
 5. **Session row** in `docs/dev/SESSIONS.md`: date, title, type, branch, one-line summary, whether it left deltas.
 6. **Follow-ups for the owner:** they choose which tasks to record.
-7. **Commit message:** if files are uncommitted, draft one in the project's format and list the files to stage. Do not commit.
+7. **Commit message:** if files are uncommitted, draft one in the project's format and list the files to stage (never a local
+   session note). Do not commit.
 
 ## Last message
 

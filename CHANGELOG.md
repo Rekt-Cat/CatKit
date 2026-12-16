@@ -3,6 +3,14 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.18.0
+
+- Added: `/catkit:settings` shows every setting of the kit in one place and lets you pick what to change: session notes,
+  helper models, check commands and project facts, limits. Environment variables are shown only.
+- Changed: **session notes** (handoff, deltas, session list) are **local by default.** `close-session` and `setup-project`
+  ask once per clone; local notes are listed in `.git/info/exclude`, so the team never sees them. Notes that were already
+  committed stay tracked until you agree to `git rm --cached`.
+
 ## 0.17.1
 
 - Fixed: `risk-check`, `decision-log` and `cost-limits-review` had a description that YAML could not read, so
