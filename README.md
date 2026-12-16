@@ -12,8 +12,8 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.16.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
-> **No real project has used it for real work yet**, so no results are claimed here.
+> **Status: early (version 0.18.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **It has had little use on real projects so far**, so no results are claimed here.
 
 ## What it does for you
 
@@ -61,6 +61,7 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 | Write a pull request | `/catkit:pr` |
 | Stop for the day | `/catkit:close-session` |
 | See what is new in Claude Code and its models | `/catkit:whats-new` |
+| Change how CatKit behaves in a project | `/catkit:settings` |
 
 For a change of a few lines with no risk, plain chat is cheaper; then `/catkit:commit`.
 More situations: [scenarios](docs/DEVELOPER-GUIDE.md#scenarios).
@@ -79,6 +80,7 @@ First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/c
 | **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
 | **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
 | **Ending the day** | `/catkit:close-session` |
+| **Changing a setting** | `/catkit:settings`: pick a setting and a value |
 | **Keeping CatKit current** | `/catkit:version` for your version and the latest; `/catkit:update` to update after you agree; weekly `/catkit:kit-check freshness`; for new models or features `/catkit:whats-new` |
 
 For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain chat, then `/catkit:commit`.
@@ -94,8 +96,31 @@ For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain c
 | **Fix** | Finds the cause, writes a failing test, then fixes it and what is broken beside it; **asks** whether to run a threat model for a security or data bug; shows a mockup if the fix changes what is shown | Sonnet, Opus if risky |
 | **Refactor** | Changes structure only, on code that tests cover | Sonnet, Opus if risky |
 
+In every variant that writes code:
+
+- **A big change is built in slices,** each reviewed on its own; it stops so you can commit before the next one.
+- **The plan has a failure table:** what happens on a repeat, disconnect, retry, refusal or outage, each with a test.
+- **It checks its own diff before the review,** and writes documents only after the review fixes.
+- **Rechecks look only at the fixes.** After two you decide whether to go on, and you choose when minor findings are fixed.
+
 _Risky_ means [stored data, permissions, sign-in, secrets, uploads, money, deployment and the like](docs/SKILLS.md#which-runs-count-as-risky).
 Which helper runs on which model, and how to change it: [developer guide](docs/DEVELOPER-GUIDE.md#who-does-what-and-on-which-model).
+
+## Settings and session notes
+
+`/catkit:settings` shows every setting in one place and changes the ones you pick.
+
+| Group | What you can set |
+| :---- | :--------------- |
+| Session notes | kept on your computer, or committed |
+| Helper models | the model of each helper |
+| Checks and project | type, lint and test commands, default branch, commit areas, plan and document folders |
+| Limits and warnings | file length, test coverage, risky folders; two environment variables are shown only |
+
+**Session notes** (the handoff, deltas and session list) are **local by default:** they are listed in `.git/info/exclude`,
+so your team never sees them. CatKit asks once per clone, at project setup or before it first writes a note. Choose
+"tracked" to commit them, for example to continue on another computer. Other settings are lines in the project's `CLAUDE.md`,
+so the team gets them when you commit them.
 
 ## From change to pull request
 
@@ -128,7 +153,7 @@ Wait for the checks, then merge.
 | **Seven helpers** | stronger models for full and risky runs, cheaper ones for routine work, each limited in what it may write | [models](docs/MODELS.md) |
 | **Safety hooks** | small programs that refuse dangerous actions before they happen | [hooks](docs/HOOKS.md) |
 | **Project setup** | CLAUDE.md, secret scan, Git hooks, CI and documents, added without overwriting | [new](docs/guides/03-NEW-PROJECT.md) · [existing](docs/guides/04-EXISTING-PROJECT.md) |
-| **No lost context** | warnings when a chat grows large or is compacted, and a handoff note shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
+| **No lost context** | warnings when a chat grows large or is compacted, and a handoff note (local by default) shown at the next start | [daily work](docs/guides/06-DAILY-WORKFLOW.md) |
 | **Upkeep and cost** | docs index, freshness check, a check for new Claude Code models and features, quiet test output that never hides a failure | [upkeep](docs/UPKEEP.md) |
 
 <!-- commands:start (made by scripts/build-docs.mjs; do not edit) -->
@@ -193,7 +218,7 @@ It starts several helpers and costs a lot, so run it only when you want a deep a
 - A kit cannot add knowledge to a model. It makes the model follow a careful process and checks the result.
 - The guards read the command Claude is about to run; a script or another language can get around them. Git hooks can be
   skipped. CI and GitHub's own protections are the backstop.
-- Not yet tried in real use: most skill conversations, the generated CI on a real project, the Unity and Android templates,
+- Not yet tried in real use: slices, the failure table and narrow rechecks, the settings dialogue, most skill conversations, the generated CI on a real project, the Unity and Android templates,
   and a Claude session on Windows.
 - Helper write limits cover file edits, not shell commands.
 - Edge cases, good design and whether a change is risky rest on the model's judgement and yours; the checks catch only what
@@ -201,9 +226,9 @@ It starts several helpers and costs a lot, so run it only when you want a deep a
 
 ## Results
 
-_Empty on purpose until real projects exist._ Planned measurements, each to be listed with method, date and raw data:
+_Empty on purpose until there is enough real use to compare._ Planned measurements, each to be listed with method, date and raw data:
 tokens and cost per task with and without the kit; tests passing the first time; problems caught by the gates; secrets
-blocked; time to set up a new project.
+blocked; time to set up a new project. [`scripts/run-report.mjs`](scripts/run-report.mjs) collects time and tokens per branch.
 
 ## Read more
 
