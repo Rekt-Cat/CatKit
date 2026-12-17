@@ -32,7 +32,7 @@ For a tiny change, plain chat is cheaper than any pipeline.
 | `/catkit:explain <topic>` | A full explanation in plain words, with a comparison and an example |
 | `/catkit:vet-extension <repo or folder>` | Reads every file of an outside skill or plugin before anything runs |
 | `/catkit:set-models [helper model]` | Shows or changes a helper's model in this project |
-| `/catkit:settings [setting value]` | Every setting in one place (session notes, helper models, check commands, limits); pick one and a value |
+| `/catkit:settings [setting value]` | Opens a popup with every setting in one place (session notes, helper models, check commands, limits); pick, or type a value |
 | `/catkit:update` | Shows what a newer CatKit changed, asks, then updates the plugin (two `claude plugin` commands) and says to restart. Changes nothing in a project |
 | `/catkit:version [offline]` | Shows the installed CatKit version, the latest on GitHub, and what newer versions changed |
 | `/catkit:whats-new [topic]` | Checks what is new in Claude Code, its models and its token-saving features, and proposes kit changes |

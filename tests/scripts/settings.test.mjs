@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { HELPERS, SETTINGS } from "../../plugins/catkit/scripts/lib/settings-catalog.mjs";
+import { GROUPS, HELPERS, SETTINGS } from "../../plugins/catkit/scripts/lib/settings-catalog.mjs";
+import { interpret, labelOf, pagesOf } from "../../plugins/catkit/scripts/lib/settings-menu.mjs";
 import { excludeText, main } from "../../plugins/catkit/scripts/settings.mjs";
 
 const dirs = [];
@@ -85,4 +86,62 @@ test("close-session and setup-project ask, with local as the recommended answer"
     assert.match(text, /set session-notes/, name);
     assert.match(text, /recommended/, name);
   }
+});
+
+function popups(p) {
+  const all = [JSON.parse(p.run("menu").out)];
+  for (const group of GROUPS) for (let page = 1; page <= pagesOf(group); page += 1) all.push(JSON.parse(p.run("menu", group, String(page)).out));
+  return all;
+}
+
+test("every popup fits the question dialogue: at most 4 questions, 2 to 4 choices, short headers", () => {
+  for (const popup of popups(project())) {
+    assert.ok(popup.questions.length >= 1 && popup.questions.length <= 4);
+    for (const q of popup.questions) {
+      assert.ok(q.options.length >= 2 && q.options.length <= 4, q.header);
+      assert.ok(q.header.length <= 12, q.header);
+      for (const o of q.options) assert.ok(o.label && o.description, q.header);
+    }
+  }
+});
+
+test("the pages hold every editable setting once, with the current value in each question", () => {
+  const p = project();
+  p.run("set", "max-file-lines", "400", "--apply");
+  const keys = popups(p).flatMap((popup) => popup.keys);
+  assert.deepEqual(keys.sort(), SETTINGS.filter((s) => s.where !== "env").map((s) => s.key).sort());
+  const text = JSON.stringify(JSON.parse(p.run("menu", "Limits and warnings", "1").out));
+  assert.match(text, /File length: [^"]*Now: 400/);
+  assert.equal(p.run("menu", "Nothing", "1").code, 2);
+  assert.equal(p.run("menu", "Helper models", "3").code, 2);
+});
+
+test("popup answers are saved, left alone or refused", () => {
+  const p = project();
+  const answer = (key, text) => p.run("answer", key, text);
+  assert.match(answer("model-reviewer", "Opus").out, /opus \(saved\)/);
+  assert.match(p.read("CLAUDE.md"), /- model-reviewer: opus/);
+  assert.match(answer("model-reviewer", "Keep current").out, /unchanged/);
+  assert.match(answer("model-reviewer", "haiku").out, /saved/); // typed in "Other"
+  assert.equal(answer("model-reviewer", "gpt").code, 2);
+  answer("model-reviewer", "Kit's choice");
+  assert.doesNotMatch(p.read("CLAUDE.md"), /model-reviewer/);
+  answer("session-notes", "Local (recommended)");
+  assert.equal(p.run("get", "session-notes").out.trim(), "local");
+  answer("session-notes", "Committed");
+  assert.equal(p.run("get", "session-notes").out.trim(), "tracked");
+  answer("max-file-lines", "250");
+  assert.match(p.read("CLAUDE.md"), /max-file-lines: 250/);
+  assert.equal(answer("max-file-lines", "lots").code, 2);
+  assert.equal(answer("CATKIT_LARGE_READ_KB", "9").code, 2);
+  assert.equal(interpret(SETTINGS.find((s) => s.key === "types"), "npm run types"), "npm run types");
+  assert.equal(labelOf(SETTINGS.find((s) => s.key === "model-docs-keeper")), "Docs-keeper");
+});
+
+test("the settings skill opens the popup first and prints no table", () => {
+  const text = readFileSync(fileURLToPath(new URL("../../plugins/catkit/skills/settings/SKILL.md", import.meta.url)), "utf8").replace(/\s+/g, " ");
+  assert.match(text, /Do not print a table/);
+  assert.match(text, /select:AskUserQuestion/);
+  assert.match(text, /settings\.mjs menu/);
+  assert.match(text, /answer <key>/);
 });

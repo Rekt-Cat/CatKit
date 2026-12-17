@@ -176,7 +176,7 @@ Wait for the checks, then merge.
 | `/catkit:pre-commit-gate` | Runs the project's checks and the quality gate on the current change, scans it for secrets, and drafts the commit message. Never commits. | you type it |
 | `/catkit:risk-check [files or change]` | Answers the project's risk checklist for a change: cost and limits, stored data, permissions, accessibility, messages, secrets and supply chain. Use before or after changing routes, uploads, permissions, deletion, retries, messaging, interface controls, dependencies or deployment. | you, or Claude when it fits |
 | `/catkit:set-models [helper model]` | Shows or changes which model each CatKit helper uses in this project. | you type it |
-| `/catkit:settings [setting value]` | Shows every CatKit setting of this project in one place and changes the ones you pick. | you type it |
+| `/catkit:settings [setting value]` | Opens a popup with the CatKit settings of this project, so you pick what to change instead of reading a list. | you type it |
 | `/catkit:setup-project [web\|python\|unity\|android]` | Adds the kit's project files (CLAUDE.md, Git hooks, secret scan, CI, docs) to a new or existing project, showing the plan first and never overwriting a file. | you type it |
 | `/catkit:sharpen [rough idea]` | Turns a vague request into a detailed brief by reading the project first and asking only the few questions that cannot be answered from it. Changes no project file; saves the brief under .catkit/ only after a yes. | you type it |
 | `/catkit:threat-model <feature, service or saved brief name>` | Writes a plain-words threat model for a new feature or outside service, from the sharpened brief if there is one. | you type it |
