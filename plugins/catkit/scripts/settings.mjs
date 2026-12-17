@@ -4,12 +4,15 @@
 //   node settings.mjs                              every setting with its value
 //   node settings.mjs get <key>                    one value ("not set" when the project has none)
 //   node settings.mjs set <key> <value> [--apply]  value "default" removes the project's choice
+//   node settings.mjs menu [<group> <page>]        the popup as JSON for the question dialogue (no argument: the groups)
+//   node settings.mjs answer <key> <answer>        saves what the owner answered in the popup (choosing counts as the yes)
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { factValue, readFacts, setFact } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
 import { GROUPS, SETTINGS } from "./lib/settings-catalog.mjs";
+import { groupPopup, interpret, rootPopup } from "./lib/settings-menu.mjs";
 
 export const NOTE_FILES = ["docs/dev/HANDOFF.md", "docs/dev/DELTAS.md", "docs/dev/SESSIONS.md"];
 const MARKER = "# CatKit session notes (kept local)";
@@ -89,6 +92,28 @@ function saveFact(root, key, value, apply, write) {
   else if (apply) writeFileSync(path, after);
 }
 
+function answer(root, key, text, write) {
+  const setting = SETTINGS.find((s) => s.key === key && s.where !== "env");
+  if (!setting || text === undefined) {
+    write("Use: settings.mjs answer <key> <answer>.\n");
+    return 2;
+  }
+  const value = interpret(setting, text);
+  if (value === null) {
+    write(`${key}: unchanged.\n`);
+    return 0;
+  }
+  const why = refusal(setting, value);
+  if (why) {
+    write(`${key}: ${why}\n`);
+    return 2;
+  }
+  if (setting.where === "clone") saveNotes(root, value, true, write);
+  else saveFact(root, key, value, true, write);
+  write(`${key}: ${value} (saved).\n`);
+  return 0;
+}
+
 export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.write(t)) {
   const root = git(cwd, "rev-parse", "--show-toplevel") ?? cwd;
   const apply = argv.includes("--apply");
@@ -97,6 +122,16 @@ export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.wr
     write(`${table(root)}\n`);
     return 0;
   }
+  if (command === "menu") {
+    const popup = key === undefined ? rootPopup((s) => current(root, s)) : groupPopup(key, Number(value ?? 1), (s) => current(root, s));
+    if (!popup) {
+      write(`No such group or page. Groups: ${GROUPS.join(", ")}.\n`);
+      return 2;
+    }
+    write(`${JSON.stringify(popup)}\n`);
+    return 0;
+  }
+  if (command === "answer") return answer(root, key, value, write);
   const setting = SETTINGS.find((s) => s.key === key);
   if (!setting || !["get", "set"].includes(command) || (command === "set" && value === undefined)) {
     write("Use: settings.mjs [get <key> | set <key> <value|default> [--apply]]. Run without arguments for the keys.\n");

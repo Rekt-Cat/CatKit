@@ -3,6 +3,12 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.18.1
+
+- Fixed: `/catkit:settings` printed a text list first. It now opens the question popup straight away: pick the area, then
+  each setting shows its current value with the choices. The popup holds 4 questions at a time, so a long area comes in pages.
+  Anything can be typed instead of picked.
+
 ## 0.18.0
 
 - Added: `/catkit:settings` shows every setting of the kit in one place and lets you pick what to change: session notes,

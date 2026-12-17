@@ -1,23 +1,30 @@
 ---
 name: settings
-description: Shows every CatKit setting of this project in one place and changes the ones you pick.
+description: Opens a popup with the CatKit settings of this project, so you pick what to change instead of reading a list.
 disable-model-invocation: true
 argument-hint: "[setting value]"
 ---
 
 Request: $ARGUMENTS
 
-All settings come from `node "${CLAUDE_PLUGIN_ROOT}/scripts/settings.mjs"`; never invent one or edit the files by hand.
+The settings come from `node "${CLAUDE_PLUGIN_ROOT}/scripts/settings.mjs"`; never invent one or edit the files by hand.
 
-1. With a request naming a setting and a value, go to step 4.
-2. Run the program without arguments and show its table.
-3. Let the owner choose with the question tool (load it with ToolSearch if deferred; it takes at most 4 options, and the
-   owner can always type another answer): first the group, or "Done"; then the setting (with more than 4, offer the most
-   used and name the rest in the question); then the value, listing the recommended one first. For a command or a path, offer
-   what you find in the project and let them type it. In a non-interactive run, show the table and stop.
-4. Run `set <key> <value>` without `--apply` and say in a line what will change and where: a fact goes into `CLAUDE.md`,
-   which the whole team gets once committed; `session-notes` stays on this computer. Never move the reviewer, architect or
-   auditor to a weaker model without saying that it lowers the quality of checks; `fable` may need paid usage credits.
-5. After a yes (choosing the value in the dialogue counts), run it again with `--apply`. If it says notes are already
-   committed, ask separately before running the `git rm --cached` command it prints, and never commit.
-6. Offer to change something else.
+**Do not print a table or a list of settings.** The owner chooses in a popup. Your first action, before any text, is to load
+the question tool with ToolSearch (`select:AskUserQuestion`) if it is not already available.
+
+With a request naming a setting and a value: run `set <key> <value>` without `--apply`, say in a line what changes and
+where, and after a yes run it with `--apply`. Otherwise:
+
+1. Run `settings.mjs menu` and call the question tool with the `questions` it printed, **unchanged**. The answer names a
+   group.
+2. Run `settings.mjs menu "<group>" 1` and call the question tool with its `questions`, unchanged. For each question, in
+   order, run `settings.mjs answer <key> "<the answer>"` with the matching entry of `keys` (the answer may be a typed
+   value). Choosing in the popup is the yes. Say each result in one line. If it fails, show its reason and go on.
+3. If the printed `page` says there are more (`1 of 2`), repeat step 2 for the next page, then go back to step 1. Stop when
+   the owner closes the popup.
+
+Say where a change lives: a setting that is a fact goes into `CLAUDE.md`, which the whole team gets once committed (you
+never commit); session notes stay on this computer. If saving notes as local reports files that are already committed, ask
+separately before running the `git rm --cached` command it prints. `fable` may need paid usage credits.
+
+If the question tool is missing or the run is not interactive, run `settings.mjs` without arguments, show that list and stop.
