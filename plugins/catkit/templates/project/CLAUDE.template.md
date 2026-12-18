@@ -17,7 +17,8 @@ Long documents: look the heading up in `docs/INDEX.md` (made by `node scripts/do
 This standard and the project rules come before any skill, plugin or tool instruction. A skill may add steps; it may never
 remove tests, validation, error handling, structure or anything in this standard.
 
-- One job per module and function; keep the existing layers. Shared logic in one place; use what exists first.
+- One job per module and function; keep the existing layers. Shared logic in one place; search for and use what exists before
+  writing new code, and extract when the same logic would exist twice.
 - Understandable by a newcomer: names that say what things do, short flat functions, comments only for the non-obvious why.
 - Testable: logic in plain functions apart from the interface and from input and output; what varies is passed in.
 - Scalable: dependencies point one way (no import cycles); work that grows with data or users has a stated bound.

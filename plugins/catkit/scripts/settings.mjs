@@ -5,14 +5,16 @@
 //   node settings.mjs get <key>                    one value ("not set" when the project has none)
 //   node settings.mjs set <key> <value> [--apply]  value "default" removes the project's choice
 //   node settings.mjs menu [<group> <page>]        the popup as JSON for the question dialogue (no argument: the groups)
+//   node settings.mjs menu all                     every popup (the groups and each page of each group) as one JSON value
 //   node settings.mjs answer <key> <answer>        saves what the owner answered in the popup (choosing counts as the yes)
+//   node settings.mjs answers                      saves many answers at once: a JSON list of {key, answer} read from standard input
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { factValue, readFacts, setFact } from "./lib/facts.mjs";
 import { isMain } from "./lib/hook-io.mjs";
 import { GROUPS, SETTINGS } from "./lib/settings-catalog.mjs";
-import { groupPopup, interpret, rootPopup } from "./lib/settings-menu.mjs";
+import { allPopups, groupPopup, interpret, rootPopup } from "./lib/settings-menu.mjs";
 
 export const NOTE_FILES = ["docs/dev/HANDOFF.md", "docs/dev/DELTAS.md", "docs/dev/SESSIONS.md"];
 const MARKER = "# CatKit session notes (kept local)";
@@ -114,7 +116,23 @@ function answer(root, key, text, write) {
   return 0;
 }
 
-export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.write(t)) {
+/** Saves a JSON list of {key, answer}; one setting that fails does not stop the others. Returns 2 when any failed. */
+export function answers(root, text, write) {
+  let list;
+  try {
+    list = JSON.parse(text);
+  } catch {
+    write("Give a JSON list of {\"key\": ..., \"answer\": ...} on standard input.\n");
+    return 2;
+  }
+  if (!Array.isArray(list) || list.some((x) => typeof x?.key !== "string" || typeof x?.answer !== "string")) {
+    write("Each entry needs a text \"key\" and a text \"answer\".\n");
+    return 2;
+  }
+  return list.reduce((code, x) => Math.max(code, answer(root, x.key, x.answer, write)), 0);
+}
+
+export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.write(t), readInput = () => readFileSync(0, "utf8")) {
   const root = git(cwd, "rev-parse", "--show-toplevel") ?? cwd;
   const apply = argv.includes("--apply");
   const [command, key, value] = argv.filter((a) => a !== "--apply");
@@ -122,6 +140,11 @@ export function main(argv, cwd = process.cwd(), write = (t) => process.stdout.wr
     write(`${table(root)}\n`);
     return 0;
   }
+  if (command === "menu" && key === "all") {
+    write(`${JSON.stringify(allPopups((s) => current(root, s)))}\n`);
+    return 0;
+  }
+  if (command === "answers") return answers(root, readInput(), write);
   if (command === "menu") {
     const popup = key === undefined ? rootPopup((s) => current(root, s)) : groupPopup(key, Number(value ?? 1), (s) => current(root, s));
     if (!popup) {

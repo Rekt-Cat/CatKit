@@ -1,8 +1,10 @@
 // The popup of /catkit:settings, built here so it is the same every time. The question dialogue holds at most 4 questions
-// of 2 to 4 choices (and always lets the owner type another answer), so a group is shown in pages of up to 4 settings.
+// of 2 to 4 choices (and always lets the owner type another answer), so a group is shown in pages of up to 3 settings and
+// the 4th question of each page is the way on or back.
 import { GROUPS, SETTINGS } from "./settings-catalog.mjs";
 
-export const PAGE_SIZE = 4;
+export const PAGE_SIZE = 3;
+export const NAV = { next: "Next page", previous: "Previous page", areas: "Back to areas", finish: "Save and finish" };
 const KEEP = "Keep current";
 const BACK = "Back to default";
 const WEAKER_WARNING = " A weaker model lowers the quality of checks.";
@@ -54,13 +56,35 @@ function questionFor(setting, value) {
   return { header, question: `${about} ${typed} to change it.`, multiSelect: false, options: [keep, { label: BACK, description: `Remove this project's value; the default is ${setting.usual}.` }] };
 }
 
-/** One popup (page, counted from 1) of a group: a question for each setting. Null when the group or page does not exist. */
+/** The last question of a page: where to go next. A choice that does not apply (no page before the first) is left out. */
+function navigation(page, pages, mark) {
+  const options = [
+    page < pages && { label: NAV.next, description: "Show the next page of this area." },
+    page > 1 && { label: NAV.previous, description: "Show the page before this one." },
+    { label: NAV.areas, description: "Pick another area; your answers so far are kept." },
+    { label: NAV.finish, description: "Save every answer given so far and close." },
+  ].filter(Boolean);
+  return { header: "Go to", question: `${mark}Where next?`, multiSelect: false, options };
+}
+
+/** One popup (page, counted from 1) of a group: a question for each setting, then the navigation question (it has no key). Null when the group or page does not exist. */
 export function groupPopup(group, page, valueOf) {
   const all = editable(group);
   const pages = pagesOf(group);
   if (!GROUPS.includes(group) || !Number.isInteger(page) || page < 1 || page > pages) return null;
   const chosen = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  return { questions: chosen.map((s) => questionFor(s, valueOf(s))), keys: chosen.map((s) => s.key), page: `${page} of ${pages}` };
+  const mark = pages > 1 ? `[${page}/${pages}] ` : "";
+  const questions = chosen.map((s) => {
+    const q = questionFor(s, valueOf(s));
+    return { ...q, question: mark + q.question };
+  });
+  return { questions: [...questions, navigation(page, pages, mark)], keys: chosen.map((s) => s.key), page: `${page} of ${pages}` };
+}
+
+/** Every popup in one value, so the whole flow needs no command between two popups: the first one, then each page of each group. */
+export function allPopups(valueOf) {
+  const groups = Object.fromEntries(GROUPS.map((group) => [group, Array.from({ length: pagesOf(group) }, (_, i) => groupPopup(group, i + 1, valueOf))]));
+  return { root: rootPopup(valueOf), groups };
 }
 
 /** What a popup answer means for a setting: null (leave it), "default" (remove the choice) or the value to save. */
