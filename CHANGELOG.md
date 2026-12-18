@@ -3,6 +3,17 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.19.0
+
+- Added: an engineering rulebook (`references/engineering-rules.md`), written as the roles of one team (analyst, architect,
+  engineer, security, tester, reviewer, operator, writer). Each rule has its reason. The rules are a floor: a helper may break
+  one with a stated reason, and the reviewer judges the reason. No new helper and no new step; the architect, reviewer, tester,
+  debugger and refactorer read their part.
+- Changed: before writing a new function the builder searches the project for existing code and records it in a "Reuse"
+  section of `impl-notes.md`. The architect's plan says what is reused and what is new. The reviewer flags copy-paste and
+  abstractions with no second use. The project template's code standard adds "search first, extract when it would exist twice";
+  run `/catkit:kit-check` to see the difference in your copy.
+
 ## 0.18.1
 
 - Fixed: `/catkit:settings` printed a text list first. It now opens the question popup straight away: pick the area, then

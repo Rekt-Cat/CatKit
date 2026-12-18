@@ -41,6 +41,10 @@ critical and high problems those fixes left or caused; list anything smaller in 
 
 ## Quality checklist (one line each, pass or fail with `file:line`)
 
+Also read the "Reviewer" part of `${CLAUDE_PLUGIN_ROOT}/references/engineering-rules.md` and the "Reuse" section of
+`impl-notes.md`. A rule broken for a stated, sound reason is accepted; an unexplained break, or a rule followed into worse
+code, is a finding.
+
 Modular (one job per unit, existing layers kept, dependencies point one way); reusable (no copy-paste, existing helpers
 used); understandable (a newcomer can follow it: clear names, short flat functions); testable (logic apart from interface and
 input or output, what varies passed in); scalable (what grows with data or users has a bound; no repeated query or call per

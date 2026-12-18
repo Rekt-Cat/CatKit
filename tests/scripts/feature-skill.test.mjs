@@ -119,6 +119,17 @@ test("the self-check comes before review and an empty gate is not a pass", () =>
   assert.ok(section("full").indexOf("**Self-check**") < section("full").indexOf("**Review.**"));
 });
 
+test("the engineering rulebook is read by the builder and the helpers and can be broken with a reason", () => {
+  const rules = read("references/engineering-rules.md");
+  for (const part of ["Architect", "Engineer", "Security engineer", "Tester", "Reviewer"]) assert.ok(rules.includes(`## ${part}`), part);
+  assert.match(rules, /A floor, not a ceiling/);
+  assert.match(rules, /Judge each rule by its reason/);
+  assert.match(rules, /Search before you write/);
+  assert.match(read("skills/feature/SKILL.md"), /engineering-rules\.md/);
+  assert.match(section("Self-check (before the first review)"), /"Reuse" section/);
+  for (const agent of ["architect", "reviewer", "tester", "debugger", "refactorer"]) assert.match(read(`agents/${agent}.md`), /engineering-rules\.md/, agent);
+});
+
 test("rechecks are narrow and the owner decides after two", () => {
   const rounds = section("Review rounds");
   assert.match(rounds, /After 2 rechecks.*ask the owner/);
