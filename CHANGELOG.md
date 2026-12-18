@@ -3,6 +3,15 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.19.1
+
+- Changed: `/catkit:settings` chains its popups. One command loads every screen, so clicking an area opens its page straight
+  away with no approval in between, and your answers are saved in one run at the end (two approvals in all, before one for
+  every screen and every setting).
+- Added: every page ends with a "Go to" question: next page, previous page, back to areas, or save and finish. A page holds
+  3 settings and the question dialogue has no scroller, so a long area comes in up to 3 pages, marked `[2/3]`.
+  Closing a popup saves the earlier pages, not the open one.
+
 ## 0.19.0
 
 - Added: an engineering rulebook (`references/engineering-rules.md`), written as the roles of one team (analyst, architect,

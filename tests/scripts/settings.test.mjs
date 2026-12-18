@@ -22,13 +22,14 @@ function project() {
   writeFileSync(join(dir, "CLAUDE.md"), CLAUDE);
   mkdirSync(join(dir, "docs/dev"), { recursive: true });
   writeFileSync(join(dir, "docs/dev/HANDOFF.md"), "note\n");
+  const state = { stdin: "" };
   const run = (...argv) => {
     let out = "";
-    const code = main(argv, dir, (t) => (out += t));
+    const code = main(argv, dir, (t) => (out += t), () => state.stdin);
     return { code, out };
   };
   const read = (path) => readFileSync(join(dir, path), "utf8");
-  return { dir, git, run, read };
+  return { dir, git, run, read, state };
 }
 
 test("the list shows every setting and each helper of the kit", () => {
@@ -113,7 +114,34 @@ test("the pages hold every editable setting once, with the current value in each
   const text = JSON.stringify(JSON.parse(p.run("menu", "Limits and warnings", "1").out));
   assert.match(text, /File length: [^"]*Now: 400/);
   assert.equal(p.run("menu", "Nothing", "1").code, 2);
-  assert.equal(p.run("menu", "Helper models", "3").code, 2);
+  assert.equal(p.run("menu", "Helper models", "4").code, 2);
+});
+
+test("every page ends with a way back, and only offers moves that exist", () => {
+  const labels = (group, page) => JSON.parse(p.run("menu", group, String(page)).out).questions.at(-1).options.map((o) => o.label);
+  const p = project();
+  assert.deepEqual(labels("Helper models", 1), ["Next page", "Back to areas", "Save and finish"]);
+  assert.deepEqual(labels("Helper models", 2), ["Next page", "Previous page", "Back to areas", "Save and finish"]);
+  assert.deepEqual(labels("Helper models", 3), ["Previous page", "Back to areas", "Save and finish"]);
+  assert.deepEqual(labels("Session notes", 1), ["Back to areas", "Save and finish"]);
+  const page = JSON.parse(p.run("menu", "Helper models", "1").out);
+  assert.equal(page.questions.length, page.keys.length + 1);
+  assert.match(page.questions[0].question, /^\[1\/3\] /);
+});
+
+test("many answers are saved in one run and one bad answer does not stop the others", () => {
+  const p = project();
+  p.state.stdin = JSON.stringify([{ key: "model-reviewer", answer: "Opus" }, { key: "max-file-lines", answer: "lots" }, { key: "model-tester", answer: "Sonnet" }]);
+  const out = p.run("answers");
+  assert.equal(out.code, 2);
+  assert.match(p.read("CLAUDE.md"), /- model-reviewer: opus/);
+  assert.match(p.read("CLAUDE.md"), /- model-tester: sonnet/);
+  assert.match(out.out, /max-file-lines: .*whole number/);
+  p.state.stdin = "not json";
+  assert.equal(p.run("answers").code, 2);
+  const all = JSON.parse(p.run("menu", "all").out);
+  assert.equal(all.groups["Helper models"].length, 3);
+  assert.equal(all.root.questions.length, 1);
 });
 
 test("popup answers are saved, left alone or refused", () => {
@@ -143,5 +171,8 @@ test("the settings skill opens the popup first and prints no table", () => {
   assert.match(text, /Do not print a table/);
   assert.match(text, /select:AskUserQuestion/);
   assert.match(text, /settings\.mjs menu/);
-  assert.match(text, /answer <key>/);
+  assert.match(text, /menu all/);
+  assert.match(text, /Back to areas/);
+  assert.match(text, /settings\.mjs answers/);
+  assert.match(text, /Never save one setting at a time/);
 });
