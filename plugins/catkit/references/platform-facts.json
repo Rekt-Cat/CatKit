@@ -1,14 +1,15 @@
 {
-  "verified": "2026-12-07",
+  "verified": "2026-12-22",
   "reviewEveryDays": 30,
   "note": "What CatKit assumes about Claude Code and its models. Checked against the pages in sources. /catkit:whats-new compares this file with the current documentation; scripts/check-kit.mjs checks the agent files against it.",
   "modelAliases": ["opus", "sonnet", "haiku", "fable", "inherit"],
   "effortLevels": ["low", "medium", "high", "xhigh", "max"],
+  "modelNotes": "On 2026-12-22 the opus and sonnet aliases mean Opus 5.6 and Sonnet 5.6 (Claude Code 2.1.354); effort starts at medium on them. Every helper sets its own effort.",
   "relies": [
-    "A helper's frontmatter effort overrides the session effort; the call can override it again",
-    "A helper's maxTurns and disallowedTools: Agent (helpers cannot start helpers)",
-    "Model order of precedence: the call, then frontmatter, then CLAUDE_CODE_SUBAGENT_MODEL, then the main chat",
-    "Plugin agents ignore hooks, mcpServers and permissionMode in their frontmatter",
+    "A helper's frontmatter effort overrides the session effort; CLAUDE_CODE_EFFORT_LEVEL still wins over it; the call can override it again",
+    "A helper's maxTurns; helpers may start helpers by default (up to 3 layers), so every helper sets disallowedTools: Agent",
+    "Model order of precedence: the call, then frontmatter, then CLAUDE_CODE_SUBAGENT_MODEL, then the main chat (not re-read in full on 2026-12-22)",
+    "Plugin agents ignore hooks, mcpServers, permissionMode and initialPrompt in their frontmatter",
     "Effort levels depend on the model; an unsupported level falls back to the highest one below it"
   ],
   "sources": [

@@ -3,6 +3,14 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.19.2
+
+- Changed: the optional outside plugins unslop and diagram-design moved to newer reviewed commits (no hooks, nothing runs by
+  itself; details in `docs/THIRD-PARTY.md`). security-audit stays at its old pin: its newer code is large and was not read in full.
+- Changed: the notes on Claude Code (`platform-facts.json`) were checked again on 2026-12-22: an effort variable beats a helper's
+  own effort, helpers may start helpers by default (the kit's helpers still cannot), plugin agents also ignore `initialPrompt`.
+- Added: `docs/MODELS.md` says that `opus` and `sonnet` now mean Opus 5.6 and Sonnet 5.6 and how to stay on 5.5.
+
 ## 0.19.1
 
 - Changed: `/catkit:settings` chains its popups. One command loads every screen, so clicking an area opens its page straight

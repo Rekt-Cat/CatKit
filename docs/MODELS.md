@@ -31,6 +31,8 @@ moves to Opus after two failed attempts of its own.
 The strongest model, `fable`, is not a default: it may need paid usage credits. To use another model for one run, say so when
 you ask. `/catkit:set-models` changes a helper's model for one project.
 
+The names `opus` and `sonnet` in the helper files are aliases, so the kit follows Claude Code: since Claude Code 2.1.354 they mean Opus 5.6 and Sonnet 5.6, and effort starts at medium on those models. Every helper sets its own effort, so none of them depends on that default. To stay on Opus 5.5, set `ANTHROPIC_DEFAULT_OPUS_MODEL`.
+
 The turn limits are high so a helper is not cut off mid-thought. When a helper fails, it is retried at `high` effort before a
 stronger model is used. The turn limits are first guesses. "May write" is enforced for file edits by `guard-agent-scope`; a shell command can still
 write, so the helpers' instructions say the same.
