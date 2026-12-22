@@ -237,7 +237,9 @@ test("guard-large-read asks for a part of a very large file, and only then", () 
 });
 
 test("run-quiet keeps the exit code, shows the first error and keeps the full log", () => {
-  const program = "for (let i = 1; i <= 400; i++) console.log(i === 50 ? 'AssertionError: first problem' : 'line ' + i); process.exit(Number(process.argv[1]))";
+  // process.exitCode, not process.exit(): exiting at once can drop output that is still waiting to be written to the pipe
+  // (on Linux a run lost 93 of 400 lines), which made this test fail now and then.
+  const program = "for (let i = 1; i <= 400; i++) console.log(i === 50 ? 'AssertionError: first problem' : 'line ' + i); process.exitCode = Number(process.argv[1])";
   const run = (code) => spawnSync(process.execPath, [join(SCRIPTS, "run-quiet.mjs"), process.execPath, "-e", program, String(code)], { encoding: "utf8" });
   const failed = run(3);
   assert.equal(failed.status, 3);
