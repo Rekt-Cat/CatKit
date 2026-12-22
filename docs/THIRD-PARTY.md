@@ -5,9 +5,11 @@ one commit that was read before it was listed. `scripts/check-kit.mjs` fails if 
 
 | Name | Repository | Licence | Pinned commit | Reviewed | What it is | Look out for |
 | ---- | ---------- | ------- | ------------- | -------- | ---------- | ------------ |
-| diagram-design | cathrynlavery/diagram-design | MIT | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | 2026-12-02 | Diagrams as self-contained HTML and SVG | A long description is loaded every session; generated pages load web fonts |
+| diagram-design | cathrynlavery/diagram-design | MIT | `70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc` | 2026-12-22 | Diagrams as self-contained HTML and SVG | A long description is loaded every session; generated pages load web fonts; the repository holds an MCP server file that its manifest does not register |
 | security-audit | cloudflare/security-audit-skill | MIT | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | 2026-12-02 | A defensive, source-first security audit | A full audit starts several helpers: costly; only when asked |
-| unslop | heydamir/unslop | CC-BY-4.0 | `620163eedb3529d9cd23a3994ed8d287d06f760d` | 2026-12-02 | Fixes generic-looking web interfaces | Keep the credit; its values belong in your own constants |
+| unslop | heydamir/unslop | CC-BY-4.0 | `7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd` | 2026-12-22 | Fixes generic-looking web interfaces | Keep the credit; its values belong in your own constants; it asks before paid image generation; the story video needs Playwright and ffmpeg |
+
+security-audit stays at its 2026-12-02 pin. On 2026-12-22 the repository was 88 commits ahead, with about 20 new scripts (dependency lookups over the network, agent processes, an outside `opencode` command). It asks before each, but the code was not read line by line: read it all with `/catkit:vet-extension` before moving that pin.
 
 ## Installing one
 
