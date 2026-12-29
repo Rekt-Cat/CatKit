@@ -18,6 +18,7 @@ const limit = (key, about, usual, extra) => fact("Limits and warnings", key, abo
 
 export const SETTINGS = [
   { group: "Session notes", key: "session-notes", about: "handoff, deltas and session list: kept on this computer (local) or committed (tracked)", usual: "local (you are asked first)", where: "clone", options: SESSION_CHOICES },
+  fact("Session notes", "suggest-pipeline", "at session start, remind that code changes can go through /catkit:do feature (on or off)", "on", { options: ["on", "off"] }),
   ...HELPERS.map((name) => fact("Helper models", `model-${name}`, `model of the ${name}`, "the kit's choice", { options: MODELS })),
   project("types", "type-check command"),
   project("lint", "lint command"),

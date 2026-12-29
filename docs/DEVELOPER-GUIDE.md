@@ -18,10 +18,10 @@ model and effort your session is set to.
 
 | Run | Writes the code | Helpers it calls (model, effort) |
 | --- | --------------- | -------------------------------- |
-| **Quick** (`/catkit:feature`) | main chat | tester (Sonnet, medium), reviewer (**Sonnet**, high), docs-keeper if needed (Sonnet, medium) |
-| **Full** (`/catkit:feature full`) | main chat | architect (**Opus**, high), tester (Sonnet, medium), reviewer (**Opus**, high), docs-keeper if needed (Sonnet, medium) |
-| **Fix** (`/catkit:feature fix`) | main chat | reviewer (Sonnet, high; **Opus** if risky); debugger only if the cause stays unclear or 2 attempts fail (Sonnet, high; then **Opus**) |
-| **Refactor** (`/catkit:feature refactor`) | refactorer | refactorer (Sonnet, high), reviewer (Sonnet, high; **Opus** if risky); a tester first, if you agree to add missing tests |
+| **Quick** (`/catkit:do feature`) | main chat | tester (Sonnet, medium), reviewer (**Sonnet**, high), docs-keeper if needed (Sonnet, medium) |
+| **Full** (`/catkit:do feature full`) | main chat | architect (**Opus**, high), tester (Sonnet, medium), reviewer (**Opus**, high), docs-keeper if needed (Sonnet, medium) |
+| **Fix** (`/catkit:do fix`) | main chat | reviewer (Sonnet, high; **Opus** if risky); debugger only if the cause stays unclear or 2 attempts fail (Sonnet, high; then **Opus**) |
+| **Refactor** (`/catkit:do refactor`) | refactorer | refactorer (Sonnet, high), reviewer (Sonnet, high; **Opus** if risky); a tester first, if you agree to add missing tests |
 | **Review on request** (`use the catkit:reviewer agent`) | nobody | reviewer (**Opus**, high) |
 | **Project audit** (`use the catkit:auditor agent`) | nobody | auditor (**Opus**, high) |
 
@@ -103,11 +103,11 @@ existing code, follow [this guide](guides/04-EXISTING-PROJECT.md).
 **"I have an idea but can't describe it well."**
 `/catkit:sharpen make the dashboard feel faster`<br>
 It reads the project, asks only what it can't find out, and writes a detailed brief. Use the brief as your task for
-`/catkit:feature`. After you confirm it, it offers to save the brief as `.catkit/briefs/<name>.md`, so the next commands can
+`/catkit:do feature`. After you confirm it, it offers to save the brief as `.catkit/briefs/<name>.md`, so the next commands can
 read it by name.
 
 **"I'm adding a normal feature."**
-`/catkit:feature add a CSV export button to the reports page`<br>
+`/catkit:do feature add a CSV export button to the reports page`<br>
 You get a detailed plan, a branch, code, tests, a review and a commit message. If it turns out risky, it asks before
 going full.
 
@@ -115,17 +115,17 @@ going full.
 
 1. `/catkit:grill <your design>` to settle the decisions.
 2. `/catkit:sharpen <idea>`, to save the brief.
-3. `/catkit:feature full <name>`: it makes the plan, then a threat model of the plan (who could misuse it, what stops them,
+3. `/catkit:do feature full <name>`: it makes the plan, then a threat model of the plan (who could misuse it, what stops them,
    what is missing), turns each "what is missing" row into a requirement and asks you to approve both. Read the plan and its edge cases carefully before you approve.
 4. `/catkit:risk-check` on the finished change.
 
 **"Something is broken."**
-`/catkit:feature fix uploads over 5 MB fail silently; expected an error message`<br>
+`/catkit:do fix uploads over 5 MB fail silently; expected an error message`<br>
 Say what you saw, what you expected and how to reproduce it. It finds the cause and writes a failing test before fixing.
 It also fixes anything broken in the functions it changes; problems elsewhere are listed for you, not fixed.
 
 **"This code is a mess."**
-`/catkit:feature refactor the order pricing module`<br>
+`/catkit:do refactor the order pricing module`<br>
 It needs tests that cover the code. Without them it offers to add tests of today's behaviour first.
 
 **"I edited by hand or in plain chat and want to commit."**

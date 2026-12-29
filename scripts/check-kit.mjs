@@ -299,7 +299,7 @@ export function checkCommandNames(root) {
   const names = new Set(pluginFolders(root, "skills").flatMap((folder) => readdirSync(join(root, folder))));
   if (names.size === 0) return [];
   const problems = [];
-  for (const file of listFiles(root).filter((f) => f.endsWith(".md"))) {
+  for (const file of listFiles(root).filter((f) => f.endsWith(".md") && f !== "CHANGELOG.md")) { // the changelog keeps old names as history
     for (const match of readFileSync(join(root, file), "utf8").matchAll(/\/catkit:([a-z][a-z-]*)/g)) {
       if (!names.has(match[1])) problems.push(`${file}: "/catkit:${match[1]}" is not a command of the kit.`);
     }

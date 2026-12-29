@@ -11,11 +11,11 @@ Treat it as a claim and check.
 | --------- | --- | ---------------------- |
 | A vague idea | `/catkit:sharpen` | what is wrong, change or only plan, scope, what proves it |
 | A big or risky design | `/catkit:grill` | decisions in order, each with a recommended answer |
-| A new feature | `/catkit:feature` (quick) | usually nothing; **whether to go full** if it is risky or big |
-| A risky or big feature | `/catkit:feature full` | gaps in the request; **approval of the plan**; if the plan turns out wrong |
+| A new feature | `/catkit:do feature` (quick) | usually nothing; **whether to go full** if it is risky or big |
+| A risky or big feature | `/catkit:do feature full` | gaps in the request; **approval of the plan**; if the plan turns out wrong |
 | A few lines, no risk | plain chat | nothing |
-| A bug | `/catkit:feature fix` | what you saw and expected; whether the chosen `fix/` branch is right |
-| Cleaning code | `/catkit:feature refactor` | whether to add tests first if the code has none |
+| A bug | `/catkit:do fix` | what you saw and expected; whether the chosen `fix/` branch is right |
+| Cleaning code | `/catkit:do refactor` | whether to add tests first if the code has none |
 | A question | plain chat | nothing; advice, no edits |
 | Committing | `/catkit:commit` | **yes or no** to the files and message |
 | Checking without committing | `/catkit:pre-commit-gate` | nothing |

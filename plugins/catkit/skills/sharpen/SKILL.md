@@ -61,7 +61,7 @@ brief, but never by leaving out a part; where a part does not apply, say why in 
 - **Design:** the layers touched, the simplest design that works, and the options you rejected with a reason.
 - **Constraints.**
 - **Risks,** what would fail first in production, and any risky area touched (stored data, permissions, sign-in, secrets,
-  uploads, retries, money, deployment, a new package), with whether `/catkit:feature full` is advisable.
+  uploads, retries, money, deployment, a new package), with whether `/catkit:do feature full` is advisable.
 - **Assumptions,** each with the recommended answer you took.
 - **Open questions.**
 
@@ -70,7 +70,7 @@ Then one sentence restating the request, followed by "Is this right?". Stop ther
 ## 6. Save it, only after a yes
 
 When the owner confirms the brief, offer to save it as `.catkit/briefs/<short-name>.md` so `/catkit:threat-model <short-name>`
-and `/catkit:feature <short-name>` can read it without pasting. This is the only file you write, and only after the yes. First
+and `/catkit:do feature <short-name>` can read it without pasting. This is the only file you write, and only after the yes. First
 make sure Git ignores `.catkit/` (`git check-ignore .catkit/x`; if it does not, add `.catkit/` to `.git/info/exclude`). Say
 the path. Do not start the work.
 

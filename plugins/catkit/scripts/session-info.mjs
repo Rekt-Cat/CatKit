@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { factValue, readFacts } from "./lib/facts.mjs";
 import { isMain, readInput } from "./lib/hook-io.mjs";
 
 export const STALE_AFTER_DAYS = 3;
@@ -85,6 +86,12 @@ export function freshnessNudge(root, now = new Date()) {
   return Number(commits) > 0 ? `Freshness check overdue: ${days} days. Run /catkit:kit-check freshness.` : null;
 }
 
+/** One line about the pipeline, only when a handoff note is being read and the project has not turned it off (suggest-pipeline: off). */
+export function pipelineHint(root, hasHandoff) {
+  if (!hasHandoff || factValue(readFacts(root)["suggest-pipeline"]).toLowerCase() === "off") return null;
+  return "CatKit pipeline: the owner starts it by typing /catkit:do feature <task> (or fix, refactor, or /catkit:do ui for a design only). If a code task arrives as plain text, say once that the command exists, then do what was asked. Never start the pipeline unasked.";
+}
+
 export function report(cwd, now = new Date()) {
   const root = run(cwd, "git", "rev-parse", "--show-toplevel");
   if (!root) return "";
@@ -93,6 +100,8 @@ export function report(cwd, now = new Date()) {
   if (warnings.length > 0) parts.push(`CatKit setup warnings:\n${warnings.map((w) => `- ${w}`).join("\n")}`);
   const handoff = handoffSection(root, now);
   if (handoff) parts.push(handoff);
+  const hint = pipelineHint(root, Boolean(handoff));
+  if (hint) parts.push(hint);
   const deltas = openDeltas(root);
   if (deltas.open > 0) parts.push(`Open deltas in docs/dev/DELTAS*.md: ${deltas.open} (${deltas.immediate} immediate). Read them before relying on the documents.`);
   const nudge = freshnessNudge(root, now);

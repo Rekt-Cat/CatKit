@@ -11,7 +11,7 @@ const WEAKER_WARNING = " A weaker model lowers the quality of checks.";
 const CAREFUL = new Set(["model-reviewer", "model-architect", "model-auditor"]);
 
 const LABELS = {
-  "session-notes": "Notes", "default-branch": "Main branch", "commit-scopes": "Commit areas", "plans-folder": "Plans folder",
+  "session-notes": "Notes", "suggest-pipeline": "Pipeline", "default-branch": "Main branch", "commit-scopes": "Commit areas", "plans-folder": "Plans folder",
   "docs-paths": "Docs folders", "docs-map": "Docs map", "test-paths": "Test paths", "risk-paths": "Risky paths",
   "max-file-lines": "File length", "changed-coverage-min": "Coverage", "coverage-report": "Reports",
   "structure-ignore": "Skipped dirs", layers: "Layers", "import-aliases": "Aliases", types: "Types", lint: "Lint", test: "Test",
@@ -43,6 +43,10 @@ function questionFor(setting, value) {
     return { header, question: `${about} Where should session notes live?`, multiSelect: false, options };
   }
   const keep = { label: KEEP, description: `Leave it as it is: ${now}.` };
+  if (setting.key === "suggest-pipeline") {
+    const options = [keep, { label: "On", description: "Remind at session start that /catkit:do feature starts the pipeline." }, { label: "Off", description: "Say nothing about it." }, { label: BACK, description: "Remove this project's choice; the default is on." }];
+    return { header, question: `${about} Pick on or off.`, multiSelect: false, options };
+  }
   if (setting.options) {
     const note = CAREFUL.has(setting.key) ? WEAKER_WARNING : "";
     return {

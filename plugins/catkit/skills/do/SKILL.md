@@ -1,14 +1,16 @@
 ---
-name: feature
-description: Takes a change from request to commit message (plan, branch, code, tests, review, quality gate). Quick by default and asks before going full, which adds the architect and your approval of its plan. Variants full, fix and refactor. Never commits.
+name: do
+description: "Takes a change from request to commit message (plan, branch, code, tests, review, quality gate). Quick by default and asks before going full, which adds the architect and your approval of its plan. Kinds: feature, feature full, fix, refactor, and ui (design a UI only, builds nothing). Never commits."
 disable-model-invocation: true
-argument-hint: "[full|fix|refactor] <what you want>"
+argument-hint: "feature [full] | fix | refactor | ui  <what you want>"
 ---
 
 Run the pipeline for: $ARGUMENTS
 
-The first word picks the variant: `full`, `fix` or `refactor`; anything else is a **quick** feature (a first word `quick`
-means the same and is not part of the task). If there is no task, ask for it. You are the conductor: you call the helpers,
+The first word picks the kind of work: `feature` (a **quick** feature; `feature full` is the full pipeline), `fix`, `refactor`
+or `ui` (design only: read `${CLAUDE_PLUGIN_ROOT}/references/ui-design.md` and follow it for the rest of the request; this
+file's pipeline does not run). A first word `full` or `quick` alone means the same as `feature full` or `feature`. Any other
+first word is part of the task of a quick feature. The words after the kind are the task. If there is no task, ask for it. You are the conductor: you call the helpers,
 write their reports to files and write the application code yourself.
 
 ## Rules for every variant
@@ -55,10 +57,19 @@ A change has UI when it changes what a person sees or does on a screen: a page, 
 menu, or any of their states (empty, loading, error, too long, not allowed). Judge it from the approved plan. A change with no
 UI gets no preview.
 
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/references/ui-rules.md` before the preview ("Direction" and "Tokens") and again before the
+build. They are a floor with a reason for each rule: break one only with a stated reason, never silently.
+
+**A design from `/catkit:do ui`.** If the task names a folder `.catkit/runs/<name>/ui/` holding `design.md` and `mockup.html`, that pair is the
+approved preview: copy it into this run's `ui/` folder, skip steps 1 to 3 below, write "UI" in `brief.md` from `design.md`, and
+build to match; a difference must be asked about first.
+
 **When:** in quick, full and fix, after the plan is approved (plan mode is over) and **before the branch and the build**. In
 fix, when the fix changes what is shown.
 
-1. **Build a static preview** of the planned UI: plain HTML and CSS with fake data (example names; no secrets, no real
+1. **Choose a direction,** only when the project has no design to follow: offer 3 or 4 (each with a background, an accent, a
+   typeface and one line of reason), with the question tool, so the owner picks one or types an idea of their own or a mix; wait for the answer and build only the chosen direction, never one for each. Then
+   **build a static preview** of the planned UI: plain HTML and CSS with fake data (example names; no secrets, no real
    people), in the look of the project: read its components, styles and tokens first and reuse its colours, spacing and
    wording. Show every state from the plan's edge cases. It is a picture to react to, not code to ship.
 2. **Show it.** Always save the page as `.catkit/runs/<short-name>/ui/mockup.html`. If the artifact tools are available (load
@@ -68,7 +79,7 @@ fix, when the fix changes what is shown.
    preview and say so.
 3. **Take suggestions.** Ask what to change, revise, and show it again (a new version of the artifact; update the file). As
    many rounds as the owner wants. Do not start building while the owner is still changing it.
-4. **When the owner says the UI is done,** write what was agreed into `brief.md` under "UI" (what is shown in each state and
+4. **When the owner says the UI is done,** write what was agreed into `brief.md` under "UI" (the chosen direction and tokens, what is shown in each state and
    what changed since the first version). If the UI changed the plan (a new field, message or state), update the plan and say
    what changed. Then continue with the branch and the build, and build the UI to match the approved preview; a difference
    must be asked about first.

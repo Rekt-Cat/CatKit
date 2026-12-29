@@ -12,7 +12,7 @@ Before this, set up the computer: [macOS or Linux](01-NEW-COMPUTER-MAC-LINUX.md)
 5. Make the first commit (message like `chore: set up the project`), create the repository on GitHub and push `main`.
 6. Wait for CI to be green. A web project without a test script fails on purpose: write one small test first.
 7. Switch on the [GitHub settings](05-GITHUB-SETTINGS.md).
-8. From now on work on branches: `/catkit:feature <task>`.
+8. From now on work on branches: `/catkit:do feature <task>`.
 
 You can run the program without Claude, from the project folder:
 `node <kit>/plugins/catkit/scripts/setup-project.mjs --stack web` shows the plan; add `--apply` to write.

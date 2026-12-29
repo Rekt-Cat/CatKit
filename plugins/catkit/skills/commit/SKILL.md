@@ -23,7 +23,7 @@ files and the message you show.** Never push, merge or deploy.
 3. **Check.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/quality-gate.mjs" --run` (add `--require-tests` for a bug fix). Scan the
    uncommitted changes with gitleaks if installed; otherwise say it was not run. If a check fails, show it and stop. Say if a
    document is now wrong.
-4. **Write the message** to `.catkit/commit/COMMIT_MSG` (make sure Git ignores it, as `/catkit:feature` does). Reuse the
+4. **Write the message** to `.catkit/commit/COMMIT_MSG` (make sure Git ignores it, as `/catkit:do feature` does). Reuse the
    `COMMIT_MSG` of a run in `.catkit/runs/` only if it still matches the chosen files. Format: `type(scope): title` in the
    project's rules, an empty line, then **Why**, **What**, **Tests** and **Risk and follow-up**, with a `Bug-kind:` footer for
    a fix. Under Tests, name only checks you saw run, and say what was not verified. No attribution lines. Neutral wording for
