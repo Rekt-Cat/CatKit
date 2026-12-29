@@ -126,6 +126,18 @@ test("an outside plugin must be pinned to a commit that is written in THIRD-PART
   assert.equal(kit({ source: "github", repo: "a/b", sha }, `| x | ${sha} |\n`), "");
 });
 
+test("the README status line must name the released version", () => {
+  const kit = (readme) => checkManifests(project({
+    ".claude-plugin/marketplace.json": JSON.stringify({ name: "demo", owner: { name: "S" }, plugins: [{ name: "x", source: "./plugins/x" }] }),
+    "plugins/x/.claude-plugin/plugin.json": JSON.stringify({ name: "x", version: "1.2.3" }),
+    "CHANGELOG.md": "## 1.2.3\n",
+    "README.md": readme,
+  }).dir).join(" ");
+  assert.match(kit("> **Status: early (version 1.2.2).** Built."), /says version 1\.2\.2, but plugin\.json says 1\.2\.3/);
+  assert.equal(kit("> **Status: early (version 1.2.3).** Built."), "");
+  assert.equal(kit("No status line here."), "");
+});
+
 test("the real marketplace pins every outside plugin", () => {
   const market = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), "utf8"));
   const outside = market.plugins.filter((p) => typeof p.source !== "string");
