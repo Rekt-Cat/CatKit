@@ -6,12 +6,13 @@ off), `risk-check`, `decision-log` and `what-we-used`.
 | Command | What it does |
 | ------- | ------------ |
 | `/catkit:sharpen <rough idea>` | Reads the project, asks only the questions it cannot answer itself (each with a recommended answer), and writes a detailed brief (no line limit: today's code, numbered requirements, edge cases, design, risks). Changes no project file; after a yes it saves the brief under `.catkit/briefs/` |
-| `/catkit:feature <task>` | **Quick**, the default: a detailed plan without the architect, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. A big change is built in slices; review rechecks are narrow, and you choose when minor findings are fixed. Never commits |
-| `/catkit:feature full <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, an Opus reviewer, documents, quality gate and commit message |
-| `/catkit:feature fix <bug>` | Root cause first, a failing test, then a small fix on the right `fix/` branch and a review, repeated after a serious finding. It also fixes what is broken in the functions it changes. The main chat does the work; the debugger takes over if the cause stays unclear or two attempts fail |
+| `/catkit:do feature <task>` | **Quick**, the default: a detailed plan without the architect, a risk check, a branch, the code, tests, a Sonnet reviewer, quality gate and a ready commit message. If the change is risky or big it **asks** whether to go full. A big change is built in slices; review rechecks are narrow, and you choose when minor findings are fixed. Never commits |
+| `/catkit:do feature full <task>` | The full pipeline: brief, the architect's plan, **your approval**, a branch, the code, tests, an Opus reviewer, documents, quality gate and commit message |
+| `/catkit:do fix <bug>` | Root cause first, a failing test, then a small fix on the right `fix/` branch and a review, repeated after a serious finding. It also fixes what is broken in the functions it changes. The main chat does the work; the debugger takes over if the cause stays unclear or two attempts fail |
+| `/catkit:do ui <what the UI should do>` | Designs a UI as a mock-up you can react to: asks questions when the prompt is vague or has no UI, lets you pick a direction (or type your own), changes nothing in the project, and saves `design.md` for `/catkit:do feature` to build from |
 | `/catkit:setup-project` | Adds the kit's project files (see the [new](guides/03-NEW-PROJECT.md) and [existing project](guides/04-EXISTING-PROJECT.md) guides). Shows the plan first, never overwrites |
 | `/catkit:close-session` | Looks at the session (read-only), says what is unverified, tells you whether to resume or hand off, and asks before writing anything. Also starts when you sign off ("thanks, see you tomorrow"). `full` skips straight to saving, still asking before each write |
-| `/catkit:feature refactor <target>` | Restructures code only when tests cover it, and proves behaviour is unchanged |
+| `/catkit:do refactor <target>` | Restructures code only when tests cover it, and proves behaviour is unchanged |
 
 For a tiny change, plain chat is cheaper than any pipeline.
 
@@ -24,7 +25,7 @@ For a tiny change, plain chat is cheaper than any pipeline.
 | `/catkit:commit` | Picks the change's files, checks them, writes the title and body, shows both and **commits after your yes**. Never on the default branch; never pushes |
 | `/catkit:pr` | Title and description for a pull request, from what the branch adds to the default branch, ready to paste. After an earlier merge only the new work is described. Never pushes or opens it |
 | `/catkit:risk-check` | Answers the project's risk checklist (Claude may load it when a risky area changes) |
-| `/catkit:threat-model <thing or brief name>` | A plain-words threat model; from a saved brief it reads it, and it saves the model for `/catkit:feature`. `/catkit:feature full` runs one by itself over the plan |
+| `/catkit:threat-model <thing or brief name>` | A plain-words threat model; from a saved brief it reads it, and it saves the model for `/catkit:do feature`. `/catkit:do feature full` runs one by itself over the plan |
 | `/catkit:deps-secrets-audit` | Vulnerable dependencies and leaked secrets; report only |
 | `/catkit:cost-limits-review` | Free amounts, caps and missing limits per service, and Claude usage |
 | `/catkit:decision-log <decision>` | A dated decision entry (Claude may load it) |

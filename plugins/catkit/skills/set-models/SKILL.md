@@ -13,6 +13,6 @@ Request: $ARGUMENTS
    model without saying clearly that it lowers the quality of checks. `fable` may need paid usage credits.
 3. After a yes, run it again with `--apply`.
 
-The change is a `model-<helper>` line in "Project facts". `/catkit:feature` passes it to the helper in every kind of run, in
+The change is a `model-<helper>` line in "Project facts". `/catkit:do feature` passes it to the helper in every kind of run, in
 place of its own choice (so `reviewer opus` also puts quick runs on Opus). When calling a helper
 by hand, pass that model too.

@@ -9,6 +9,8 @@
 
 <one concrete action>
 
+Start it with: `<the /catkit:do feature or /catkit:do ui command that starts it, or "plain message" when it is not a code change>`
+
 ## State
 
 - Done (and how it was checked):

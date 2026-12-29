@@ -47,7 +47,7 @@ with `settings.mjs set session-notes local --apply` (or `tracked`). If it lists 
 separately before running the `git rm --cached` command it prints. It can be changed later with `/catkit:settings`.
 
 1. **Handoff note** `docs/dev/HANDOFF.md`: replace the whole note each time, from the template, with the header values the
-   script printed. The next step comes first. Decisions carry the rejected option and why. Point to files; do not copy them.
+   script printed. The next step comes first, with a line "Start it with:" holding the command that starts it (see "Last message"). Decisions carry the rejected option and why. Point to files; do not copy them.
    Anything private goes to `docs/dev/HANDOFF.local.md`. Then run
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-handoff.mjs"` and fix what it reports. Say that a tracked note reaches another
    computer only after it is committed and pushed, and a local one never leaves this computer.
@@ -66,5 +66,15 @@ separately before running the `git rm --cached` command it prints. It can be cha
 
 ## Last message
 
-Six lines: done / not done / unverified / waiting on the owner / risks / where the handoff is. Then a first message the owner
-can paste into the next chat.
+Six lines: done / not done / unverified / waiting on the owner / risks / where the handoff is. Then the first message for the
+next chat, in two forms the owner can choose from:
+
+1. **With the pipeline** (when the next step is a code change): a first line that starts with the command, then the task in
+   plain words and a pointer to `docs/dev/HANDOFF.md` (and to the saved brief or design, if there is one). Pick the variant
+   from the next step: `/catkit:do feature <task>` for a feature (`full` when it is risky or big), `/catkit:do fix <bug>`
+   for a bug, `/catkit:do refactor <what>` for a restructure, `/catkit:do ui <what>` for a design only. Only a message
+   that begins with the command starts the pipeline; plain text is just a request.
+2. **Plain**, the same request without the command, for owners who do not want the pipeline.
+
+When the next step is not a code change (a decision, a review, research), give only the plain message. Never run the
+command yourself: only the owner can start it.

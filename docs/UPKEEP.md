@@ -12,7 +12,7 @@ section instead of a whole long file. Once the index exists, the commit hook fai
 | ---- | -------- | ------------------ |
 | Made by a script | the docs index | cannot be wrong while the commit hook checks it |
 | Kept by hand | plan, setup notes | a first-lines header, listed when overdue or when a linked file changed |
-| Prompted | decisions, tools list, deltas | `feature` and `close-session` ask; they depend on your yes |
+| Prompted | decisions, tools list, deltas | `do` and `close-session` ask; they depend on your yes |
 | Only you can see | hosting settings, spending caps | a reminder in the monthly review |
 
 Header for a hand-kept document:
@@ -40,7 +40,7 @@ In "Project facts":
 ```
 
 The quality gate warns when a mapped area changes and its document does not, and fails when the area is a risk path. It
-checks that the document changed, not that the change is good. `/catkit:feature` also treats a change in a risk path as risky
+checks that the document changed, not that the change is good. `/catkit:do feature` also treats a change in a risk path as risky
 ([which runs count as risky](SKILLS.md#which-runs-count-as-risky)).
 
 ## Before adopting an outside plugin

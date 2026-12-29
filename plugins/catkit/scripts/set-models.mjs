@@ -13,7 +13,7 @@ import { isMain } from "./lib/hook-io.mjs";
 
 export const MODELS = ["opus", "sonnet", "haiku", "fable", "default"];
 const PIPELINE_REVIEWER =
-  "In /catkit:feature the reviewer runs on sonnet in quick runs, and in fix and refactor unless risky; a model set here wins.";
+  "In /catkit:do feature the reviewer runs on sonnet in quick runs, and in fix and refactor unless risky; a model set here wins.";
 const AGENTS = join(dirname(fileURLToPath(import.meta.url)), "..", "agents");
 
 /** Each helper and the model written in its file. */

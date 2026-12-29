@@ -40,6 +40,7 @@ a reasoned exception is accepted, an unexplained one is a finding.
 - No dead code, commented-out code or stray debugging output, so what is there is what runs. Comments explain the non-obvious why.
 - Follow the style of the code around it, so the project reads as one. Fix what you touch; leave the rest and list it, so the change stays reviewable.
 - Work in small steps; after each, types and lint pass, so a failure points at the last step. A shortcut is marked `shortcut: <limit>, <when to upgrade>`.
+- For UI, also follow `references/ui-rules.md`, so interfaces are chosen and not left to defaults.
 - At the end of the build, `impl-notes.md` has a **Reuse** section: what existing code you used, each new helper and why nothing existing fit, any near-duplicate you left and why, and any rule you broke and why.
 
 ## Security engineer

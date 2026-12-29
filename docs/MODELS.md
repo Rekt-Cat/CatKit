@@ -16,7 +16,7 @@ One table of the defaults. `scripts/check-kit.mjs` fails when it differs from th
 Call one by name ("use the catkit:reviewer agent") or pick it with `@` in the chat. They run only when you ask, and none of
 them can start more helpers. Each run starts with no memory of your chat and uses extra usage.
 
-The table shows each helper's own file, used when you call it yourself. `/catkit:feature` chooses for the reviewer:
+The table shows each helper's own file, used when you call it yourself. `/catkit:do feature` chooses for the reviewer:
 
 | Run | Reviewer |
 | --- | --- |

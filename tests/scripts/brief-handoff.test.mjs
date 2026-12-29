@@ -1,4 +1,4 @@
-// The hand-off between /catkit:sharpen, /catkit:threat-model and /catkit:feature, and the pointer to the outside audit, are
+// The hand-off between /catkit:sharpen, /catkit:threat-model and /catkit:do feature, and the pointer to the outside audit, are
 // instructions. These tests only keep them from being dropped by a later edit.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8").replace(/\s+/g, " ");
 const sharpen = read("plugins/catkit/skills/sharpen/SKILL.md");
 const threat = read("plugins/catkit/skills/threat-model/SKILL.md");
-const feature = read("plugins/catkit/skills/feature/SKILL.md");
+const feature = read("plugins/catkit/skills/do/SKILL.md");
 const whatsNew = read("plugins/catkit/skills/whats-new/SKILL.md");
 
 test("sharpen saves the brief only after a yes, into the folder Git ignores", () => {

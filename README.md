@@ -12,7 +12,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 </div>
 
 > [!NOTE]
-> **Status: early (version 0.18.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
+> **Status: early (version 0.20.0).** Built, tested on macOS, Linux and Windows in CI, and tried in short real sessions.
 > **It has had little use on real projects so far**, so no results are claimed here.
 
 ## What it does for you
@@ -40,7 +40,7 @@ The same safeguards, helpers and way of working in every web, Python, Unity and 
 **3. Ask for something:**
 
 ```
-/catkit:feature add a CSV export button to the reports page
+/catkit:do feature add a CSV export button to the reports page
 ```
 
 Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/guides/01-NEW-COMPUTER-MAC-LINUX.md) ·
@@ -53,10 +53,11 @@ Full steps, including the secret scanner the hooks need: [macOS and Linux](docs/
 | You want to... | Type |
 | :------------- | :--- |
 | Turn a vague idea into a clear task | `/catkit:sharpen <idea>` |
-| Build a normal feature | `/catkit:feature <task>` |
-| Build something risky or big | `/catkit:feature full <task>` |
-| Fix a bug | `/catkit:feature fix <bug>` |
-| Clean up code | `/catkit:feature refactor <target>` |
+| Build a normal feature | `/catkit:do feature <task>` |
+| Build something risky or big | `/catkit:do feature full <task>` |
+| Fix a bug | `/catkit:do fix <bug>` |
+| Clean up code | `/catkit:do refactor <target>` |
+| Design a screen only (a mock-up, nothing built) | `/catkit:do ui <what it should do>` |
 | Commit | `/catkit:commit` |
 | Write a pull request | `/catkit:pr` |
 | Stop for the day | `/catkit:close-session` |
@@ -73,17 +74,18 @@ First time, once: `/plugin install catkit@catkit`, restart Claude Code, then `/c
 
 | Situation | Commands, in order |
 | :-------- | :----------------- |
-| **A small, clear feature** (the usual case) | 1. `/catkit:feature <task>`: read and approve the plan<br>2. try it by hand, as the last message says<br>3. `/catkit:commit`<br>4. push, then `/catkit:pr` |
-| **A vague idea** | 1. `/catkit:sharpen <idea>`: answer its questions, confirm, let it save the brief<br>2. `/catkit:feature <brief-name>`<br>3. `/catkit:commit`, then `/catkit:pr` |
-| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:feature full <brief-name>`: it plans, threat-models the plan and asks you to approve both<br>3. `/catkit:risk-check` on the result<br>4. `/catkit:commit`, then `/catkit:pr` |
-| **A bug** | 1. `/catkit:feature fix <what you saw and what you expected>`: approve the cause and the fix<br>2. `/catkit:commit`, then `/catkit:pr` |
-| **Messy code** | 1. `/catkit:feature refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **A small, clear feature** (the usual case) | 1. `/catkit:do feature <task>`: read and approve the plan<br>2. try it by hand, as the last message says<br>3. `/catkit:commit`<br>4. push, then `/catkit:pr` |
+| **A vague idea** | 1. `/catkit:sharpen <idea>`: answer its questions, confirm, let it save the brief<br>2. `/catkit:do feature <brief-name>`<br>3. `/catkit:commit`, then `/catkit:pr` |
+| **Sign-in, payments, uploads or stored data** | 1. `/catkit:sharpen <idea>`<br>2. `/catkit:do feature full <brief-name>`: it plans, threat-models the plan and asks you to approve both<br>3. `/catkit:risk-check` on the result<br>4. `/catkit:commit`, then `/catkit:pr` |
+| **A bug** | 1. `/catkit:do fix <what you saw and what you expected>`: approve the cause and the fix<br>2. `/catkit:commit`, then `/catkit:pr` |
+| **Messy code** | 1. `/catkit:do refactor <target>`<br>2. `/catkit:commit`, then `/catkit:pr` |
 | **A design you are unsure about** | `/catkit:grill <design>` first, then the risky row above |
-| **Ending the day** | `/catkit:close-session` |
+| **Designing a screen** | `/catkit:do ui <what it should do>`: it asks if the prompt is vague, you pick a direction or type your own, and you get a mock-up; build it later with `/catkit:do feature` |
+| **Ending the day** | `/catkit:close-session`; paste its last message into the next chat, using the form that starts with `/catkit:do …` to run the pipeline |
 | **Changing a setting** | `/catkit:settings`: pick a setting and a value |
 | **Keeping CatKit current** | `/catkit:version` for your version and the latest; `/catkit:update` to update after you agree; weekly `/catkit:kit-check freshness`; for new models or features `/catkit:whats-new` |
 
-For a change of a few lines with no risk, skip `/catkit:feature`: ask in plain chat, then `/catkit:commit`.
+For a change of a few lines with no risk, skip `/catkit:do feature`: ask in plain chat, then `/catkit:commit`.
 
 ## How a feature goes
 
@@ -150,6 +152,7 @@ Wait for the checks, then merge.
 | Area | In short | Details |
 | :--- | :------- | :------ |
 | **Commands** | a pipeline with stops, plus commands for committing, pull requests, risks, audits and records | [skills](docs/SKILLS.md) |
+| **Two rulebooks** | [engineering rules](plugins/catkit/references/engineering-rules.md) and [UI rules](plugins/catkit/references/ui-rules.md): a floor not a ceiling, each rule with its reason, and any rule may be broken with a stated reason | [decisions](docs/DECISIONS.md) |
 | **Seven helpers** | stronger models for full and risky runs, cheaper ones for routine work, each limited in what it may write | [models](docs/MODELS.md) |
 | **Safety hooks** | small programs that refuse dangerous actions before they happen | [hooks](docs/HOOKS.md) |
 | **Project setup** | CLAUDE.md, secret scan, Git hooks, CI and documents, added without overwriting | [new](docs/guides/03-NEW-PROJECT.md) · [existing](docs/guides/04-EXISTING-PROJECT.md) |
@@ -167,8 +170,8 @@ Wait for the checks, then merge.
 | `/catkit:cost-limits-review` | Walks the spending checklist for each outside service and for Claude usage: what is free, what happens beyond it, and whether a cap exists. | you type it |
 | `/catkit:decision-log [decision]` | Adds a dated entry to the project's decision log: what was chosen, what was rejected and why. Use when a non-obvious choice has just been made. | you, or Claude when it fits |
 | `/catkit:deps-secrets-audit` | Checks dependencies for known problems and the history for leaked secrets, and reports without changing anything. | you type it |
+| `/catkit:do feature [full] \| fix \| refactor \| ui  <what you want>` | Takes a change from request to commit message (plan, branch, code, tests, review, quality gate). Quick by default and asks before going full, which adds the architect and your approval of its plan. Kinds: feature, feature full, fix, refactor, and ui (design a UI only, builds nothing). Never commits. | you type it |
 | `/catkit:explain <topic>` | Explains a tool, concept or piece of this project in full, in plain words. | you type it |
-| `/catkit:feature [full\|fix\|refactor] <what you want>` | Takes a change from request to commit message (plan, branch, code, tests, review, quality gate). Quick by default and asks before going full, which adds the architect and your approval of its plan. Variants full, fix and refactor. Never commits. | you type it |
 | `/catkit:grill <design or idea>` | A deeper interview for a big, risky or vague design, as a tree of decisions asked in the right order. Changes no code. | you type it |
 | `/catkit:install-user` | Adds the kit's personal baseline (deny and ask rules, working style, private-words file) to this computer's user settings, after showing the plan. | you type it |
 | `/catkit:kit-check` | Compares a project with the kit's templates, or with "freshness" lists documents that may be out of date. | you type it |
