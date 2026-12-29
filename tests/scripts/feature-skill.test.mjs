@@ -1,4 +1,4 @@
-// The agreed rules of /catkit:feature are instructions, not code. These tests only keep them from being dropped or
+// The agreed rules of /catkit:do feature are instructions, not code. These tests only keep them from being dropped or
 // contradicted by a later edit; they do not show how a model follows them.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../../plugins/catkit/${path}`, import.meta.url)), "utf8").replace(/\r\n/g, "\n");
-const skill = read("skills/feature/SKILL.md");
+const skill = read("skills/do/SKILL.md");
 const section = (title) => {
   const start = skill.indexOf(`\n## ${title}\n`);
   assert.ok(start >= 0, `no "## ${title}" section`);
@@ -15,8 +15,8 @@ const section = (title) => {
 };
 
 test("quick is the default and full has to be named", () => {
-  assert.match(skill, /argument-hint: "\[full\|fix\|refactor\]/);
-  assert.match(skill, /anything else is a \*\*quick\*\* feature/);
+  assert.match(skill, /argument-hint: "feature \[full\] \| fix \| refactor \| ui/);
+  assert.match(skill, /`feature` \(a \*\*quick\*\* feature; `feature full` is the full pipeline\)/);
   section("quick (the default)");
   section("full");
 });
@@ -125,9 +125,22 @@ test("the engineering rulebook is read by the builder and the helpers and can be
   assert.match(rules, /A floor, not a ceiling/);
   assert.match(rules, /Judge each rule by its reason/);
   assert.match(rules, /Search before you write/);
-  assert.match(read("skills/feature/SKILL.md"), /engineering-rules\.md/);
+  assert.match(read("skills/do/SKILL.md"), /engineering-rules\.md/);
   assert.match(section("Self-check (before the first review)"), /"Reuse" section/);
   for (const agent of ["architect", "reviewer", "tester", "debugger", "refactorer"]) assert.match(read(`agents/${agent}.md`), /engineering-rules\.md/, agent);
+});
+
+test("UI work follows the UI rules: a direction first, the rules before the build, and a reviewer who checks them", () => {
+  const rules = read("references/ui-rules.md");
+  for (const part of ["Direction", "Tokens", "Colour and contrast", "States", "Tells", "Review"]) assert.ok(rules.includes(`## ${part}`) || rules.includes(`## ${part}:`), part);
+  assert.match(rules, /A floor, not a ceiling/);
+  assert.match(rules, /Judge each rule by its reason/);
+  const ui = section("UI preview (when the change has UI)");
+  assert.match(ui, /ui-rules\.md/);
+  assert.match(ui, /Choose a direction/);
+  assert.match(ui, /the chosen direction and tokens/);
+  assert.match(read("agents/reviewer.md"), /ui-rules\.md/);
+  assert.match(read("agents/architect.md"), /ui-rules\.md/);
 });
 
 test("rechecks are narrow and the owner decides after two", () => {

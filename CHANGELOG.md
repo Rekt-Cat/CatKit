@@ -3,6 +3,26 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.20.0
+
+- Added: a UI rulebook (`references/ui-rules.md`), written the way the engineering rules are: guidelines with a reason for each,
+  a floor and not a ceiling, and a way to break a rule with a stated reason. It covers direction, tokens, hierarchy, colour and
+  contrast, states, input and accessibility, responsive layouts, copy, a list of generic-UI "tells", and how to review UI.
+- Changed: a feature with UI and no design to follow first offers 3 or 4 directions and builds only the one you pick. The
+  chosen direction and tokens are saved in `brief.md`; the architect puts them in the plan; the reviewer checks the built UI
+  against the rules as well as the mock-up. The direction is asked in the question popup: pick one, or type your own idea or a mix.
+- Added: `/catkit:do ui <prompt>` designs a UI only. It asks questions when the prompt is vague or has no UI in it, asks for a
+  direction when the project has no design, builds a mock-up for the chosen direction only, changes nothing in the project, and
+  saves `design.md` and `mockup.html`. `/catkit:do feature` can then build from them and skips its own preview.
+- Changed: the handoff message that `/catkit:close-session` gives for the next chat now comes in two forms: one that starts
+  with the command (`/catkit:do feature …`, `do fix`, `do refactor` or `do ui`), because only a message that begins with the
+  command starts the pipeline, and a plain one for people who do not want it. The handoff note has a "Start it with:" line.
+- Added: at session start a one-line hint about the pipeline when a handoff note is read. The setting `suggest-pipeline`
+  (`/catkit:settings`, default on) turns it off. Nothing is ever forced.
+- Renamed: one command, `/catkit:do`, replaces `/catkit:feature` and `/catkit:ui`. The first word picks the kind:
+  `/catkit:do feature`, `do feature full`, `do fix`, `do refactor` and `do ui`. Nothing else changed. The old names no longer
+  exist: a handoff note or chat that says `/catkit:feature …` must say `/catkit:do feature …` now.
+
 ## 0.19.2
 
 - Changed: the optional outside plugins unslop and diagram-design moved to newer reviewed commits (no hooks, nothing runs by

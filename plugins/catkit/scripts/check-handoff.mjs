@@ -24,7 +24,8 @@ export function checkHandoff(text, { tracked = true } = {}) {
   for (const section of SECTIONS) if (!headings.includes(section)) problems.push(`The section "## ${section}" is missing.`);
   if (headings.length > 0 && headings[0] !== "Next step") problems.push('"## Next step" must be the first section, so it survives if the note is cut.');
   const next = /^## Next step\n([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(note)?.[1].trim();
-  if (headings.includes("Next step") && (!next || /^<.*>$/.test(next))) problems.push('"## Next step" is empty: write one concrete action.');
+  const action = next?.split("\n").find((line) => line.trim())?.trim(); // the first line; a "Start it with:" line may follow
+  if (headings.includes("Next step") && (!action || /^<.*>$/.test(action))) problems.push('"## Next step" is empty: write one concrete action.');
   if (lines.length > MAX_LINES) problems.push(`The note is ${lines.length} lines; keep it within ${MAX_LINES}. Point to files instead of copying them.`);
   const key = findKeyShape(note);
   if (key) problems.push(`The note contains what looks like ${key}.`);

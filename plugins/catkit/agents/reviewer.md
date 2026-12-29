@@ -18,7 +18,9 @@ missing" has content and the must-have that covers it. A row with no must-have i
 tests do not implement is a finding of the same severity as its threat. Check that the change weakens none of the protections
 the "what stops it today" column names. Report this under the heading "Threat model".
 If you were given a `ui/mockup.html`, the owner approved that UI: check that the built UI matches it in every state it shows, and
-that labels, keyboard use and contrast hold. Report differences under the heading "UI".
+that labels, keyboard use and contrast hold. Report differences under the heading "UI". Also read the "Review" part of `${CLAUDE_PLUGIN_ROOT}/references/ui-rules.md` and check
+the built UI against that file: a rule broken for a stated, sound reason is accepted; a rule followed into a worse interface is
+a finding.
 
 If the plan has a failure table, check each row in the code and the tests, and name any connection or resource it left out.
 If you were told the change is a slice, must-haves of later slices are not findings.
