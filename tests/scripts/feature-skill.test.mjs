@@ -158,3 +158,9 @@ test("minor findings are offered as one batch, before the documents", () => {
   assert.ok(full.indexOf("**Minor findings**") > full.indexOf("**Fix loop**"));
   assert.ok(full.indexOf("**documents,** only now") > full.indexOf("**Minor findings**"));
 });
+
+test("every kind starts its plan with what the AI understood, in the owner's words", () => {
+  assert.match(skill, /"What I understood" comes first/);
+  assert.match(skill, /Add nothing they did not say/);
+  for (const title of ["quick (the default)", "full", "fix", "refactor"]) assert.match(section(title), /What I understood/, title);
+});

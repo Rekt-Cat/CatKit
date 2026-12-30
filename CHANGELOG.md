@@ -3,6 +3,13 @@
 All notable changes to CatKit. The plugin version is in `plugins/catkit/.claude-plugin/plugin.json`; every release gets an
 entry here (`scripts/check-kit.mjs` checks that they match). Read the entry before updating a project.
 
+## 0.20.1
+
+- Added: every plan or brief made by `/catkit:do feature`, `feature full`, `fix` and `refactor` now starts with a paragraph
+  "What I understood": what you asked for in plain words close to your own, what must or must not happen, and a short
+  "Assumed" line for what the AI guessed. You see it at the approval stop and correct it before any code is written.
+  Refactor, which had no written plan, now saves a short `brief.md` with just this paragraph.
+
 ## 0.20.0
 
 - Added: a UI rulebook (`references/ui-rules.md`), written the way the engineering rules are: guidelines with a reason for each,

@@ -16,6 +16,10 @@ write their reports to files and write the application code yourself.
 ## Rules for every variant
 
 - **Never commit, merge, push or deploy.** The pipeline ends with a commit message for the owner to use.
+- **"What I understood" comes first.** The first paragraph of every plan or brief (`brief.md`) is headed "What I understood": what
+  the owner asked for, in plain words close to their own, including anything they said must or must not happen and why they
+  want it. Add nothing they did not say; what you assumed goes in a short "Assumed" line under it, and what is unclear
+  becomes a question. The owner sees it at the approval stop and corrects it there, before any code is written.
 - **Facts come from "Project facts" in `CLAUDE.md`** (types, lint, test, default-branch, plans-folder, model-<helper>…). If one
   you need is missing, ask; never guess a command.
 - Helpers are `catkit:<name>`. They start with no memory: give each the paths to read and exactly what to return, and pass
@@ -164,7 +168,7 @@ go on anyway.
 
 ## quick (the default)
 
-1. **Plan.** No architect: you write the plan yourself, into `brief.md`, starting from the saved brief and threat model if there are any (see "A saved brief"). Quick saves the architect run, **not the thinking:**
+1. **Plan.** No architect: you write the plan yourself, into `brief.md`, starting with "What I understood" (see the rules above), starting from the saved brief and threat model if there are any (see "A saved brief"). Quick saves the architect run, **not the thinking:**
    the plan is detailed whatever model you run on. Read the code the change touches, and the code that calls it, before
    writing. Ask only if something needed is missing. The plan has all of these; where one does not apply, say why in a line:
    - **Goal,** and what is out of scope.
@@ -211,7 +215,7 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
 
 ## full
 
-1. **Brief,** in plan mode. With a saved brief, use it and ask only what it leaves open. Otherwise follow the intake of the `sharpen` skill: look first, ask only what is missing, then confirm. Hold `brief.md` as text, adding the requirements that come from a saved threat model; it is saved at approval.
+1. **Brief,** in plan mode, starting with "What I understood". With a saved brief, use it and ask only what it leaves open. Otherwise follow the intake of the `sharpen` skill: look first, ask only what is missing, then confirm. Hold `brief.md` as text, adding the requirements that come from a saved threat model; it is saved at approval.
 2. **Plan and threat model.** (a) **Plan:** call `catkit:architect` with the brief and the paths of the sections that apply in
    `${CLAUDE_PLUGIN_ROOT}/references/lenses.md` (for a big, risky or vague design, offer `/catkit:grill` first). Tell it to return the plan document as text (must-haves, risks, steps, tests and a
    `Branch:` line), not to write it.
@@ -254,7 +258,7 @@ more of the owner's usage, and **ask whether to go full.** Never switch without 
 You find and fix the bug yourself. No tester, and no debugger unless step 2 or 6 calls it: every helper starts from nothing
 and reads the code again.
 
-1. **Brief,** in plan mode: what was seen, what was expected, how to reproduce, since when. Ask only what is missing.
+1. **Brief,** in plan mode, starting with "What I understood", then what was seen, what was expected, how to reproduce, since when. Ask only what is missing.
 2. **Root cause first,** changing no tracked file: reproduce it, narrow it down with evidence (change one thing at a time),
    and state the cause in a sentence or two, with the evidence, the files involved and the bug kind (crash, wrong-result,
    data-loss, ui, performance, build, security). Keep it as text with the planned fix, the test you will add and the files you expect to change. If you cannot show the cause,
@@ -296,7 +300,7 @@ and reads the code again.
 
 ## refactor
 
-1. Confirm what should change and that behaviour must stay the same.
+1. Write "What I understood" (see the rules above), short, as `brief.md`, and confirm it: what should change and that behaviour must stay the same.
 2. **Cover check:** do tests cover the code? If not, stop and offer a tester run that adds tests of today's behaviour first.
 3. Branch `refactor/<name>`, never one that holds feature changes. Record the baseline: test results, coverage, public
    interface.
