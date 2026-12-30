@@ -60,9 +60,9 @@ test("quick, full and fix plan in plan mode, with the approval as the stop and a
   assert.match(feature, /returns its plan as text, because plan mode blocks writing/);
   assert.match(feature, /If you cannot enter plan mode\*\* \(the tool is missing, or the run is not interactive/);
   assert.match(feature, /present the plan with `ExitPlanMode`/);
-  assert.match(feature, /\*\*Brief,\*\* in plan mode\. With a saved brief/);
+  assert.match(feature, /\*\*Brief,\*\* in plan mode, starting with "What I understood"\. With a saved brief/);
   assert.match(feature, /return the plan document as text/);
-  assert.match(feature, /\*\*Brief,\*\* in plan mode: what was seen/);
+  assert.match(feature, /\*\*Brief,\*\* in plan mode, starting with "What I understood", then what was seen/);
 });
 
 test("full always threat-models the brief and the plan, revises the plan and asks for one approval", () => {
