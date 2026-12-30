@@ -108,8 +108,17 @@ export function checkManifests(root) {
     } else if (!new RegExp(`^## ${manifest.version.replace(/\./g, "\\.")}(?:\\s|$)`, "m").test(changelog)) {
       problems.push(`CHANGELOG.md: no entry for version ${manifest.version} (add "## ${manifest.version}").`);
     }
+    problems.push(...checkReadmeVersion(root, manifest.version));
   }
   return problems;
+}
+
+/** The "Status: ... (version X)" line of the README must name the released version. */
+function checkReadmeVersion(root, version) {
+  if (!existsSync(join(root, "README.md"))) return [];
+  const found = readFileSync(join(root, "README.md"), "utf8").match(/Status:[^\n]*?\(version (\d+\.\d+\.\d+)\)/);
+  if (!found || found[1] === version) return [];
+  return [`README.md: the status line says version ${found[1]}, but plugin.json says ${version}.`];
 }
 
 function pluginFolders(root, subfolder) {
